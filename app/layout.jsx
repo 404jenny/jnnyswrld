@@ -19,7 +19,11 @@ export default function RootLayout({ children }) {
           <div className="wrap navin">
             <Link href="/" className="logo"><i />JNNYSWRLD</Link>
             <div className="navlinks">
+              <Link href="/work">Work</Link>
+              <Link href="/news">News</Link>
               <Link href="/events">Events</Link>
+              <Link href="/command">Command</Link>
+              <Link href="/prep">Prep</Link>
             </div>
           </div>
         </nav>
