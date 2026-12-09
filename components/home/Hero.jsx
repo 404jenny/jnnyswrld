@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { starters, EMAIL } from '@/lib/chatbot';
 import { answer } from '@/lib/match';
+import Neural from './Neural';
 
 const WORDS = ['AI agents', 'news feeds', 'life planners', 'interview coaches', 'knowledge hubs'];
 
@@ -50,6 +51,7 @@ export default function Hero({ name, title }) {
 
   return (
     <header className="h3" ref={ref} onPointerMove={move}>
+      <Neural />
       <div className="wrap h3in">
         <p className="pill"><i aria-hidden="true" />Hi, I&apos;m {name}, a self-taught {title}</p>
         <h1>
@@ -60,7 +62,9 @@ export default function Hero({ name, title }) {
         <p className="h3sub">Ask me anything below, try my apps live, or scroll for the story.</p>
 
         <div className="askhero">
+          <div className="termbar" aria-hidden="true"><i /><i /><i /><span>ask-jenny</span></div>
           <form onSubmit={(e) => { e.preventDefault(); ask(q); }}>
+            <span className="prompt" aria-hidden="true">&gt;</span>
             <label htmlFor="heroask" className="sr">Ask about Jenny</label>
             <input id="heroask" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask about my experience, projects or skills" maxLength={300} autoComplete="off" />
             <button type="submit" disabled={!q.trim()}>Ask</button>
