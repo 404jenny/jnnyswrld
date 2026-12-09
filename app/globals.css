@@ -148,3 +148,23 @@ ul.plain{list-style:none;padding:0;margin:0}
 @media(max-width:900px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.facts{grid-template-columns:1fr}}
 .summary{padding-top:28px}
+
+/* Ask about Jenny chat */
+.askfab{position:fixed;right:20px;bottom:20px;z-index:40;border:0;border-radius:999px;padding:12px 18px;background:var(--acc);color:var(--on-acc);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.askbox{position:fixed;right:20px;bottom:76px;z-index:40;width:min(380px,calc(100vw - 24px));height:min(540px,calc(100dvh - 110px));display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--rule);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.22);overflow:hidden}
+.askbox header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--rule)}
+.askbox header b{display:block;font-family:var(--disp);font-size:16px}
+.askbox header span{font-size:12px;color:var(--mute)}
+.askbox .x{border:0;background:none;color:var(--mute);font-size:24px;line-height:1;cursor:pointer;padding:4px 8px}
+.askbox .log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.askbox .log p{margin:0;padding:9px 13px;border-radius:14px;font-size:14.5px;line-height:1.5;max-width:88%}
+.askbox .log .bot{background:var(--soft);align-self:flex-start;border-bottom-left-radius:4px}
+.askbox .log .me{background:var(--acc);color:var(--on-acc);align-self:flex-end;border-bottom-right-radius:4px}
+.askbox .sugs{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+.askbox .sugs button{border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 11px;font:500 13px Inter,system-ui,sans-serif;cursor:pointer}
+.askbox .sugs button:hover{border-color:var(--acc);color:var(--acc)}
+.askbox form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--rule)}
+.askbox input{flex:1;border:1px solid var(--rule);border-radius:999px;padding:10px 14px;font:15px Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.askbox form button{width:40px;height:40px;border:0;border-radius:50%;background:var(--acc);color:var(--on-acc);font-size:18px;cursor:pointer}
+.askbox form button:disabled{opacity:.4;cursor:default}
+@media(max-width:480px){.askfab{right:12px;bottom:12px}.askbox{right:12px;bottom:64px}}

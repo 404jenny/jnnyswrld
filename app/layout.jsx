@@ -1,5 +1,6 @@
 import './globals.css';
 import Link from 'next/link';
+import AskJenny from '@/components/AskJenny';
 
 export const metadata = {
   title: { default: 'JNNYSWRLD', template: '%s · JNNYSWRLD' },
@@ -31,6 +32,7 @@ export default function RootLayout({ children }) {
         <footer className="foot">
           <div className="wrap">Built with Notion, Claude and Next.js · <a href="https://github.com/404jenny">GitHub</a></div>
         </footer>
+        <AskJenny />
       </body>
     </html>
   );
