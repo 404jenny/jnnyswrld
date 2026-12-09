@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interview Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 48px}
+h1{font-weight:300;font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 20px}
+.label{font-size:13px;color:var(--muted);margin:0 0 8px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);padding:8px 14px}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:var(--bg);font-weight:600}
+.chip .n{opacity:.7;margin-left:6px;font-size:13px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:18px}
+@media(max-width:600px){.seg{grid-template-columns:minmax(0,1fr)}}
+
+.sopt{display:block;width:100%;text-align:left;background:var(--tile);border:1.5px solid var(--tileline);color:var(--ink);border-radius:12px;padding:12px 14px;min-height:56px}
+.sopt b{display:block;font-size:17px}
+.sopt span{font-size:14px;color:var(--soft)}
+.sopt.right{background:var(--good-bg);border-color:var(--good)}
+.sopt.alt{background:var(--good-bg);border-color:var(--good)}
+.sopt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.sopt:disabled{opacity:1;cursor:default}
+.star{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:10px 0 0;background:var(--tile);border-radius:12px;padding:12px 14px}
+.star dt{font-weight:700;color:var(--soft)}
+.star dd{margin:0}
+
+.learnbar{display:none;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 6px;color:var(--muted);font-size:14px}
+.learnmode .learnbar{display:flex}
+.learnbar select{font:16px "Instrument Sans",system-ui,sans-serif;min-height:44px;border-radius:10px;background:var(--ink);color:var(--on-ink);border:1.5px solid var(--line);padding:6px 10px;margin-left:6px}
+.linkbtn{background:none;border:0;color:var(--sky);text-decoration:underline;text-underline-offset:3px;padding:8px 6px}
+.steps{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
+.steps span{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--tile);color:var(--soft)}
+.steps span.on{background:var(--ink);color:var(--on-ink)}
+.steps span.done{background:var(--tag);color:var(--ink)}
+.say{margin:6px 0 0;padding-left:22px;display:grid;gap:8px;font-size:17px;line-height:1.5}
+.lhead{font-weight:700;color:var(--soft);margin:14px 0 6px;font-size:15px}
+.kind{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 9px;margin-left:6px;background:var(--bad-bg);color:var(--badink)}
+.kind.new{background:var(--good-bg);color:var(--okink)}
+.big{font-size:20px;font-weight:600;margin:14px 0 4px}
+
+.starsub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 14px}
+.starsub button{background:var(--tile);color:var(--ink);border:1.5px solid var(--tileline);min-height:44px;font-weight:600}
+.starsub button[aria-pressed=true]{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.startip{font-size:14px;color:var(--soft);background:var(--tile);border-radius:10px;padding:10px 12px;margin:10px 0 4px}
+.sbox{margin-top:14px}
+.sbox .sl{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)}
+.sbox .sl b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--on-ink);font-size:15px}
+.sbox .sl span{font-weight:400;color:var(--soft);font-size:14px}
+.sbox textarea{margin-top:6px}
+.sref{background:var(--good-bg);border-radius:10px;padding:10px 12px;font-size:15px;margin-top:6px}
+.sref.fbk{background:var(--sun-bg)}
+.sref .sc{font-weight:700}
+.better2{background:var(--good-bg);border-radius:10px;padding:10px 12px;font-size:15px;margin-top:6px}
+.qsel{width:100%;font:16px "Instrument Sans",system-ui,sans-serif;min-height:44px;border-radius:10px;border:1.5px solid var(--tileline);padding:8px 10px;background:var(--card);color:var(--ink);margin-top:4px}
+
+.ssub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 14px}
+.ssub button{background:var(--tile);color:var(--ink);border:1.5px solid var(--tileline);min-height:44px;font-weight:600;font-size:15px;padding:6px 4px;white-space:nowrap}
+@media(max-width:420px){.ssub button{font-size:14px}.ssub .stn{margin-right:4px}}
+.ssub .stn{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--tag);color:var(--ink);font-size:12px;margin-right:6px}
+.ssub button[aria-pressed=true] .stn{background:var(--card)}
+.ssub button[aria-pressed=true]{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.smap{display:grid;gap:8px}
+.smap details{background:var(--tile);border:1.5px solid var(--tileline);border-radius:12px;padding:0 14px}
+.smap summary{cursor:pointer;min-height:52px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:8px 0;font-weight:700;color:var(--ink)}
+.smap summary .nm{display:block}
+.smap summary .cnt{font-size:13px;font-weight:600;background:var(--ink);color:var(--on-ink);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.smap summary small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.smap ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.smap li{background:var(--card);border-radius:10px;padding:10px 12px;border:1px solid var(--tileline)}
+.smap li b{display:block;color:var(--ink)}
+.smap li span{color:var(--soft);font-size:15px}
+.angle{background:var(--good-bg);border-radius:12px;padding:12px 14px;margin-top:12px}
+.angle b{color:var(--ink)}
+.num{flex:none;font-weight:700;color:var(--soft);min-width:1.4em}
+.ord{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--tile);border:1.5px solid var(--tileline);color:var(--ink);border-radius:12px;padding:12px 14px;min-height:52px}
+.ord .badge{flex:none;width:28px;height:28px;border-radius:50%;border:2px dashed var(--ring);display:grid;place-items:center;font-weight:700;font-size:15px}
+.ord.on{background:var(--good-bg);border-color:var(--good)}
+.ord.on .badge{background:var(--ink);border:2px solid var(--ink);color:var(--on-ink)}
+.ord.ok{background:var(--good-bg);border-color:var(--good)}
+.ord.bad{background:var(--bad-bg);border-color:var(--bad)}
+.ord .should{display:block;font-size:13px;color:var(--badink);font-weight:600;margin-top:2px}
+.ord:disabled{opacity:1;cursor:default}
+.seg button{min-height:56px;text-align:left;padding:10px 14px}
+.seg small{display:block;font-size:13px;opacity:.8;font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.links button{background:none;border:0;color:var(--sky);padding:8px 6px;text-decoration:underline;text-underline-offset:3px}
+.toggle[aria-pressed=true]{border-color:var(--sky);color:var(--sky);font-weight:600}
+.pad{margin:20px 0 14px;background:var(--card);color:var(--cardink);border-radius:16px;padding:24px clamp(18px,4vw,36px) 26px;box-shadow:0 18px 40px transparent,0 4px 0 var(--line);min-height:300px}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--ink);background:var(--tag);border-radius:6px;padding:2px 9px}
+.q{font-size:clamp(22px,3.6vw,30px);line-height:1.2;font-weight:600;margin:16px 0 6px;text-wrap:balance}
+.hint{color:var(--soft);font-size:15px;margin:0 0 14px}
+.count{display:inline-flex;gap:6px;margin:4px 0 14px}
+.count i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ring);display:block}
+.pts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--tile);border:1.5px solid var(--tileline);color:var(--ink);border-radius:12px;padding:12px 14px;min-height:52px}
+.pt .box{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--ring);display:grid;place-items:center;font-weight:700;font-size:15px;margin-top:1px}
+.pt[aria-pressed=true]{background:var(--good-bg);border-color:var(--good)}
+.pt[aria-pressed=true] .box{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.pt.miss{background:var(--bad-bg);border-color:var(--bad)}
+.opt{width:100%;text-align:left;background:var(--tile);border:1.5px solid var(--tileline);color:var(--ink);border-radius:12px;padding:12px 14px;min-height:52px}
+.opt.right{background:var(--good-bg);border-color:var(--good);font-weight:600}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.opt:disabled{opacity:1;cursor:default}
+textarea{width:100%;font:16px/1.5 "Instrument Sans",system-ui,sans-serif;background:var(--card);color:var(--ink);border:1.5px solid var(--tileline);border-radius:10px;padding:12px;resize:vertical;margin:4px 0 10px}
+.padbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.padbtns button{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.padbtns button.ghost{background:var(--card);color:var(--ink);border-color:var(--tileline)}
+.padbtns .rec-on{background:var(--pink);border-color:var(--pink)}
+.tip{margin-top:12px;font-size:15px;color:var(--soft)}
+.result{margin-top:12px;font-weight:600}
+.empty{display:grid;place-items:center;text-align:center;min-height:260px;color:var(--soft)}
+.empty b{display:block;font-size:24px;color:var(--ink);margin-bottom:6px}
+.bar{height:6px;background:var(--track);border-radius:3px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--sky);width:0;transition:width .3s}
+.stats{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--muted)}
+.stats b{color:var(--ink)}
+.weak{margin-top:26px;background:var(--bg2);border:1.5px solid var(--line);border-radius:16px;padding:18px clamp(14px,3vw,24px)}
+.weak h2{font-size:22px;font-weight:600;margin:0 0 4px}
+.weak ol{margin:10px 0 0;padding-left:22px}
+.weak li{margin:6px 0}
+.weak li span{color:var(--muted);font-size:14px}
+.weak .q2{color:var(--muted);font-size:13px;display:block}
+@media(max-width:600px){.pad{min-height:260px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top .sub{margin:0}
+.applinks{display:flex;gap:14px;flex-wrap:wrap}
+.applinks a{color:var(--sky);font-weight:600;text-decoration:none;padding:10px 0;font-size:15px}
+.applinks a:hover,.applinks a:focus-visible{text-decoration:underline}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--tile);border-radius:14px;padding:6px;margin-bottom:14px}
+.tabs button{border:0;background:none;min-height:56px;border-radius:10px;font-weight:700;font-size:17px;color:var(--muted);padding:8px}
+.tabs button small{display:block;font-weight:400;font-size:13px;opacity:.85}
+.tabs button[aria-selected=true]{background:var(--sky);color:var(--bg)}
+.tabnote{color:var(--muted);font-size:15px;margin:0 0 10px}
+.quizctl{display:none;gap:10px;margin-bottom:6px}
+.quizmode .quizctl{display:grid}
+.ctl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;align-items:center}
+.clabel{font-size:13px;font-weight:600;color:var(--muted)}
+.segc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.segc button{border:0;border-radius:0;background:transparent;min-height:44px;font-size:15px;padding:6px 8px}
+.segc button+button{border-left:1.5px solid var(--line)}
+.segc button[aria-pressed=true]{background:var(--sky);color:var(--bg);font-weight:700}
+.modehelp{margin:2px 0 0;color:var(--muted);font-size:14px}
+.stackbox{background:var(--bg2);border:1.5px solid var(--line);border-radius:12px;padding:0 14px}
+.stackbox summary,.weak summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.stackbox[open]{padding-bottom:10px}
+.stackbox summary span{color:var(--muted);font-weight:400;margin-left:6px}
+.weak{display:none}
+.quizmode .weak{display:block}
+.weak summary span{color:var(--muted);font-weight:400;margin-left:6px}
+.bar{margin-top:16px}
+@media(max-width:600px){.ctl{grid-template-columns:minmax(0,1fr);gap:6px}.tabs button{font-size:15px}.tabs button small{display:none}.segc button{font-size:14px;padding:6px 4px}}
+
+/* Rehearsal room: a dark green room, with each question on a lit index card.
+   Remembered points get a highlighter swipe. Questions in Newsreader, UI in Instrument Sans. */
+:root{color-scheme:light dark;
+ --room:light-dark(#173a33,#0e1d19);--bg:var(--room);
+ --ink:#eef5f1;--soft:#a9c4ba;--muted:var(--soft);--on-ink:#173a33;
+ --tile:rgba(255,255,255,.07);--tileline:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--bg2:rgba(255,255,255,.06);--card:rgba(255,255,255,.06);
+ --coral:#ef5a52;--accent:var(--coral);--sky:#d4f36b;--hl:#d4f36b;--pink:#ef5a52;--on-accent:#fff;
+ --tag:rgba(255,255,255,.1);--good:#d4f36b;--good-bg:rgba(212,243,107,.14);--okink:#d4f36b;--bad:#ef5a52;--bad-bg:rgba(239,90,82,.16);--badink:#ffb1ab;
+ --ring:rgba(255,255,255,.4);--track:rgba(255,255,255,.12);--sun-bg:rgba(255,255,255,.08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.pad{--ink:light-dark(#1b2a26,#e6efeb);--soft:light-dark(#5b6e67,#a3b8b0);--on-ink:light-dark(#fff,#132420);
+ --card:light-dark(#ffffff,#1c2b27);--tile:light-dark(#f2f6f4,#24352f);--tileline:light-dark(#d6e0db,#36483f);--line:light-dark(#1b2a26,#0a1512);
+ --tag:light-dark(#eaf1ee,#2a3c36);--good:light-dark(#9fc43a,#b9dd55);--good-bg:light-dark(#f3fbd9,#2c3a17);--okink:light-dark(#3f5a12,#d4f36b);
+ --hl:light-dark(#dcf77e,#5d7420);--bad-bg:light-dark(#fff0ee,#432421);--badink:light-dark(#c0262c,#ffa59f);--ring:light-dark(#9fb3ab,#5f7670);
+ --sun-bg:light-dark(#fff8dc,#3a3520);--rule:light-dark(#cfdff0,#2b3d47)}
+body{background:var(--room);color:var(--ink);font-family:"Instrument Sans",system-ui,sans-serif}
+h1,.q,.big,.archh,.empty b{font-family:"Newsreader",Georgia,serif}
+h1{font-weight:500;font-size:clamp(36px,6vw,54px);letter-spacing:-.015em;display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.onair{font:600 13px "Instrument Sans",system-ui,sans-serif;letter-spacing:.02em;color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:4px 12px 4px 10px;display:inline-flex;align-items:center;gap:7px}
+.onair::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 3px rgba(239,90,82,.25)}
+.sub{color:var(--soft);font-size:17px}
+.applinks{align-items:center}
+.applinks a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--hl);text-decoration-thickness:2px;text-underline-offset:5px}
+.archbtn{min-height:40px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-weight:600;border-radius:999px;padding:6px 16px}
+.archbtn[aria-pressed=true]{background:var(--ink);color:var(--on-ink)}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.target{border-top:1.5px solid var(--line);border-bottom:1.5px solid var(--line);margin:4px 0 22px;padding:0 2px}
+.target summary{cursor:pointer;min-height:52px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;list-style:none}
+.target summary::-webkit-details-marker{display:none}
+.tlabel{color:var(--soft);font-size:14px}
+.target b{flex:1;min-width:0;font-family:"Newsreader",Georgia,serif;font-weight:500;font-size:20px}
+.tedit{margin-left:auto;font-size:14px;font-weight:600;color:var(--hl)}
+.target[open] .tedit{visibility:hidden}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px}
+.tgrid label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.tgrid input{font:16px "Instrument Sans",system-ui,sans-serif;min-height:44px;border-radius:8px;border:1.5px solid var(--tileline);background:var(--tile);color:var(--ink);padding:8px 12px}
+.thelp{font-size:14px;color:var(--soft);margin:10px 0 14px}
+/* section tabs read as index-card dividers */
+.tabs{background:transparent;padding:0;gap:6px;margin-bottom:16px;border-bottom:1.5px solid var(--line);border-radius:0}
+.tabs button{border:1.5px solid var(--line);border-bottom:0;background:var(--tile);color:var(--soft);border-radius:12px 12px 0 0;margin-bottom:-1.5px}
+.tabs button small{color:var(--soft);opacity:.9}
+.tabs button[aria-selected=true]{background:light-dark(#fff,#1c2b27);color:light-dark(#1b2a26,#e6efeb);border-color:transparent;box-shadow:inset 0 3px 0 var(--coral)}
+.tabs button[aria-selected=true] small{color:light-dark(#5b6e67,#a3b8b0)}
+.tabnote,.clabel{color:var(--soft)}
+.segc{border:1.5px solid var(--line);border-radius:10px}
+.segc button{color:var(--ink)}
+.segc button+button{border-left:1.5px solid var(--line)}
+.segc button[aria-pressed=true]{background:var(--hl);color:#1b2a26}
+.stackbox,.weak{background:var(--tile);border:1.5px solid var(--line)}
+.chip{background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:999px}
+.chip[aria-pressed=true]{background:var(--hl);border-color:var(--hl);color:#1b2a26}
+.links button,.linkbtn{color:var(--hl);font-weight:600}
+.toggle[aria-pressed=true]{color:var(--hl)}
+.learnbar select{background:var(--tile);color:var(--ink);border:1.5px solid var(--line)}
+.learnbar select option{color:#1b2a26}
+.bar{height:6px;background:var(--track);border-radius:999px}
+.bar i{background:var(--hl);border-radius:999px}
+.stats b{color:var(--ink)}
+/* the index card */
+.pad{border-radius:6px;border:0;box-shadow:0 1px 0 rgba(0,0,0,.25),0 24px 48px -20px rgba(0,0,0,.6);position:relative;padding-left:clamp(36px,7vw,72px);
+ color:var(--ink);background:linear-gradient(to bottom,transparent 10px,var(--rule) 10px 11.5px,transparent 11.5px 15px,var(--rule) 15px 16.5px,transparent 16.5px),var(--card)}
+.pad::before{content:"";position:absolute;top:0;bottom:0;left:clamp(20px,4vw,44px);width:1.5px;background:var(--coral);opacity:.7;pointer-events:none}
+.tag{background:var(--tag);color:var(--ink);border-radius:4px;padding:2px 9px}
+.kind{border-radius:4px}
+.kind.core{background:var(--ink);color:var(--on-ink)}
+.q{font-weight:500;font-size:clamp(25px,3.8vw,34px);line-height:1.18;letter-spacing:-.01em}
+.steps span{border-radius:4px;background:var(--tile);color:var(--soft)}
+.steps span.on{background:var(--ink);color:var(--on-ink)}
+.steps span.done{background:transparent;color:var(--ink);text-decoration:line-through;text-decoration-color:var(--coral);text-decoration-thickness:2px}
+.say{font-family:"Newsreader",Georgia,serif;font-size:19px;line-height:1.55}
+.pt,.opt,.ord,.sopt{border-radius:8px}
+.pt[aria-pressed=true]{background:var(--card);border-color:var(--tileline)}
+.pt[aria-pressed=true]>span:last-child{background:linear-gradient(104deg,transparent .4em,var(--hl) .4em calc(100% - .2em),transparent);background-size:100% 62%;background-position:0 88%;background-repeat:no-repeat;padding:0 .15em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.pt[aria-pressed=true] .box{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.opt.right,.ord.ok,.ord.on,.sopt.right{background:var(--good-bg);border-color:var(--good)}
+.count i{border-color:var(--ink);border-width:2px}
+.padbtns button{background:var(--ink);color:var(--on-ink);border:1.5px solid var(--ink);font-weight:600;border-radius:8px}
+.padbtns button.ghost{background:transparent;color:var(--ink);border-color:var(--tileline)}
+.padbtns .rec-on{background:var(--coral);border-color:var(--coral);color:#fff}
+textarea,.qsel{background:var(--tile);color:var(--ink);border:1.5px solid var(--tileline);border-radius:8px}
+.ssub button[aria-pressed=true],.starsub button[aria-pressed=true]{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.ssub button[aria-pressed=true] .stn{background:var(--hl);color:#1b2a26}
+.smap summary .cnt{background:var(--ink);color:var(--on-ink)}
+.sbox .sl b{background:var(--coral);color:#fff}
+.angle,.sref{background:var(--sun-bg)}
+.big{font-weight:500;font-size:26px}
+.empty b{font-size:30px;font-weight:500}
+.archh{font-size:26px;font-weight:500;margin:0 0 4px}
+.archlong{font-size:15px;color:var(--soft);margin:0 0 14px;padding:10px 12px;border-left:2px solid var(--coral)}
+.archmode .tabs,.archmode .target,.archmode .quizctl,.archmode .learnbar,.archmode .weak,.archmode .bar,.archmode .stats{display:none}
+@media(max-width:600px){.tabs button{font-size:15px;padding:8px 4px}.say{font-size:18px}}
+</style>
+</head>
+<body>
+<main class="wrap"><p style="margin:0 0 14px;font-size:14px;color:var(--soft)">Demo with sample questions and stories. Nothing is saved.</p>
+  <header class="top">
+    <div class="brand"><h1>Interview Coach<span class="onair">Rehearsal</span></h1><p class="sub">Rehearse your answers until they sound like you.</p></div>
+    <nav class="applinks" aria-label="More"><button type="button" class="archbtn" id="mArch">Archive</button></nav>
+  </header>
+
+  <details class="target" id="target">
+    <summary><span class="tlabel">Prepping for</span> <b id="tSum"></b><span class="tedit">Edit</span></summary>
+    <div class="tgrid">
+      <label>Company<input id="tCo" autocomplete="off" placeholder="e.g. Northwind"></label>
+      <label>Role<input id="tRole" autocomplete="off" placeholder="e.g. AI Solutions Specialist"></label>
+      <label>Team you'd support<input id="tTeam" autocomplete="off" placeholder="e.g. the operations team"></label>
+    </div>
+    <p class="thelp">Answers fill these in for you, so the same practice works for every interview. Lines in [brackets] are yours to research.</p>
+  </details>
+
+  <div class="tabs" role="tablist" aria-label="Section">
+    <button type="button" role="tab" id="mLearn">Learn<small>Start here</small></button>
+    <button type="button" role="tab" id="tQuiz">Quiz<small>Test your points</small></button>
+    <button type="button" role="tab" id="mStory">Stories<small>Know, tell, pick, flex</small></button>
+  </div>
+
+  <p class="tabnote" id="storynote"></p>
+  <div class="learnbar"><label>My interview is <select id="newPerDay"><option value="today" selected>Today</option><option value="6">Tomorrow</option><option value="4">In 2 to 3 days</option><option value="3">In a week or more</option></select></label><button type="button" class="linkbtn" id="resetLearn">Reset learning progress</button></div>
+
+  <div class="quizctl">
+    <div class="ctl"><span class="clabel">Quiz type</span>
+      <div class="segc" role="group" aria-label="Quiz type">
+        <button type="button" id="mRecall">Recall</button><button type="button" id="mPick">Quick pick</button><button type="button" id="mOrder">Put in order</button>
+      </div>
+    </div>
+    <div class="ctl"><span class="clabel">Show points as</span>
+      <div class="segc" role="group" aria-label="Point style">
+        <button type="button" id="sBrief">Brief</button><button type="button" id="sFull">Talking points</button><button type="button" id="sSay">What to say</button>
+      </div>
+    </div>
+    <p class="modehelp" id="modehelp"></p>
+    <details class="stackbox">
+      <summary>Stacks: <span id="stackSum"></span></summary>
+      <div class="chips" id="chips" role="group" aria-label="Stacks to study"></div>
+      <div class="row links">
+        <button id="all" type="button">Select all</button>
+        <button id="none" type="button">Clear</button>
+        <button id="weakOnly" type="button">Weak spots only</button>
+        <span style="flex:1"></span>
+        <button id="shuffle" class="toggle" type="button" aria-pressed="true">Shuffle: on</button>
+        <button id="restart" type="button">Restart</button>
+      </div>
+    </details>
+  </div>
+
+  <div class="bar"><i id="fill"></i></div>
+  <div class="stats"><span id="pos"></span><span id="score"></span></div>
+
+  <div class="pad" id="pad" aria-live="polite"></div>
+
+  <details class="weak">
+    <summary>Weak spots <span id="weakCount"></span></summary>
+    <p class="label" style="margin:8px 0 0">The points you've missed most, across all quizzes.</p>
+    <div id="weakList"></div>
+    <div class="row links"><button id="resetWeak" type="button">Reset weak spots</button></div>
+  </details>
+</main>
+
+<script>
+{
+const S=[{"id": "rec", "name": "Recruiter screen", "cards": [["Tell me about yourself", "A few years in AI data and quality work · Grew from reviewing data to writing guidelines and leading a small team · Taught myself to build AI tools · Most recently built internal AI tools for a business team · Now I want to grow as a builder at {company}", "I've spent a few years in AI data and quality work. I started by reviewing data, grew into writing guidelines, and eventually led a small team. Along the way I taught myself to build with AI, and most recently I built internal AI tools for a business team. Now I want to keep growing as a builder, and {role} at {company} feels like the right next step.", "AI data and quality · Reviewer to guidelines to lead · Taught myself to build · Internal AI tools · Next step: {company}", "I've spent a few years in AI data and quality work. · I started by reviewing data, grew into writing guidelines, and eventually led a small team. · Along the way I taught myself to build with AI. · Most recently I built internal AI tools for a business team. · Now I want to keep growing as a builder, and {role} at {company} feels like the right next step."], ["Why {company}?", "The impact they have that I care about · How they build with AI · How that matches my background · I'm excited about the opportunity", "[Research template] I really believe in [the impact they have]. I also love how {company} builds with AI: [a tool, team or story you read]. That stands out to me because it matches my background in evaluations and data quality. So I'm really excited about this opportunity.", "Impact I care about · How they build AI · Matches my background · Really excited", "I really believe in [the impact they have]. · I also love how {company} builds with AI: [a tool, team or story you read]. · That stands out because it matches my background in evaluations and data quality. · So I'm really excited about this opportunity."], ["What do you know about this role?", "One-line summary from the job post · The two or three things I'd do most · What excites me about it · Ask if that's a good picture", "From what I understand, {role} is a hands-on role working closely with {team} to find slow or repetitive work and build AI tools to help. [Add the main duties from the post.] What excites me most is [one thing that fits you]. Is that a good picture?", "One-line summary · Main duties · What excites me · Ask: good picture?", "From what I understand, {role} is a hands-on role working closely with {team}. · I'd find slow or repetitive work and build AI tools to help. [Add the main duties.] · What excites me most is [one thing that fits you]. · Is that a good picture, or is there anything you'd add?"]]}, {"id": "hm", "name": "Hiring manager", "cards": [["How would you find the first AI project for a new team?", "Shadow the team and map their workflow · Look for work that's frequent, repetitive and measurable · Start low risk and check priorities with my manager · Build a small proof of concept and test it", "I'd shadow the team and map their workflow step by step. I'd look for work that's frequent, repetitive and easy to measure, start with something low risk, and check priorities with my manager. Then I'd build a small proof of concept, test it with real examples, and grow it if it works.", "Shadow, map workflow · Frequent, repetitive, measurable · Low risk, check priorities · Proof of concept, test", "I'd shadow the team and map their workflow step by step. · I'd look for work that's frequent, repetitive and easy to measure. · I'd start with something low risk and check priorities with my manager. · Then I'd build a small proof of concept, test it, and grow it if it works."], ["How would you keep an AI tool from making a costly mistake?", "Keep a human in the loop: AI recommends, people decide · Test with real and generated edge cases · Test in a safe sandbox first · Keep checking it after launch", "I'd keep a human in the loop, so the AI recommends and people make the final call. I'd test it with real and generated edge cases, in a safe sandbox first so nothing real is at risk. And once it's live, I'd keep checking on it, because AI isn't always consistent.", "Human in the loop · Real and generated edge cases · Sandbox first · Keep checking", "I'd keep a human in the loop, so the AI recommends and people make the final call. · I'd test it with real and generated edge cases. · I'd test it in a safe sandbox first, so nothing real is at risk. · And once it's live, I'd keep checking on it, because AI isn't always consistent."], ["How do you explain technical information to nontechnical users?", "Start with why it matters to them · Plain words and an everyday comparison · Show it with a quick demo on their work · Check they got it by having them try it", "I start with why it matters to them, not how it works. I use plain words and an everyday comparison, and I show it with a quick demo on their own work. Then I check they got it by asking them to try it or say it back.", "Why it matters · Plain words, comparison · Demo on their work · Try it or say it back", "I start with why it matters to them, not how it works. · I use plain words and an everyday comparison. · I show it with a quick demo on their own work. · Then I check they got it by asking them to try it or say it back."], ["What's your tech stack?", "Lean, picked by the problem · Claude for building · Notion as my source of truth · GitHub and Vercel for shipping · Happy to learn the team's tools", "I keep my stack lean and pick tools by the problem. I build with Claude, keep my docs and data in Notion, and ship with GitHub and Vercel. And I'm always happy to learn whatever the team already uses.", "Lean, fit the problem · Claude · Notion · GitHub, Vercel · Learn theirs", "I keep my stack lean and pick tools by the problem. · I build with Claude. · I keep my docs and data in Notion. · I ship with GitHub and Vercel. · And I'm always happy to learn whatever the team already uses."]]}, {"id": "gaps", "name": "Your gaps", "cards": [["You don't have experience in our industry.", "True, I haven't worked in this industry yet · A lot of the role is workflow, data and quality work, which I know · I learn fast and I'll learn the team's tools", "That's true, I haven't worked in this industry yet. But a lot of this role is workflow, data and quality work, which I've done for years. I learn fast, and I'm excited to learn the tools the team uses.", "New industry, true · Workflow, data, quality · Learn fast", "That's true, I haven't worked in this industry yet. · But a lot of this role is workflow, data and quality work, which I've done for years. · I learn fast, and I'm excited to learn the tools the team uses."]]}, {"id": "qs", "name": "Your questions", "cards": [["What are your top 3 questions for them?", "What does success look like in 90 days? · How do you measure whether an AI tool is working? · What's the team's biggest challenge right now?", "First, what does success look like in the first 90 days? Second, how does the team measure whether an AI tool is working? And third, what's the biggest challenge the team is facing right now?", "Success in 90 days · How they measure AI · Biggest challenge", "What does success look like in the first 90 days? · How does the team measure whether an AI tool is working? · What's the biggest challenge the team is facing right now?"]]}, {"id": "arch", "name": "Archive: a past interview (sample)", "archived": true, "cards": [["What do you know about our marketing tools?", "Still learning, reading up · Tools, data and processes behind campaigns", "I'm still learning, but from what I understand it's the tools, data and processes behind campaigns.", "Still learning · Tools, data, processes", "I'm still learning. · From what I understand, it's the tools, data and processes behind campaigns."], ["Who is the hiring manager, and what do they care about?", "Their role and team · What they value", "[Research notes about the hiring manager went here.]", "Role, team · Values", "Their role and team. · What they value."]]}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=sessionStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const shuf=a=>{a=a.slice();for(let x=a.length-1;x>0;x--){const y=Math.floor(Math.random()*(x+1));[a[x],a[y]]=[a[y],a[x]]}return a};
+const use=n=>(false&&window.claude&&typeof window.claude.use==="function")?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+
+/* all cards, with points split */
+const ARCH=S.filter(s=>s.archived);
+S.splice(0,S.length,...S.filter(s=>!s.archived));
+let TGT={co:"Northwind",role:"AI Solutions Specialist",team:"the operations team"};
+const fill=t=>String(t).replace(/\{company\}/g,TGT.co.trim()||"[the company]").replace(/\{role\}/g,TGT.role.trim()||"this role").replace(/\{team\}/g,TGT.team.trim()||"the team");
+const ALL=[];
+const split=t=>String(fill(t)||"").split(" · ").map(p=>p.trim()).filter(Boolean);
+const RAW=S.map(s=>({...s,cards:s.cards.map(c=>c.slice())}));
+function loadCards(){ALL.length=0;RAW.forEach(s=>s.cards.forEach((c,k)=>{const full=split(c[1]),brief=split(c[3]),say=split(c[4]);ALL.push({key:s.id+k,sid:s.id,stack:s.name,q:fill(c[0]),full,brief:brief.length===full.length?brief:full,say:say.length===full.length?say:full,pts:full,long:fill(c[2])})}))}
+loadCards();
+let style=store.get("pq-style","brief");
+function applyStyle(){ALL.forEach(c=>c.pts=style==="brief"?c.brief:style==="say"?c.say:c.full)}
+applyStyle();
+
+let mode=store.get("pq-mode2","learn");
+if(mode==="star"||mode==="archive")mode="story";
+let picked=new Set(store.get("pq-picked",["chris"]).filter(id=>S.some(s=>s.id===id)));
+let shuffle=store.get("pq-shuffle",true);
+let weak=store.get("pq-weak",{}); /* "cardkey|pointIndex" -> misses */
+let deck=[],i=0,st={},got=0,total=0,weakMode=false;
+
+const pad=$("pad");
+
+function renderTop(){
+  const quiz=["recall","pick","order"].includes(mode);
+  [["mLearn",mode==="learn"],["tQuiz",quiz],["mStory",mode==="story"]].forEach(([id,on])=>$(id).setAttribute("aria-selected",on));
+  $("mArch").setAttribute("aria-pressed",mode==="archive");
+  document.body.classList.toggle("archmode",mode==="archive");
+  [["mRecall","recall"],["mPick","pick"],["mOrder","order"]].forEach(([id,m])=>$(id).setAttribute("aria-pressed",mode===m));
+  [["sBrief","brief"],["sFull","full"],["sSay","say"]].forEach(([id,v])=>$(id).setAttribute("aria-pressed",style===v));
+  document.body.classList.toggle("learnmode",mode==="learn");
+  document.body.classList.toggle("storymode",mode==="story");
+  document.body.classList.toggle("quizmode",quiz);
+  $("storynote").textContent=mode==="archive"?"Questions from past interviews, kept for reference. They don't show up in Learn, Quiz, or Stories.":mode==="learn"?"One question at a time: read it, then say it with less help each step. Starts with the most important questions.":mode==="story"?"Four steps: know your stories, tell them with STAR, pick the right one, then flex it to any question.":"";
+  $("storynote").hidden=quiz;
+  $("modehelp").textContent=mode==="recall"?"Say or jot the points from memory, then reveal and tick what you got.":mode==="pick"?"Tap the point that belongs to the question.":mode==="order"?"Tap the points in the order you'd say them.":"";
+  $("chips").innerHTML=S.map(s=>`<button type="button" class="chip" data-id="${s.id}" aria-pressed="${picked.has(s.id)&&!weakMode}">${esc(s.name)}<span class="n">${s.cards.length}</span></button>`).join("");
+  $("stackSum").textContent=weakMode?"weak spots only":picked.size?S.filter(s=>picked.has(s.id)).map(s=>s.name).join(", "):"none picked";
+  $("weakOnly").textContent=weakMode?"Weak spots only: on":"Weak spots only";
+  $("shuffle").setAttribute("aria-pressed",shuffle);$("shuffle").textContent="Shuffle: "+(shuffle?"on":"off");
+}
+function weakCards(){return ALL.filter(c=>c.pts.some((p,j)=>weak[c.key+"|"+j]))}
+function build(){
+  if(mode==="archive"){renderArchive();return}
+  if(mode==="learn"){buildLearn();return}
+  if(mode==="star"){renderStar();progress();return}
+  if(mode==="story"&&storySub!=="match"){render();return}
+  if(mode==="story"){deck=shuffle?shuf(SQ):SQ.slice();i=0;got=0;total=0;st={};stopRec();render();return}
+  let cards=weakMode?weakCards():ALL.filter(c=>picked.has(c.sid));
+  if(mode==="pick")cards=cards.filter(c=>c.pts.length);
+  if(mode==="order")cards=cards.filter(c=>c.pts.length>=3);
+  deck=shuffle?shuf(cards):cards;i=0;got=0;total=0;st={};stopRec();render();
+}
+function miss(c,j){const k=c.key+"|"+j;weak[k]=(weak[k]||0)+1;store.set("pq-weak",weak)}
+function hit(c,j){const k=c.key+"|"+j;if(weak[k]){weak[k]--;if(weak[k]<=0)delete weak[k];store.set("pq-weak",weak)}}
+
+function progress(){
+  if(mode==="learn"){learnProgress();return}
+  if(mode==="star"){$("fill").style.width="0";$("pos").textContent="";$("score").textContent="";return}
+  const n=deck.length;
+  $("fill").style.width=n?(Math.min(i,n)/n*100)+"%":"0";
+  $("pos").innerHTML=n?(i<n?`Question <b>${i+1}</b> of ${n}`:`<b>Done!</b> ${n} questions`):"";
+  $("score").innerHTML=total?(mode==="story"?`<b>${got}</b> of ${total} matched`:`<b>${got}</b> of ${total} points remembered (${Math.round(got/total*100)}%)`):"";
+}
+
+function render(){
+  if(mode==="archive"){renderArchive();return}
+  if(mode==="story"&&storySub!=="match"){$("fill").style.width="0";$("pos").textContent="";$("score").textContent="";renderStory();return}
+  if(mode==="learn"){progress();renderLearn();return}
+  if(mode==="star"){progress();renderStar();return}
+  progress();renderWeak();
+  if(!deck.length){
+    pad.innerHTML=`<div class="empty"><div><b>${weakMode?"No weak spots yet":"No stacks picked"}</b>${weakMode?"Quiz yourself first, and the points you miss will show up here.":"Choose one or more stacks above to start."}</div></div>`;return;
+  }
+  if(i>=deck.length){
+    const pct=total?Math.round(got/total*100):0;
+    pad.innerHTML=`<div class="empty"><div><b>${pct>=80?"You know your stuff!":"Nice work, keep going!"}</b>${mode==="story"?`You matched ${got} of ${total} questions (${pct}%).`:`You remembered ${got} of ${total} points (${pct}%).`}<div class="padbtns" style="justify-content:center"><button type="button" id="again">Go again</button>${mode!=="story"&&weakCards().length?`<button type="button" class="ghost" id="goWeak">Practice weak spots</button>`:""}</div></div></div>`;
+    $("again").onclick=build;
+    const gw=$("goWeak");if(gw)gw.onclick=()=>{weakMode=true;renderTop();build()};
+    return;
+  }
+  mode==="recall"?renderRecall():mode==="pick"?renderPick():mode==="order"?renderOrder():renderStory();
+}
+
+/* ---------- Archive ---------- */
+function renderArchive(){
+  $("fill").style.width="0";$("pos").textContent="";$("score").textContent="";
+  pad.innerHTML=ARCH.map(a=>`<h2 class="archh">${esc(a.name)}</h2><p class="hint">${a.cards.length} questions. The general versions of the best ones live in your stacks now.</p><div class="smap">`+a.cards.map(c=>`<details><summary><span class="nm">${esc(c[0])}</span></summary><ul>${split(c[1]).map(p=>`<li><span>${esc(p)}</span></li>`).join("")}</ul><p class="archlong">${esc(c[2])}</p></details>`).join("")+`</div>`).join("")+`<div class="padbtns"><button type="button" id="archBack">Back to practice</button></div>`;
+  $("archBack").onclick=()=>{mode=prevMode||"learn";store.set("pq-mode2",mode);renderTop();build()};
+}
+let prevMode="learn";
+$("mArch").onclick=()=>{if(mode==="archive"){$("archBack").click();return}prevMode=mode;mode="archive";stopRec();renderTop();build();window.scrollTo({top:0,behavior:"smooth"})};
+/* ---------- Target fill-ins ---------- */
+function tSum(){const t=[TGT.role.trim(),TGT.co.trim()].filter(Boolean);$("tSum").textContent=t.length?t.join(" at "):"Add a company and role"}
+[["tCo","co"],["tRole","role"],["tTeam","team"]].forEach(([id,k])=>{const el=$(id);el.value=TGT[k]||"";el.oninput=()=>{TGT[k]=el.value;store.set("pq-target",TGT);tSum()};el.onchange=()=>{loadCards();applyStyle();ALL.forEach(c=>BYKEY[c.key]=c);if(mode!=="archive")build()}});
+tSum();
+
+/* ---------- Recall mode ---------- */
+function renderRecall(){
+  const c=deck[i];
+  if(!st.phase){st={phase:"think",ticks:new Set()}}
+  const dots=c.pts.map(()=>"<i></i>").join("");
+  let h=`<span class="tag">${esc(c.stack)}</span><p class="q">${esc(c.q)}</p><div class="count" aria-label="${c.pts.length} talking points">${dots}</div>`;
+  if(st.phase==="think"){
+    h+=`<p class="hint">You have ${c.pts.length} talking point${c.pts.length>1?"s":""}. Say them out loud or jot them down, then reveal.</p>
+      <textarea id="ans" rows="4" placeholder="Optional: type or record your points here, and AI can tick the ones you covered.">${esc(st.text||"")}</textarea>
+      <div class="padbtns"><button type="button" id="reveal">Reveal points</button>${dict?`<button type="button" class="ghost${recOn?" rec-on":""}" id="rec">${recOn?"■ Stop":"● Record"}</button>`:""}${ai?`<button type="button" class="ghost" id="check">Check with AI</button>`:""}</div>
+      <p class="tip" id="tip"></p>`;
+  }else{
+    h+=`<p class="hint">${st.ai?"AI ticked what it heard. Fix anything it got wrong, then tap Next.":"Tap each point you remembered, then tap Next."}</p>
+      <ul class="pts">${c.pts.map((p,j)=>`<li><button type="button" class="pt" data-j="${j}" aria-pressed="${st.ticks.has(j)}"><span class="box">${st.ticks.has(j)?"✓":""}</span><span class="num">${j+1}.</span><span>${esc(p)}</span></button></li>`).join("")}</ul>
+      ${st.ai&&st.ai.tip?`<p class="tip"><b>Tip:</b> ${esc(st.ai.tip)}</p>`:""}
+      <div class="padbtns"><button type="button" id="next">Next</button><button type="button" class="ghost" id="allgot">I got them all</button></div>`;
+  }
+  pad.innerHTML=h;
+  if(st.phase==="think"){
+    const ta=$("ans");ta.oninput=()=>{st.text=ta.value;if(!recOn)finalText=ta.value};
+    $("reveal").onclick=()=>{st.phase="reveal";stopRec();renderRecall()};
+    const r=$("rec");if(r)r.onclick=toggleRec;
+    const ck=$("check");if(ck)ck.onclick=checkAI;
+  }else{
+    pad.querySelectorAll(".pt").forEach(b=>b.onclick=()=>{const j=+b.dataset.j;st.ticks.has(j)?st.ticks.delete(j):st.ticks.add(j);renderRecall()});
+    $("next").onclick=finishRecall;
+    $("allgot").onclick=()=>{c.pts.forEach((p,j)=>st.ticks.add(j));finishRecall()};
+  }
+}
+function finishRecall(){
+  const c=deck[i];
+  c.pts.forEach((p,j)=>{if(st.ticks.has(j)){got++;hit(c,j)}else miss(c,j)});
+  total+=c.pts.length;i++;st={};render();
+}
+
+/* ---------- Quick pick mode ---------- */
+function renderPick(){
+  const c=deck[i];
+  if(!st.opts){
+    const j=Math.floor(Math.random()*c.pts.length);
+    const others=shuf(ALL.filter(o=>o.key!==c.key&&o.q!==c.q).flatMap(o=>o.pts)).filter(p=>!c.pts.includes(p));
+    const same=shuf(ALL.filter(o=>o.sid===c.sid&&o.key!==c.key).flatMap(o=>o.pts)).filter(p=>!c.pts.includes(p));
+    const pool=[...new Set([...same.slice(0,2),...others])].slice(0,3);
+    st={j,answer:c.pts[j],opts:shuf([c.pts[j],...pool]),chosen:null};
+  }
+  let h=`<span class="tag">${esc(c.stack)}</span><p class="q">${esc(c.q)}</p><p class="hint">Which one is a talking point for this question?</p><div class="pts">`;
+  h+=st.opts.map((o,k)=>{
+    let cls="opt";
+    if(st.chosen!==null){if(o===st.answer)cls+=" right";else if(k===st.chosen)cls+=" wrong"}
+    return `<button type="button" class="${cls}" data-k="${k}" ${st.chosen!==null?"disabled":""}>${esc(o)}</button>`;
+  }).join("")+`</div>`;
+  if(st.chosen!==null){
+    const right=st.opts[st.chosen]===st.answer;
+    h+=`<p class="result">${right?"Yes! That's one of yours.":"Not quite. The right one is highlighted."}</p>
+      <p class="hint" style="margin-top:10px">All your points for this question:</p>
+      <ul class="pts">${c.pts.map((p,j)=>`<li class="pt${p===st.answer?(right?"":" miss"):""}" style="cursor:default"><span class="num">${j+1}.</span><span>${esc(p)}</span></li>`).join("")}</ul>
+      <div class="padbtns"><button type="button" id="next">Next</button></div>`;
+  }
+  pad.innerHTML=h;
+  if(st.chosen===null)pad.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    st.chosen=+b.dataset.k;const right=st.opts[st.chosen]===st.answer;
+    total++;if(right){got++;hit(c,st.j)}else miss(c,st.j);
+    progress();renderPick();
+  });
+  else $("next").onclick=()=>{i++;st={};render()};
+}
+
+
+/* ---------- Order mode ---------- */
+function renderOrder(){
+  const c=deck[i],n=c.pts.length;
+  if(!st.opts){
+    let o=shuf([...Array(n).keys()]),tries=0;
+    while(o.every((v,k)=>v===k)&&tries++<10)o=shuf(o);
+    st={opts:o,seq:[],checked:false};
+  }
+  let h=`<span class="tag">${esc(c.stack)}</span><p class="q">${esc(c.q)}</p>`;
+  if(!st.checked){
+    h+=`<p class="hint">Tap the ${n} points in the order you'd say them. Tap a numbered one to take it back.</p><div class="pts">`;
+    h+=st.opts.map(j=>{const pos=st.seq.indexOf(j);return `<button type="button" class="ord${pos>=0?" on":""}" data-j="${j}"><span class="badge">${pos>=0?pos+1:""}</span><span>${esc(c.pts[j])}</span></button>`}).join("");
+    h+=`</div><div class="padbtns"><button type="button" id="ocheck" ${st.seq.length<n?"disabled":""}>Check order</button><button type="button" class="ghost" id="oclear" ${st.seq.length?"":"disabled"}>Start over</button></div>`;
+  }else{
+    const right=st.seq.filter((j,pos)=>j===pos).length;
+    h+=`<p class="result">${right===n?"Perfect order!":`${right} of ${n} in the right spot.`}</p><div class="pts">`;
+    h+=st.seq.map((j,pos)=>`<button type="button" class="ord ${j===pos?"ok":"bad"}" disabled><span class="badge" style="border-style:solid">${pos+1}</span><span>${esc(c.pts[j])}${j===pos?"":`<span class="should">Should be #${j+1}</span>`}</span></button>`).join("");
+    h+=`</div><p class="hint" style="margin-top:12px">The right order:</p><ul class="pts">${c.pts.map((p,j)=>`<li class="pt" style="cursor:default"><span class="num">${j+1}.</span><span>${esc(p)}</span></li>`).join("")}</ul><div class="padbtns"><button type="button" id="next">Next</button></div>`;
+  }
+  pad.innerHTML=h;
+  if(!st.checked){
+    pad.querySelectorAll(".ord").forEach(b=>b.onclick=()=>{const j=+b.dataset.j,pos=st.seq.indexOf(j);pos>=0?st.seq.splice(pos,1):st.seq.push(j);renderOrder()});
+    $("ocheck").onclick=()=>{st.checked=true;st.seq.forEach((j,pos)=>{if(j===pos){got++;hit(c,j)}else miss(c,j)});total+=n;progress();renderOrder()};
+    $("oclear").onclick=()=>{st.seq=[];renderOrder()};
+  }else $("next").onclick=()=>{i++;st={};render()};
+}
+
+
+
+/* ---------- Learn mode ---------- */
+const CORE=["rec0", "rec1", "rec2", "hm0", "hm1", "hm2", "gaps0", "qs0"];
+const BYKEY=Object.fromEntries(ALL.map(c=>[c.key,c]));
+const ORDERQ=[...CORE.filter(k=>BYKEY[k]),...ALL.map(c=>c.key).filter(k=>!CORE.includes(k))];
+const DAY=864e5,IV=[1,1,2,4,7,14];
+let LS=store.get("pq-learn",{});
+let LD=store.get("pq-learn-day",{date:"",n:0});
+let when=store.get("pq-when","today");
+const cram=()=>when==="today";
+const perDay=()=>cram()?CORE.length:(+when||3);
+const todayStr=()=>new Date().toDateString();
+let LQ={queue:[],idx:0,step:1,ticks:new Set(),phase:"",fails:0,done:0};
+$("newPerDay").value=String(when);
+$("newPerDay").onchange=e=>{when=e.target.value;store.set("pq-when",when);if(mode==="learn")buildLearn()};
+$("resetLearn").onclick=()=>{LS={};LD={date:"",n:0};store.set("pq-learn",LS);store.set("pq-learn-day",LD);if(mode==="learn")buildLearn()};
+function saveLearn(){store.set("pq-learn",LS);store.set("pq-learn-day",LD)}
+function buildLearn(){
+  if(LD.date!==todayStr())LD={date:todayStr(),n:0};
+  const now=Date.now();
+  const due=ORDERQ.filter(k=>LS[k]&&LS[k].due<=now).map(k=>({key:k,type:"review"}));
+  const left=Math.max(0,perDay()-LD.n);
+  let fresh=ORDERQ.filter(k=>!LS[k]).slice(0,left).map(k=>({key:k,type:"new"}));
+  if(cram()){const coreLeft=CORE.filter(k=>!LS[k]).map(k=>({key:k,type:"new"}));fresh=coreLeft.length?coreLeft:ORDERQ.filter(k=>!LS[k]).slice(0,4).map(k=>({key:k,type:"new"}))}
+  LQ={queue:[...due,...fresh],idx:0,step:0,ticks:new Set(),phase:"",fails:0,done:0};
+  startItem();render();
+}
+function startItem(){const it=LQ.queue[LQ.idx];if(!it)return;LQ.step=it.type==="new"?1:4;LQ.ticks=new Set();LQ.phase="";LQ.fails=0}
+function learnProgress(){
+  const n=LQ.queue.length,learned=ORDERQ.filter(k=>LS[k]).length,core=CORE.filter(k=>LS[k]).length;
+  $("fill").style.width=n?(Math.min(LQ.idx,n)/n*100)+"%":"100%";
+  $("pos").innerHTML=n?(LQ.idx<n?`Today: <b>${LQ.idx+1}</b> of ${n}`:"<b>Done for today!</b>"):"";
+  $("score").innerHTML=`Core: <b>${core}</b>/${CORE.length} · Learned <b>${learned}</b> of ${ORDERQ.length}`;
+}
+function stepper(){const names=["Read it","Talking points","Brief cues","From memory"];return `<div class="steps">${names.map((nm,k)=>`<span class="${k+1===LQ.step?"on":k+1<LQ.step?"done":""}">${k+1}. ${nm}</span>`).join("")}</div>`}
+function renderLearn(){
+  const it=LQ.queue[LQ.idx];
+  if(!it){
+    const left=ORDERQ.filter(k=>!LS[k]).length,learned=ORDERQ.length-left;
+    const nextDue=ORDERQ.filter(k=>LS[k]).map(k=>LS[k].due).sort((a,b)=>a-b)[0];
+    const when=nextDue?(nextDue<=Date.now()?"now":new Date(nextDue).toLocaleDateString(undefined,{weekday:"long"})):"";
+    pad.innerHTML=`<div class="empty"><div><b>${LQ.done?"Great session!":"You're all caught up!"}</b>${LQ.done?`You worked through ${LQ.done} question${LQ.done>1?"s":""} today. `:""}${learned?`You've learned ${learned} of ${ORDERQ.length}.`:""}${when&&!cram()?` Next review: ${esc(when)}.`:""}${cram()?" Next: try the Quiz tab with Brief points, then Story match.":""}<div class="padbtns" style="justify-content:center">${left?`<button type="button" id="oneMore">Learn 1 more question</button>`:""}${learned?`<button type="button" class="ghost" id="reviewAll">Review everything I've learned</button>`:""}</div></div></div>`;
+    const om=$("oneMore");if(om)om.onclick=()=>{const k=ORDERQ.find(k=>!LS[k]&&!LQ.queue.some(q=>q.key===k));if(k){LQ.queue.push({key:k,type:"new"});startItem();render()}};
+    const ra=$("reviewAll");if(ra)ra.onclick=()=>{LQ={queue:ORDERQ.filter(k=>LS[k]).map(k=>({key:k,type:"review"})),idx:0,step:0,ticks:new Set(),phase:"",fails:0,done:LQ.done};startItem();render()};
+    return;
+  }
+  const c=BYKEY[it.key],isCore=CORE.includes(it.key);
+  let h=`<span class="tag">${esc(c.stack)}</span>${isCore?`<span class="kind core">Core</span>`:""}<span class="kind${it.type==="new"?" new":""}">${it.type==="new"?"New":"Review"}</span>${stepper()}<p class="q">${esc(c.q)}</p>`;
+  if(LQ.step===1){
+    h+=`<p class="hint">Read this out loud, twice. Don't try to memorize it yet, just get the feel of it.</p><ol class="say">${c.say.map(p=>`<li>${esc(p)}</li>`).join("")}</ol>
+      <div class="padbtns"><button type="button" id="lnext">I read it twice</button></div>`;
+  }else if(LQ.step===2){
+    h+=`<p class="hint">Now say the whole answer out loud, using only these talking points.</p><ul class="pts">${c.full.map((p,j)=>`<li class="pt" style="cursor:default"><span class="num">${j+1}.</span><span>${esc(p)}</span></li>`).join("")}</ul>
+      <div class="padbtns"><button type="button" id="lnext">I said it</button><button type="button" class="ghost" id="lback">Show the full wording again</button></div>`;
+  }else if(LQ.step===3){
+    h+=`<p class="hint">Less help now. Say the whole answer from these short cues.</p><ul class="pts">${c.brief.map((p,j)=>`<li class="pt" style="cursor:default"><span class="num">${j+1}.</span><span>${esc(p)}</span></li>`).join("")}</ul>
+      <div class="padbtns"><button type="button" id="lnext">I said it</button><button type="button" class="ghost" id="lback">Show talking points again</button></div>`;
+  }else if(LQ.phase!=="checked"&&LQ.phase!=="reveal"){
+    h+=`<p class="hint">${it.type==="review"?"Review time. ":""}Say the whole answer from memory. You have ${c.full.length} point${c.full.length>1?"s":""} to cover.</p><div class="count">${c.full.map(()=>"<i></i>").join("")}</div>
+      <div class="padbtns"><button type="button" id="lreveal">I said it, check me</button><button type="button" class="ghost" id="lhint">Show brief cues</button></div>`;
+  }else if(LQ.phase==="reveal"){
+    h+=`<p class="hint">Tap each point you covered, even in your own words.</p><ul class="pts">${c.full.map((p,j)=>`<li><button type="button" class="pt" data-j="${j}" aria-pressed="${LQ.ticks.has(j)}"><span class="box">${LQ.ticks.has(j)?"✓":""}</span><span class="num">${j+1}.</span><span>${esc(p)}</span></button></li>`).join("")}</ul>
+      <div class="padbtns"><button type="button" id="lcheck">Done</button></div>`;
+  }else{
+    const n=c.full.length,got=LQ.ticks.size,ok=got/n>=0.8;
+    if(ok){
+      h+=`<p class="big">${got===n?"You got every point!":`You got ${got} of ${n}. That counts!`}</p><p class="hint">${it.type==="new"?(cram()?"Learned! It'll come back once more at the end, so it sticks for today.":"Learned! It'll come back tomorrow for a quick review."):(it.final?"Locked in for today!":"Nice! You'll see this one again in a few days.")}</p>
+        <div class="padbtns"><button type="button" id="lnextq">Next question</button></div>`;
+    }else{
+      const missed=c.full.map((p,j)=>LQ.ticks.has(j)?null:[j,p]).filter(Boolean);
+      h+=`<p class="big">${got} of ${n}. Almost there!</p><p class="hint">You missed:</p><ul class="pts">${missed.map(([j,p])=>`<li class="pt miss" style="cursor:default"><span class="num">${j+1}.</span><span>${esc(p)}</span></li>`).join("")}</ul>
+        <p class="hint" style="margin-top:10px">Let's go back to the brief cues and try again.</p>
+        <div class="padbtns"><button type="button" id="lretry">Try again</button>${LQ.fails>=2?`<button type="button" class="ghost" id="lskip">Move on for now</button>`:""}</div>`;
+    }
+  }
+  pad.innerHTML=h;
+  const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
+  on("lnext",()=>{LQ.step++;renderLearn()});
+  on("lback",()=>{LQ.step--;renderLearn()});
+  on("lhint",()=>{LQ.step=3;renderLearn()});
+  on("lreveal",()=>{LQ.phase="reveal";renderLearn()});
+  pad.querySelectorAll("button.pt").forEach(b=>b.onclick=()=>{const j=+b.dataset.j;LQ.ticks.has(j)?LQ.ticks.delete(j):LQ.ticks.add(j);renderLearn()});
+  on("lcheck",()=>{
+    const n=c.full.length,ok=LQ.ticks.size/n>=0.8;
+    c.full.forEach((p,j)=>LQ.ticks.has(j)?hit(c,j):miss(c,j));
+    if(ok){
+      const prev=LS[it.key],box=it.type==="new"||!prev?1:Math.min(5,(prev.box||0)+1);
+      LS[it.key]={box,due:Date.now()+IV[box]*DAY-3600e3};
+      if(it.type==="new"&&!LQ.queue[LQ.idx].counted){LD.n++;LQ.queue[LQ.idx].counted=true;if(cram())LQ.queue.push({key:it.key,type:"review",final:true})}
+      saveLearn();
+    }else LQ.fails++;
+    LQ.phase="checked";renderLearn();
+  });
+  on("lretry",()=>{LQ.step=3;LQ.phase="";LQ.ticks=new Set();renderLearn()});
+  on("lskip",()=>{LS[it.key]={box:0,due:Date.now()+DAY-3600e3};if(it.type==="new"&&!LQ.queue[LQ.idx].counted){LD.n++;LQ.queue[LQ.idx].counted=true}saveLearn();LQ.idx++;LQ.done++;startItem();render()});
+  on("lnextq",()=>{LQ.idx++;LQ.done++;startItem();render()});
+}
+
+/* ---------- Story match ---------- */
+const STORIES=[
+{id:"agent",name:"The triage agent",tag:"Sorted a noisy shared inbox for a team",star:["A team's shared inbox was full of spam and low-value requests","Help them focus on the requests worth their time","Learned their rubric, built an agent that ranks requests, and tested it in a sandbox inbox against an answer key","The team spent less time sorting and trusted the ranking, with people still making the final call"]},
+{id:"mistake",name:"The setting I couldn't undo",tag:"Changed an admin setting too fast",star:["I turned on an admin setting that turned out to be hard to reverse","Own it and make sure it caused no harm","Told my lead right away, checked the impact, and wrote down what happened","No harm done, and now I check whether a change can be undone before I make it"]},
+{id:"workshop",name:"The AI workshop",tag:"Helped coworkers adopt AI safely",star:["Many coworkers were curious about AI but worried about safety","Help them feel comfortable using it the right way","Ran hands-on sessions with real examples and set up a channel for questions","More people used AI tools day to day, and questions moved to the shared channel"]},
+{id:"quality",name:"Quality over quantity",tag:"A data deadline before a model update",star:["My team needed data before a model update, and guideline changes ate our time","Hit the deadline without hurting quality","Settled the guidelines first, then focused the team on fewer, better examples","We delivered on time, and the data passed review"]}
+];
+const SB=Object.fromEntries(STORIES.map(x=>[x.id,x]));
+const SQ=[
+{q:"Tell me about something you built that you're proud of.",best:"agent",alt:[],why:"A clear problem, a real build, and careful testing."},
+{q:"Tell me about a time you made a mistake.",best:"mistake",alt:[],why:"Small stakes, you owned it fast, and you learned a clear lesson."},
+{q:"Tell me about a time you helped people adopt a new tool.",best:"workshop",alt:[],why:"You met people where they were and kept it hands-on."},
+{q:"Tell me about a time you had a tight deadline.",best:"quality",alt:[],why:"You protected quality and still delivered."},
+{q:"Tell me about a time you tested something carefully before launching.",best:"agent",alt:[],why:"A sandbox plus an answer key is careful testing."},
+{q:"Tell me about a time you taught or trained others.",best:"workshop",alt:["quality"],why:"Hands-on sessions and a place for questions."}
+];
+function renderStory(){
+  if(storySub==="map"){renderMap();return}
+  if(storySub==="tell"||storySub==="answer"){SS.sub=storySub==="tell"?"rebuild":"answer";renderStar();return}
+  if(storySub==="flex"){renderFlex();return}
+  const c=deck[i];
+  if(!st.opts){
+    const others=shuf(STORIES.map(x=>x.id).filter(id=>id!==c.best&&!c.alt.includes(id)));
+    const alt=c.alt.length&&Math.random()<0.6?[c.alt[0]]:[];
+    st={opts:shuf([c.best,...alt,...others].slice(0,4)),chosen:null};
+  }
+  let h=storySubBar()+`<span class="tag">Story match</span><p class="q">${esc(c.q)}</p><p class="hint">Which story would you tell?</p><div class="pts">`;
+  h+=st.opts.map(id=>{const x=SB[id];let cls="sopt";if(st.chosen){if(id===c.best)cls+=" right";else if(c.alt.includes(id)&&id===st.chosen)cls+=" alt";else if(id===st.chosen)cls+=" wrong"}
+    return `<button type="button" class="${cls}" data-id="${id}" ${st.chosen?"disabled":""}><b>${esc(x.name)}</b><span>${esc(x.tag)}</span></button>`}).join("")+`</div>`;
+  if(st.chosen){
+    const b=SB[c.best],right=st.chosen===c.best,ok=c.alt.includes(st.chosen);
+    h+=`<p class="result">${right?"Yes! Best fit.":ok?"That works too, but there's a stronger pick.":"Not the best fit for this one."}</p>
+      <p class="hint" style="margin:6px 0 0"><b>Best fit: ${esc(b.name)}.</b> ${esc(c.why)}</p>
+      ${c.alt.length?`<p class="hint" style="margin:4px 0 0">Also works: ${c.alt.map(a=>esc(SB[a].name)).join(", ")}</p>`:""}
+      <dl class="star"><dt>Situation</dt><dd>${esc(b.star[0])}</dd><dt>Task</dt><dd>${esc(b.star[1])}</dd><dt>Action</dt><dd>${esc(b.star[2])}</dd><dt>Result</dt><dd>${esc(b.star[3])}</dd></dl>
+      <div class="padbtns"><button type="button" id="next">Next</button></div>`;
+  }
+  pad.innerHTML=h;bindSub();
+  if(!st.chosen)pad.querySelectorAll(".sopt").forEach(btn=>btn.onclick=()=>{st.chosen=btn.dataset.id;total++;if(st.chosen===c.best||c.alt.includes(st.chosen))got++;progress();renderStory()});
+  else $("next").onclick=()=>{i++;st={};render()};
+}
+
+
+
+/* ---------- Story map and flex drill ---------- */
+const FLEX={
+agent:[["Something you built that you're proud of","Lead with the problem and the result","Result"],["Testing before launch","The sandbox inbox and answer key","Action"]],
+mistake:[["A mistake","You owned it right away","Action"],["A lesson learned","Now you check if a change can be undone","Result"]],
+workshop:[["Helping people adopt a tool","People were curious but worried","Situation"],["Teaching others","Hands-on sessions and a question channel","Action"]],
+quality:[["A tight deadline","Settled guidelines first, then focused","Action"],["Speed vs. quality","Fewer, better examples","Action"]]
+};
+let storySub="map",FX={si:0,k:0,shown:false};
+function storySubBar(){
+  const step={map:1,tell:2,match:3,flex:4,answer:4}[storySub]||1;
+  const b=(v,n,l)=>`<button type="button" data-ss="${v}" aria-pressed="${step===n}"><span class="stn">${n}</span>${l}</button>`;
+  let h=`<div class="ssub" role="group" aria-label="Story steps">${b("map",1,"Know")}${b("tell",2,"Tell")}${b("match",3,"Pick")}${b("flex",4,"Flex")}</div>`;
+  if(step===4)h+=`<div class="starsub" role="group" aria-label="Flex practice type"><button type="button" data-ss="flex" aria-pressed="${storySub==="flex"}">Flex drill</button><button type="button" data-ss="answer" aria-pressed="${storySub==="answer"}">Answer with AI feedback</button></div>`;
+  return h;
+}
+function bindSub(){pad.querySelectorAll("[data-ss]").forEach(b=>b.onclick=()=>{if(storySub!==b.dataset.ss)starReset();storySub=b.dataset.ss;FX.shown=false;if(storySub==="match"){build()}else{progress();render()}})}
+function renderMap(){
+  let h=storySubBar()+`<p class="hint">One story can answer many questions. Tap a story to see where it fits and what to emphasize each time.</p><div class="smap">`;
+  h+=STORIES.map(x=>{const f=FLEX[x.id]||[];return `<details><summary><span class="nm">${esc(x.name)}<small>${esc(x.tag)}</small></span><span class="cnt">${f.length} question${f.length>1?"s":""}</span></summary><ul>${f.map(([q,a,p])=>`<li><b>${esc(q)}</b><span>Emphasize: ${esc(a)} · Stretch the ${esc(p)}</span></li>`).join("")}</ul></details>`}).join("");
+  pad.innerHTML=h+`</div>`;bindSub();
+}
+function renderFlex(){
+  const ids=Object.keys(FLEX),x=SB[ids[FX.si%ids.length]],f=FLEX[x.id],item=f[FX.k%f.length];
+  let h=storySubBar()+`<span class="tag">Flex drill</span><p class="hint" style="margin-top:12px">Your story</p><p class="q" style="margin-top:0">${esc(x.name)}</p><p class="hint">${esc(x.tag)}</p>
+    <p class="hint" style="margin-top:14px">The question</p><p class="q" style="margin-top:0;font-size:clamp(20px,3vw,26px)">"${esc(item[0])}"</p>
+    <p class="hint">Tell this story out loud so it answers this question. What would you emphasize?</p>`;
+  if(FX.shown){
+    h+=`<div class="angle"><b>Emphasize:</b> ${esc(item[1])}<br><b>Stretch the ${esc(item[2])}</b>, keep the rest short.</div>
+      <dl class="star"><dt>Situation</dt><dd>${esc(x.star[0])}</dd><dt>Task</dt><dd>${esc(x.star[1])}</dd><dt>Action</dt><dd>${esc(x.star[2])}</dd><dt>Result</dt><dd>${esc(x.star[3])}</dd></dl>
+      <p class="hint" style="margin-top:10px">This story also works for: ${f.filter(z=>z!==item).map(z=>esc(z[0])).join(" · ")||"just this one"}</p>
+      <div class="padbtns"><button type="button" id="fxNext">Next</button><button type="button" class="ghost" id="fxSame">Same story, new question</button></div>`;
+  }else h+=`<div class="padbtns"><button type="button" id="fxShow">I said it, show the angle</button><button type="button" class="ghost" id="fxSkip">Skip</button></div>`;
+  pad.innerHTML=h;bindSub();
+  const on=(id,fn)=>{const b=$(id);if(b)b.onclick=fn};
+  const rnd=()=>{FX.si=Math.floor(Math.random()*ids.length);FX.k=Math.floor(Math.random()*9);FX.shown=false;renderFlex()};
+  on("fxShow",()=>{FX.shown=true;renderFlex()});
+  on("fxSkip",rnd);on("fxNext",rnd);
+  on("fxSame",()=>{FX.k++;FX.shown=false;renderFlex()});
+}
+
+/* ---------- STAR practice ---------- */
+const SPARTS=[["s","S","Situation","Where and when, in 1 or 2 sentences"],["t","T","Task","What you needed to do"],["a","A","Action","What YOU did, step by step: most of your answer"],["r","R","Result","What changed, with a number if you can"]];
+let SS={sub:"rebuild",si:0,qi:0,v:{s:"",t:"",a:"",r:""},shown:false,fb:null,busy:false,hint:false};
+function starReset(keep){SS.v={s:"",t:"",a:"",r:""};SS.shown=false;SS.fb=null;SS.hint=false}
+function renderStar(){
+  const rb=SS.sub==="rebuild";
+  let h=storySubBar();
+  if(rb){
+    const x=STORIES[SS.si%STORIES.length];
+    h+=`<span class="tag">Story ${SS.si%STORIES.length+1} of ${STORIES.length}</span><p class="q">${esc(x.name)}</p><p class="hint">${esc(x.tag)}. Tell it with STAR: type or say each part from memory, then reveal to compare.</p>`;
+  }else{
+    const c=SQ[SS.qi%SQ.length];
+    h+=`<span class="tag">Answer a question</span><select class="qsel" id="qsel" aria-label="Pick a question">${SQ.map((q,k)=>`<option value="${k}" ${k===SS.qi%SQ.length?"selected":""}>${esc(q.q)}</option>`).join("")}</select>
+      <p class="q" style="font-size:clamp(20px,3vw,26px)">${esc(c.q)}</p>
+      <div class="padbtns" style="margin-top:4px"><button type="button" class="ghost" id="sSurprise">Surprise me</button><button type="button" class="ghost" id="sHint">${SS.hint?"Best story: "+esc(SB[c.best].name):"Which story fits?"}</button></div>`;
+  }
+  h+=`<p class="startip"><b>STAR tips:</b> Situation and Task together are only 1 or 2 sentences. Spend most of your time on the Action, and say "I," not "we." End with a clear Result.</p>`;
+  const ref=rb?STORIES[SS.si%STORIES.length].star:null;
+  h+=SPARTS.map(([k,L,name,tip],j)=>{
+    let extra="";
+    if(rb&&SS.shown)extra=`<div class="sref"><b>Your story:</b> ${esc(ref[j])}</div>`;
+    if(!rb&&SS.fb&&SS.fb.parts&&SS.fb.parts[k]){const p=SS.fb.parts[k];extra=`<div class="sref fbk"><span class="sc">${esc(String(p.score||"?"))}/5</span> ${esc(p.tip||"")}</div>${SS.fb.polished&&SS.fb.polished[k]?`<div class="better2"><b>Stronger:</b> ${esc(SS.fb.polished[k])}</div>`:""}`}
+    return `<div class="sbox"><div class="sl"><b>${L}</b>${name}<span>${tip}</span></div><textarea rows="${k==="a"?4:2}" data-k="${k}" placeholder="${name}...">${esc(SS.v[k])}</textarea>${extra}</div>`;
+  }).join("");
+  if(!rb&&SS.fb){h+=`<p class="big">${esc(String(SS.fb.overall||"?"))}/10</p><p class="hint">${esc(SS.fb.note||"")}</p>`}
+  h+=`<div class="padbtns">`;
+  if(rb)h+=SS.shown?`<button type="button" id="sNext">Next story</button><button type="button" class="ghost" id="sAgain">Try this one again</button>`:`<button type="button" id="sReveal">Reveal the story</button><button type="button" class="ghost" id="sSkip">Skip</button>`;
+  else h+=`${ai?`<button type="button" id="sCheck" ${SS.busy?"disabled":""}>${SS.busy?"Checking…":"Get AI feedback"}</button>`:`<span class="hint">AI feedback isn't available in this view.</span>`}<button type="button" class="ghost" id="sClear">Clear</button>`;
+  h+=`</div><p class="tip" id="stip"></p>`;
+  pad.innerHTML=h;bindSub();
+  pad.querySelectorAll(".sbox textarea").forEach(ta=>ta.oninput=()=>{SS.v[ta.dataset.k]=ta.value});
+  const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
+  on("ssRebuild",()=>{SS.sub="rebuild";starReset();renderStar()});
+  on("ssAnswer",()=>{SS.sub="answer";starReset();renderStar()});
+  on("sReveal",()=>{SS.shown=true;renderStar()});
+  on("sSkip",()=>{SS.si++;starReset();renderStar()});
+  on("sNext",()=>{SS.si++;starReset();renderStar()});
+  on("sAgain",()=>{starReset();renderStar()});
+  on("sClear",()=>{starReset();renderStar()});
+  on("sSurprise",()=>{SS.qi=Math.floor(Math.random()*SQ.length);starReset();renderStar()});
+  on("sHint",()=>{SS.hint=!SS.hint;renderStar()});
+  const qs=$("qsel");if(qs)qs.onchange=()=>{SS.qi=+qs.value;starReset();renderStar()};
+  on("sCheck",starCheck);
+}
+async function starCheck(){
+  const c=SQ[SS.qi%SQ.length],v=SS.v,tip=$("stip");
+  if((v.s+v.t+v.a+v.r).trim().split(/\s+/).length<15){tip.textContent="Fill in a bit more first: a sentence or two for each part.";return}
+  SS.busy=true;renderStar();
+  const facts=STORIES.map(x=>`${x.name} (${x.tag}): S: ${x.star[0]}. T: ${x.star[1]}. A: ${x.star[2]}. R: ${x.star[3]}.`).join("\n");
+  const prompt=`You are a warm, honest interview coach helping someone practice the STAR method (Situation, Task, Action, Result) for a hiring manager interview${TGT.co.trim()?" at "+TGT.co.trim():""}${TGT.role.trim()?" for a "+TGT.role.trim()+" role":""}. Hiring managers value clear results, time saved, quality, privacy, and ownership.
+
+Question: ${c.q}
+
+Her STAR answer:
+Situation: ${v.s}
+Task: ${v.t}
+Action: ${v.a}
+Result: ${v.r}
+
+Her real stories (the only facts you may use; never invent results, numbers, or details beyond these and what she wrote):
+${facts}
+
+Score each part from 1 to 5:
+- Situation: short, clear context (1 to 2 sentences)
+- Task: what she specifically needed to do
+- Action: specific steps, says "I", the longest part
+- Result: clear outcome, ideally a before and after; no made-up numbers
+Also check that the story actually answers the question.
+
+Write in simple, warm words. Never use em dashes. Reply with only JSON:
+{"overall": <1-10>, "note": "<one short encouraging sentence, and if another of her stories fits the question better, name it>", "parts": {"s": {"score": <1-5>, "tip": "<one short tip>"}, "t": {...}, "a": {...}, "r": {...}}, "polished": {"s": "<stronger version in her voice>", "t": "...", "a": "...", "r": "..."}}`;
+  try{
+    const r=await ai.json(prompt,{modelTier:"default"});
+    SS.fb=r&&typeof r==="object"?r:null;
+  }catch(e){
+    const code=(e&&e.code)||"";
+    SS.busy=false;renderStar();
+    $("stip").textContent=code==="rate_limited"?"Too many checks right now. Wait a minute and try again.":code==="not_granted"?"AI feedback wasn't allowed.":"Feedback didn't come through. Try again.";
+    return;
+  }
+  SS.busy=false;renderStar();
+}
+
+/* ---------- Voice + AI check (optional) ---------- */
+let dict=null,ai=null,recOn=false,finalText="",partial="";
+function syncAns(){const ta=$("ans");st.text=(finalText+(partial?(finalText?" ":"")+partial:"")).trim();if(ta)ta.value=st.text}
+function stopRec(){if(recOn&&dict){dict.stop().catch(()=>{})}recOn=false;finalText="";partial=""}
+function toggleRec(){
+  if(!dict)return;
+  if(recOn){dict.stop().catch(()=>{});return}
+  finalText=(st.text||"").trim();partial="";
+  dict.start().catch(e=>{recOn=false;const t=$("tip");if(t)t.textContent=String((e&&(e.code||e.message))||"").includes("not_granted")?"Microphone wasn't allowed. You can type instead.":"Recording didn't start. Try again or type.";if(String((e&&e.code)||"")==="not_granted"){dict=null}renderRecall()});
+}
+use("dictation").then(d=>{if(!d)return;dict=d;
+  d.onPartial(({text})=>{partial=text||"";syncAns()});
+  d.onFinal(({text})=>{if(text)finalText=(finalText?finalText+" ":"")+text.trim();partial="";syncAns()});
+  d.onState(({state})=>{const was=recOn;recOn=state==="listening";if(was!==recOn&&st.phase==="think"&&mode==="recall"&&i<deck.length)renderRecall()});
+  if(mode==="recall"&&st.phase==="think"&&i<deck.length)renderRecall();
+});
+use("sample").then(s=>{if(!s)return;ai=s;if(mode==="recall"&&st.phase==="think"&&i<deck.length)renderRecall()});
+
+async function checkAI(){
+  const c=deck[i],key=c.key,text=(st.text||"").trim(),tip=$("tip");
+  if(text.split(/\s+/).length<3){tip.textContent="Say or type a few of your points first.";return}
+  if(recOn&&dict)await dict.stop().catch(()=>{});
+  const b=$("check");if(b){b.disabled=true;b.textContent="Checking…"}
+  const prompt=`She is memorizing the talking points for an interview answer. Check which of her talking points she covered in what she said. It came from speech-to-text or quick typing, so be generous with wording: count a point as covered if she clearly got the idea, even in different words or short form. Do not count a point she only hinted at vaguely.
+
+Question: ${c.q}
+Her talking points:
+${c.full.map((p,j)=>`${j}. ${p}`).join("\n")}
+
+What she said:
+"""${text}"""
+
+Reply with only JSON: {"covered": [indexes of covered points], "tip": "<one short, encouraging tip on what to add or remember next time, simple words, no em dashes>"}`;
+  try{
+    const r=await ai.json(prompt,{modelTier:"quick"});
+    if(i>=deck.length||deck[i].key!==key)return;
+    const cov=new Set((Array.isArray(r&&r.covered)?r.covered:[]).map(Number).filter(n=>n>=0&&n<c.pts.length));
+    st.phase="reveal";st.ticks=cov;st.ai={tip:r&&typeof r.tip==="string"?r.tip:""};stopRec();renderRecall();
+  }catch(e){
+    if(b){b.disabled=false;b.textContent="Check with AI"}
+    const code=(e&&e.code)||"";
+    if(code==="not_granted"){ai=null;tip.textContent="AI check wasn't allowed. Tap Reveal and tick them yourself."}
+    else if(code==="rate_limited")tip.textContent="Too many checks right now. Wait a minute, or tap Reveal.";
+    else tip.textContent="The check didn't come through. Try again, or tap Reveal.";
+  }
+}
+
+/* ---------- Weak spots ---------- */
+function renderWeak(){
+  const rows=Object.entries(weak).map(([k,n])=>{const [ck,j]=k.split("|");const c=ALL.find(x=>x.key===ck);return c&&c.pts[+j]?{c,p:c.pts[+j],n}:null}).filter(Boolean).sort((a,b)=>b.n-a.n).slice(0,8);
+  $("weakList").innerHTML=rows.length?`<ol>${rows.map(r=>`<li>${esc(r.p)} <span>missed ${r.n}×</span><span class="q2">${esc(r.c.q)}</span></li>`).join("")}</ol>`:`<p style="margin:10px 0 0">Nothing yet. Missed points will show up here.</p>`;
+  $("weakOnly").disabled=!weakCards().length&&!weakMode;$("weakCount").textContent=Object.keys(weak).length?"("+Object.keys(weak).length+")":"";
+}
+
+/* ---------- Controls ---------- */
+$("target").open=false;
+$("mLearn").onclick=()=>{$("target").open=false;mode="learn";store.set("pq-mode2",mode);renderTop();build()};
+$("tQuiz").onclick=()=>{$("target").open=false;mode=store.get("pq-lastquiz","recall");store.set("pq-mode2",mode);renderTop();build()};
+$("mRecall").onclick=()=>{mode="recall";store.set("pq-lastquiz",mode);store.set("pq-mode2",mode);renderTop();build()};
+$("mPick").onclick=()=>{mode="pick";store.set("pq-lastquiz",mode);store.set("pq-mode2",mode);renderTop();build()};
+$("mOrder").onclick=()=>{mode="order";store.set("pq-lastquiz",mode);store.set("pq-mode2",mode);renderTop();build()};
+$("mStory").onclick=()=>{$("target").open=false;mode="story";store.set("pq-mode2",mode);renderTop();build()};
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;weakMode=false;const id=b.dataset.id;picked.has(id)?picked.delete(id):picked.add(id);store.set("pq-picked",[...picked]);renderTop();build()});
+$("all").onclick=()=>{weakMode=false;picked=new Set(S.map(s=>s.id));store.set("pq-picked",[...picked]);renderTop();build()};
+$("none").onclick=()=>{weakMode=false;picked.clear();store.set("pq-picked",[]);renderTop();build()};
+$("weakOnly").onclick=()=>{weakMode=!weakMode;renderTop();build()};
+$("shuffle").onclick=()=>{shuffle=!shuffle;store.set("pq-shuffle",shuffle);renderTop();build()};
+$("restart").onclick=build;
+$("resetWeak").onclick=()=>{weak={};store.set("pq-weak",weak);if(weakMode){weakMode=false;renderTop();build()}else render()};
+
+function setStyle(v){style=v;store.set("pq-style",v);applyStyle();renderTop();if(i<deck.length&&mode!=="recall"){st={}}render()}
+$("sBrief").onclick=()=>setStyle("brief");
+$("sFull").onclick=()=>setStyle("full");
+$("sSay").onclick=()=>setStyle("say");
+renderTop();build();
+}
+</script>
+</body>
+</html>
