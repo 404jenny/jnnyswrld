@@ -169,3 +169,15 @@ ul.plain{list-style:none;padding:0;margin:0}
 .askbox form button:disabled{opacity:.4;cursor:default}
 @media(max-width:480px){.askfab{right:12px;bottom:12px}.askbox{right:12px;bottom:64px}}
 .askbox .log a{color:var(--acc);font-weight:600;word-break:break-all}
+
+/* jnnyswrld live demo */
+.demoframe{margin:18px 0 8px;border:1px solid var(--rule);border-radius:18px;overflow:hidden;background:var(--soft);box-shadow:0 24px 60px -36px rgba(0,0,0,.45)}
+.demobar{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--rule);font-size:13px;font-weight:600;color:var(--mute)}
+.demobar i{width:11px;height:11px;border-radius:50%;background:var(--rule)}
+.demobar span{margin-left:8px}
+.demobar a{margin-left:auto;text-decoration:none;color:var(--ink)}
+.demoframe iframe{display:block;width:100%;height:min(860px,85vh);border:0;background:#F4ECDD}
+.parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.parts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.parts,.parts.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.parts,.parts.three{grid-template-columns:1fr}.demoframe iframe{height:80vh}}
