@@ -986,7 +986,7 @@ const TPL = {logs: '00000000-0000-0000-0000-000000000000', weeks: '00000000-0000
 const GOALS_URL = '#';
 const AREAS = ['Career', 'Health', 'Money & Home', 'Projects & Learning', 'Life'];
 const AC = {'Career': '#8fbad6', 'Health': '#a9cc9b', 'Money & Home': '#f2cf5b', 'Projects & Learning': '#c4aadb', 'Life': '#f0a9ba'};
-const HABITS = [['Morning prayer', '🙏'], ['Gym', '💪'], ['Logged food', '🥗'], ['Learned something', '📚'], ['Built something', '🛠️'], ['Tidied up', '🧹'], ['Night prayer', '🌙']];
+const HABITS = [['Morning intention', '🙏'], ['Gym', '💪'], ['Logged food', '🥗'], ['Learned something', '📚'], ['Built something', '🛠️'], ['Tidied up', '🧹'], ['Evening gratitude', '🌙']];
 const WALKS = [['Walk: after breakfast', 'Breakfast'], ['Walk: after lunch', 'Lunch'], ['Walk: after dinner', 'Dinner'], ['Walk: before bed', 'Bedtime']];
 const WALK_GOAL = 3, BIRTHDAY = '2027-06-21';
 const THEMES = [['buttermilk', 'Buttermilk', ['#FFF1B5', '#C1DBE8', '#43302E']], ['sceptre', 'Sceptre', ['#F5EFC6', '#A5BCD6', '#4D0E12']], ['cerulean', 'Cerulean', ['#A5BCD6', '#F5EFC6', '#4A2E27']], ['java', 'Java', ['#231815', '#4A2E27', '#F5EFC6']]];
@@ -1007,9 +1007,9 @@ const ICON = {
   reflect: '<path d="M4 19.5h16"/><path d="M7.5 16v-3.5M12 16V8.5M16.5 16v-6"/><circle cx="7.5" cy="9" r="1.3" fill="currentColor"/>',
   vision: '<path d="M12 3.5l1.7 5 5 1.7-5 1.7-1.7 5-1.7-5-5-1.7 5-1.7z"/><path d="M18.5 15.5l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/>'
 };
-const TABS = [['today', 'My day', 1], ['calendar', 'Plans', 1], ['tasks', 'To-dos', 2], ['reflect', 'Progress', 2], ['journal', 'Dear diary', 3], ['money', 'Piggy bank', 3], ['bear', 'Bear’s corner', 3], ['vision', 'My world', 3]];
-const SHORT = {journal: 'Diary', money: 'Piggy', bear: 'Bear', vision: 'World'};
-const SUBS = {vision: [['her', 'Becoming her'], ['fun', 'Fun log'], ['skills', 'Skills'], ['places', 'Places'], ['bucket', 'Bucket list']], tasks: [['board', 'Board'], ['goals', 'Goals']], reflect: [['habits', 'Habits'], ['trends', 'Trends'], ['reviews', 'Reviews']]};
+const TABS = [['today', 'My day', 1], ['calendar', 'Plans', 1], ['tasks', 'To-dos', 2], ['reflect', 'Progress', 2], ['journal', 'Dear diary', 3], ['money', 'Piggy bank', 3], ['bear', 'Mochi’s corner', 3], ['vision', 'My world', 3]];
+const SHORT = {journal: 'Diary', money: 'Piggy', bear: 'Mochi', vision: 'World'};
+const SUBS = {vision: [['her', 'My vision'], ['fun', 'Fun log'], ['skills', 'Skills'], ['places', 'Places'], ['bucket', 'Bucket list']], tasks: [['board', 'Board'], ['goals', 'Goals']], reflect: [['habits', 'Habits'], ['trends', 'Trends'], ['reviews', 'Reviews']]};
 const ALIAS = {fun: ['vision', 'fun'], skills: ['vision', 'skills'], places: ['vision', 'places'], bucket: ['vision', 'bucket'], goals: ['tasks', 'goals'], habits: ['reflect', 'habits'], trends: ['reflect', 'trends'], reviews: ['reflect', 'reviews']};
 const svgI = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 const chev = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
@@ -1058,7 +1058,7 @@ function payloadOf(r) {
 }
 const errMsg = e => e && e.code === 'consent_required' ? 'Allow Notion access to save.' : 'Couldn’t save to Notion. Try again.';
 
-/* ---------- Command Center page: ideal day, Becoming Her, prayers ---------- */
+/* ---------- Command Center page: ideal day, My vision, prayers ---------- */
 function toggles(str) {
   const out = [], re = /<toggle heading="h3">\s*([^\n]*)\n([\s\S]*?)<\/toggle>/g; let m;
   while ((m = re.exec(str))) out.push({title: clean(m[1].replace(/<[^>]+>/g, '').trim()), body: m[2]});
@@ -1066,7 +1066,7 @@ function toggles(str) {
 }
 function parsePage(text) {
   const c = (text.split('<content>')[1] || text).split('</content>')[0];
-  const bh = c.indexOf('## 🌅 Becoming Her'), pr = c.indexOf('## 🙏 My prayers');
+  const bh = c.indexOf('## 🌅 My vision'), pr = c.indexOf('## 🙏 My prayers');
   const tm = c.match(/<b>2027 theme:<\/b>\s*([^\n]*)/);
   const theme = tm ? tm[1].replace(/<[^>]+>/g, '').trim() : '';
   const ideal = toggles(bh > -1 ? c.slice(0, bh) : c).find(t => /ideal day/i.test(t.title)) || null;
@@ -1208,7 +1208,7 @@ function syncBadge() {
   if (n) setFresh(stuck ? `⚠︎ ${stuck} change${stuck > 1 ? 's' : ''} need${stuck > 1 ? '' : 's'} a look` : `⏳ ${n} waiting to sync`);
   else if (/waiting|need/.test(f.textContent)) setFresh('Synced ' + new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}));
 }
-const OUT_NAMES = {tasks: 'Task', logs: 'Daily log', weeks: 'Weekly review', months: 'Monthly review', bear: 'Bear', journal: 'Journal', goals: 'Goal'};
+const OUT_NAMES = {tasks: 'Task', logs: 'Daily log', weeks: 'Weekly review', months: 'Monthly review', bear: 'Mochi', journal: 'Journal', goals: 'Goal'};
 function outLabel(e) {
   if (e.op === 'body') return 'Journal words';
   if (e.op === 'create') return 'New ' + (OUT_NAMES[e.kind] || 'item').toLowerCase() + ': ' + (e.props.Task || e.props.Entry || e.props.Day || e.props.Week || e.props.Month || '');
@@ -1283,11 +1283,11 @@ const todaysSection = () => P && P.sections.length ? P.sections[dayOfYear() % P.
 const AFF = {
   fresh: ['I don’t need a perfect week. I need a decent Monday and the next right step.', 'New week. I get to choose what I give my energy to.', 'I start small today, and small still counts.'],
   reset: ['Reset day. A clean space gives my mind room to breathe.', 'I tidy the home and I tidy the week. Then I let it go.', 'Looking back isn’t judging. It’s how I learn what works for me.'],
-  rest: ['Rest is part of the plan, not a break from it.', 'I can be slow today and still be becoming her.', 'Today I fill my cup first: Bear, sunshine, something good to eat.'],
+  rest: ['Rest is part of the plan, not a break from it.', 'I can be slow today and still be becoming her.', 'Today I fill my cup first: Mochi, sunshine, something good to eat.'],
   gentle: ['Yesterday was a lot. Today I only need to do the next small thing.', 'Missing a day doesn’t undo me. I just pick it back up.', 'I talk to myself like I’d talk to someone I love.', 'Low energy days are still days I showed up.'],
   build: ['I build things because I’m curious, and that’s enough of a reason.', 'I don’t have to know everything. I just have to keep learning out loud.', 'My path doesn’t look like everyone else’s, and that’s my advantage.', 'One focused hour today beats a perfect plan for tomorrow.', 'I’m allowed to take up space in rooms full of experts.'],
   body: ['I move my body because it carries me, not to punish it.', 'Strong is something I’m practicing, one workout at a time.', 'I feed myself like someone I’m taking care of.', 'Water, a walk, and a real meal. The basics are the magic.'],
-  bear: ['Bear doesn’t care how productive I was. He’s just happy I’m here.', 'A walk with Bear is a reset button I can press any time.', 'I give Bear my patience. I can give myself some too.'],
+  bear: ['Mochi doesn’t care how productive I was. He’s just happy I’m here.', 'A walk with Mochi is a reset button I can press any time.', 'I give Mochi my patience. I can give myself some too.'],
   faith: ['The universe isn’t rushing me, so I don’t have to rush me either.', 'I trust that what’s meant for me will find me ready.', 'I notice one thing I’m grateful for, and I let it be enough.'],
   self: ['I keep promises to myself, even the small ones.', 'I’m becoming her in ordinary moments, like this one.', 'I can want more and still love where I am.', 'My voice matters. I can say what I need, kindly and clearly.', 'I’m not behind. I’m on my own timeline.', 'My next chapter is coming, and I’m walking toward it on purpose.']
 };
@@ -1318,7 +1318,7 @@ function arc(cx, cy, r, a0, a1) {
   return `M${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1} ${y1}`;
 }
 function dayRing(log) {
-  const items = [...HABITS.map(([k]) => ({k, label: k, w: false})), ...WALKS.map(([k, l]) => ({k, label: 'Bear walk: ' + l.toLowerCase(), w: true}))];
+  const items = [...HABITS.map(([k]) => ({k, label: k, w: false})), ...WALKS.map(([k, l]) => ({k, label: 'Mochi walk: ' + l.toLowerCase(), w: true}))];
   const n = items.length, gap = .12, st = -Math.PI / 2, draw = !ringDrawn && !reduced && log; ringDrawn = true;
   const segs = items.map((it, i) => {
     const a0 = st + i * 2 * Math.PI / n + gap / 2, a1 = st + (i + 1) * 2 * Math.PI / n - gap / 2, on = log && yes(log[it.k]);
@@ -1380,21 +1380,21 @@ function render() {
 /* ---------- the day, in blocks (from "My ideal day") ---------- */
 const BLOCKS = [
   {id: 'morning', title: 'Morning', when: 'Wake up to noon', icon: '🌅', items: [
-    {k: 'Morning prayer', label: 'Morning prayer', e: '🙏'},
-    {k: 'Walk: after breakfast', label: 'Breakfast, feed Bear, morning walk', e: '🐾', w: 1},
-    {k: 'Read Becoming Her', label: 'Read one Becoming Her section', e: '✿', act: 'ritual'},
+    {k: 'Morning intention', label: 'Morning intention', e: '🙏'},
+    {k: 'Walk: after breakfast', label: 'Breakfast, feed Mochi, morning walk', e: '🐾', w: 1},
+    {k: 'Read my vision', label: 'Read one My vision section', e: '✿', act: 'ritual'},
     {local: 'top3', label: 'Pick my top 3 must-dos', e: '③', act: 'pick'}]},
   {id: 'midday', title: 'Midday', when: 'Noon to 5pm', icon: '☀️', items: [
     {k: 'Gym', label: 'Workout, ideally before lunch', e: '💪'},
-    {k: 'Walk: after lunch', label: 'Lunch, then a walk with Bear', e: '🐾', w: 1},
+    {k: 'Walk: after lunch', label: 'Lunch, then a walk with Mochi', e: '🐾', w: 1},
     {k: 'Logged food', label: 'Log food', e: '🥗'},
     {k: 'Learned something', label: 'Learn something', e: '📚'},
     {k: 'Built something', label: 'Build something', e: '🛠️'}]},
   {id: 'evening', title: 'Evening', when: '5pm to bed', icon: '🌙', items: [
-    {k: 'Walk: after dinner', label: 'Dinner, then a walk with Bear', e: '🐾', w: 1},
+    {k: 'Walk: after dinner', label: 'Dinner, then a walk with Mochi', e: '🐾', w: 1},
     {k: 'Tidied up', label: '30-minute tidy-up', e: '🧹'},
-    {k: 'Walk: before bed', label: 'Quick walk with Bear before bed', e: '🐾', w: 1},
-    {k: 'Night prayer', label: 'Night prayer', e: '🌙'}], wrap: true}
+    {k: 'Walk: before bed', label: 'Quick walk with Mochi before bed', e: '🐾', w: 1},
+    {k: 'Evening gratitude', label: 'Evening gratitude', e: '🌙'}], wrap: true}
 ];
 const nowBlock = () => { const h = new Date().getHours(); return h < 12 ? 'morning' : h < 17 ? 'midday' : 'evening'; };
 const localKey = k => 'cc.' + k + '.' + today();
@@ -1432,7 +1432,7 @@ function vToday() {
     <div class="platecol"><div class="plate">${dayRing(log)}</div>${streak() ? `<button class="streak" data-tab="habits" title="See your habits">🔥 ${streak()}-day streak</button>` : ''}</div>
     <div class="hello">
       <div class="date"><span class="sky" aria-hidden="true">${h < 6 ? '🌙' : h < 12 ? '🌤️' : h < 17 ? '☀️' : h < 20 ? '🌅' : '🌙'}</span>${esc(date)}${P && P.theme ? ', ' + esc(P.theme) : ''}</div>
-      <h1>${greet}, Jenny</h1>
+      <h1>${greet}</h1>
       ${line ? `<p class="iam" data-act="shuffle" role="button" tabindex="0" title="Tap for another">${esc(line)}</p>` : ''}
       ${log ? `<div class="nowline"><span class="nowpill">${BLOCKS.find(b => b.id === cur).icon} ${esc(BLOCKS.find(b => b.id === cur).title)}</span>${nu ? `Next up: <b>${esc(nu)}</b>` : `<b>This block is done.</b> Nice.`}</div>`
         : `<button class="btn brass" data-act="startlog">Start today's log</button>`}
@@ -1798,7 +1798,7 @@ document.addEventListener('pointerup', endTb);
 document.addEventListener('pointercancel', endTb);
 document.addEventListener('click', ev => { if (tbJustDragged && ev.target.closest('.tb, [data-drag]')) { ev.stopPropagation(); ev.preventDefault(); } }, true);
 
-/* ================= Bear's Corner ================= */
+/* ================= Mochi's Corner ================= */
 const BEAR_TYPES = [['Vet visit', '🩺'], ['Vaccine', '💉'], ['Meds', '💊'], ['Flea & tick', '🐜'], ['Grooming', '🛁'], ['Food', '🥣'], ['Weight', '⚖️'], ['Health note', '❗'], ['Milestone', '🎉'], ['Note', '📝']];
 const bearIcon = t => (BEAR_TYPES.find(([k]) => k === t) || [0, '🐾'])[1];
 function walkStreak() { let n = 0, d = today(); if (walks(logFor(d)) < WALK_GOAL) d = addDays(d, -1); while (walks(logFor(d)) >= WALK_GOAL) { n++; d = addDays(d, -1); } return n; }
@@ -1811,11 +1811,11 @@ function vBear() {
   const days = Array.from({length: 14}, (_, i) => addDays(t, i - 13)), wk = days.slice(7).map(d => walks(logFor(d)));
   const avg = wk.filter((_, i) => logFor(days[7 + i])).length ? (wk.reduce((a, b) => a + b, 0) / Math.max(1, wk.filter((_, i) => logFor(days[7 + i])).length)).toFixed(1) : '0';
   const bars = days.map(d => { const n = walks(logFor(d)); return `<div class="wbar ${n >= WALK_GOAL ? 'ok' : ''}" title="${esc(short(d))}: ${n} walk${n === 1 ? '' : 's'}"><i style="height:${n / 4 * 100}%"></i><span>${pd(d).toLocaleDateString([], {weekday: 'narrow'})}</span></div>`; }).join('');
-  return `<div class="head"><div><h1 class="title">Bear’s corner 🐾</h1><p class="lede">Walks from your Daily Log, plus his care log in Notion.</p></div><a class="btn" href="#" target="_blank" rel="noopener">Open in Notion</a></div>
+  return `<div class="head"><div><h1 class="title">Mochi’s corner 🐾</h1><p class="lede">Walks from your Daily Log, plus his care log in Notion.</p></div><a class="btn" href="#" target="_blank" rel="noopener">Open in Notion</a></div>
   <section class="bearhero">
-    <button class="bearpic ${w >= WALK_GOAL ? 'happy' : ''}" data-act="boop" aria-label="Boop Bear"><img src="bear-sticker.webp" alt="Bear, smiling with his tongue out" width="620" height="985"><span class="bubble2" id="bearsays">${w >= WALK_GOAL ? '♥' : 'walk?'}</span></button>
+    <button class="bearpic ${w >= WALK_GOAL ? 'happy' : ''}" data-act="boop" aria-label="Boop Mochi"><img src="pet-sticker.svg" alt="Mochi the puppy sticker" width="620" height="985"><span class="bubble2" id="bearsays">${w >= WALK_GOAL ? '♥' : 'walk?'}</span></button>
     <div class="bearstats">
-      <h2>${w >= WALK_GOAL ? 'Bear is a happy pup today' : w ? `${WALK_GOAL - w} more walk${WALK_GOAL - w === 1 ? '' : 's'} to go` : 'Ready for a walk?'}</h2>
+      <h2>${w >= WALK_GOAL ? 'Mochi is a happy pup today' : w ? `${WALK_GOAL - w} more walk${WALK_GOAL - w === 1 ? '' : 's'} to go` : 'Ready for a walk?'}</h2>
       ${log ? `<div class="pawrow">${WALKS.map(([k, l]) => `<button class="pawbtn" data-habit="${esc(k)}" aria-pressed="${yes(log[k])}" aria-label="Walk after ${esc(l.toLowerCase())}"><i>🐾</i><small>${l}</small></button>`).join('')}</div>` : `<button class="btn brass" data-act="startlog">Start today's log to track walks</button>`}
       <div class="bmini"><span><b>${walkStreak()}</b> day${walkStreak() === 1 ? '' : 's'} in a row with ${WALK_GOAL}+ walks</span><span><b>${avg}</b> walks a day this week</span></div>
     </div>
@@ -1844,7 +1844,7 @@ function bearForm(type) {
   const isW = type === 'Weight', needsDue = ['Vaccine', 'Meds', 'Flea & tick', 'Grooming', 'Vet visit'].includes(type);
   openDrawer(`<h2 id="dtitle">${bearIcon(type)} ${esc(type)}</h2>
     <form id="bearform" data-type="${esc(type)}" autocomplete="off">
-      <div class="field"><label for="be">What happened?</label><input id="be" class="datein" style="width:100%" placeholder="${esc({'Vet visit': 'Annual checkup', Vaccine: 'Rabies booster', Meds: 'Heartworm pill', 'Flea & tick': 'Monthly flea treatment', Grooming: 'Bath and nail trim', Food: 'New batch of meal prep', Weight: 'Weigh-in', 'Health note': 'Something the vet should know', Milestone: 'Learned a new trick', Note: 'A note about Bear'}[type] || '')}" required></div>
+      <div class="field"><label for="be">What happened?</label><input id="be" class="datein" style="width:100%" placeholder="${esc({'Vet visit': 'Annual checkup', Vaccine: 'Rabies booster', Meds: 'Heartworm pill', 'Flea & tick': 'Monthly flea treatment', Grooming: 'Bath and nail trim', Food: 'New batch of meal prep', Weight: 'Weigh-in', 'Health note': 'Something the vet should know', Milestone: 'Learned a new trick', Note: 'A note about Mochi'}[type] || '')}" required></div>
       ${isW ? '<div class="field"><label for="bw">Weight (lbs)</label><input id="bw" class="datein" type="number" step="0.1" min="1" max="200" required></div>' : ''}
       <div class="field"><label for="bd">Date</label><input id="bd" class="datein" type="date" value="${today()}"></div>
       ${needsDue ? `<div class="field"><label for="bn">Next due</label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="bn" class="datein" type="date">${[[30, '1 month'], [90, '3 months'], [365, '1 year']].map(([n, l]) => `<button type="button" class="fbtn" data-bnext="${n}">${l}</button>`).join('')}</div></div>` : ''}
@@ -1875,7 +1875,7 @@ function patterns(logs) {
   out.push(`💪 Most consistent: <b>${esc(rate[0][0])}</b> (${Math.round(rate[0][1] * 100)}%). Needs love: <b>${esc(rate[rate.length - 1][0])}</b> (${Math.round(rate[rate.length - 1][1] * 100)}%).`);
   const withE = logs.filter(([, l]) => EN[l.Energy]);
   const cmp = (label, test) => { const a = withE.filter(([, l]) => test(l)).map(([, l]) => EN[l.Energy]), b = withE.filter(([, l]) => !test(l)).map(([, l]) => EN[l.Energy]); if (a.length >= 3 && b.length >= 3) { const d = avg(a) - avg(b); if (Math.abs(d) >= .3) out.push(`${d > 0 ? '⚡' : '🪫'} Your energy is <b>${d > 0 ? 'higher' : 'lower'}</b> on days ${label}.`); } };
-  cmp('you go to the gym', l => yes(l.Gym)); cmp(`you walk Bear ${WALK_GOAL}+ times`, l => walks(l) >= WALK_GOAL); cmp('you do your morning prayer', l => yes(l['Morning prayer'])); cmp('you tidy up', l => yes(l['Tidied up']));
+  cmp('you go to the gym', l => yes(l.Gym)); cmp(`you walk Mochi ${WALK_GOAL}+ times`, l => walks(l) >= WALK_GOAL); cmp('you do your morning intention', l => yes(l['Morning intention'])); cmp('you tidy up', l => yes(l['Tidied up']));
   const full = logs.filter(([, l]) => score(l) === MAX).length; if (full) out.push(`✨ ${full} full day${full > 1 ? 's' : ''} in this stretch.`);
   return out;
 }
@@ -1889,7 +1889,7 @@ function vTrends() {
   const ePts = days.map((d, i) => { const l = logFor(d); return l && EN[l.Energy] ? [x(i), H - 14 - (EN[l.Energy] - 1) / 2 * (H - 34)] : null; });
   const ePath = ePts.reduce((s, p, i) => p ? s + (s && ePts[i - 1] ? ' L' : ' M') + p.join(',') : s, '').trim();
   const sBars = days.map((d, i) => { const sc = score(logFor(d)); return sc ? `<rect x="${x(i) - Math.max(2, W / n / 2 - 2)}" y="${H - 10 - sc / MAX * (H - 24)}" width="${Math.max(3, W / n - 4)}" height="${sc / MAX * (H - 24)}" rx="3" fill="var(--blue)" opacity=".85"><title>${short(d)}: ${sc} of ${MAX}</title></rect>` : ''; }).join('');
-  const rate = HABITS.map(([k, e]) => [e + ' ' + k, logs.filter(([, l]) => yes(l[k])).length / logs.length]).concat([['🐾 3+ Bear walks', logs.filter(([, l]) => walks(l) >= WALK_GOAL).length / logs.length], ['✿ Read Becoming Her', logs.filter(([, l]) => yes(l['Read Becoming Her'])).length / logs.length]]);
+  const rate = HABITS.map(([k, e]) => [e + ' ' + k, logs.filter(([, l]) => yes(l[k])).length / logs.length]).concat([['🐾 3+ Mochi walks', logs.filter(([, l]) => walks(l) >= WALK_GOAL).length / logs.length], ['✿ Read my vision', logs.filter(([, l]) => yes(l['Read my vision'])).length / logs.length]]);
   const wd = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => { const g = logs.filter(([d]) => (pd(d).getDay() + 6) % 7 === i).map(([, lg]) => score(lg)); return [l, g.length ? g.reduce((a, b) => a + b, 0) / g.length : 0]; });
   const pats = patterns(logs);
   return `<section class="panel trends" style="margin-bottom:18px">
@@ -1938,7 +1938,7 @@ async function aiRun(kind, btn) {
   out.innerHTML = '<p class="hint thinking">✨ Thinking<span>.</span><span>.</span><span>.</span></p>';
   try {
     if (kind === 'plan') {
-      const instr = `You are a warm, practical planning assistant for Jenny. Using her data below, suggest today's plan. Choose up to 3 open tasks as her top 3 (prefer overdue, due soon, high priority, in progress, and ones tied to goals). Suggest time blocks for today between now and 10pm that fit around her ideal-day routine (walks with her dog Bear after meals, workout before lunch, evening tidy-up). Do not overlap existing timed tasks. Use only task ids from openTasks. Reply with JSON only: {"top3":["id"],"blocks":[{"id":"id","start":"HH:MM","end":"HH:MM"}],"note":"one short encouraging sentence"}. Times are 24-hour.\n\nDATA:\n${JSON.stringify(ctx())}`;
+      const instr = `You are a warm, practical planning assistant for the user. Using her data below, suggest today's plan. Choose up to 3 open tasks as her top 3 (prefer overdue, due soon, high priority, in progress, and ones tied to goals). Suggest time blocks for today between now and 10pm that fit around her ideal-day routine (walks with her dog Mochi after meals, workout before lunch, evening tidy-up). Do not overlap existing timed tasks. Use only task ids from openTasks. Reply with JSON only: {"top3":["id"],"blocks":[{"id":"id","start":"HH:MM","end":"HH:MM"}],"note":"one short encouraging sentence"}. Times are 24-hour.\n\nDATA:\n${JSON.stringify(ctx())}`;
       const r = await sampleFn.json(instr, {modelTier: 'default'});
       const top = (r.top3 || []).map(byShort).filter(Boolean), blocks = (r.blocks || []).map(b => ({tk: byShort(b.id), s: hm(b.start), e: hm(b.end)})).filter(b => b.tk && b.s !== null && b.e > b.s);
       ui.aiPlan = {top: top.map(x => x.url), blocks: blocks.map(b => ({url: b.tk.url, s: b.s, e: b.e}))};
@@ -1948,15 +1948,15 @@ async function aiRun(kind, btn) {
     } else if (kind === 'review') {
       const mon = mondayOf(today()), wk = Array.from({length: 7}, (_, i) => addDays(mon, i)).map(d => { const l = logFor(d); return l ? {date: d, habitsDone: score(l), bearWalks: walks(l), energy: l.Energy || null, win: clean(l.Win || '') || null, gym: yes(l.Gym)} : null; }).filter(Boolean);
       const doneT = D.tasks.filter(x => isDone(x) && dueD(x) >= mon).map(x => clean(x.Task));
-      const instr = `Draft Jenny's weekly review in her own first-person voice: warm, honest, short, no cliches. Use only the facts given. Reply with JSON only: {"wins":"...","didnt":"...","lessons":"...","focus":"..."} where each is 1 to 3 short sentences; focus is her top 1 to 3 things for next week, drawn from open tasks and goals.\n\nTHIS WEEK: ${JSON.stringify({weekOf: mon, days: wk, tasksDone: doneT})}\nCONTEXT: ${JSON.stringify(ctx())}`;
+      const instr = `Draft the user's weekly review in her own first-person voice: warm, honest, short, no cliches. Use only the facts given. Reply with JSON only: {"wins":"...","didnt":"...","lessons":"...","focus":"..."} where each is 1 to 3 short sentences; focus is her top 1 to 3 things for next week, drawn from open tasks and goals.\n\nTHIS WEEK: ${JSON.stringify({weekOf: mon, days: wk, tasksDone: doneT})}\nCONTEXT: ${JSON.stringify(ctx())}`;
       const r = await sampleFn.json(instr, {modelTier: 'default'});
       out.innerHTML = `<p class="ainote">Here's a draft. Edit anything, then save.</p>${[['wins', 'Wins'], ['didnt', "What didn't work"], ['lessons', 'Lessons'], ['focus', "Next week's focus"]].map(([k, l]) => `<div class="field"><label for="ar-${k}">${l}</label><textarea id="ar-${k}">${esc(r[k] || '')}</textarea></div>`).join('')}<button class="btn primary" data-ai="savereview" style="margin-top:12px">Save to this week's review</button>`;
     } else if (kind === 'unstuck') {
-      const instr = `Jenny feels stuck. From her open tasks, pick the one that matters most right now (overdue, high priority or tied to a goal) and give ONE tiny first step she can do in 10 minutes, plus one kind sentence. Plain text, 3 short lines max, no lists.\n\nDATA:\n${JSON.stringify(ctx())}`;
+      const instr = `the user feels stuck. From her open tasks, pick the one that matters most right now (overdue, high priority or tied to a goal) and give ONE tiny first step she can do in 10 minutes, plus one kind sentence. Plain text, 3 short lines max, no lists.\n\nDATA:\n${JSON.stringify(ctx())}`;
       await sampleFn(instr, {modelTier: 'quick', onText: ({text}) => { out.innerHTML = `<p class="ainote">${esc(text)}</p>`; }});
     } else if (kind === 'patterns') {
       const {logs} = trendData(ui.trendN || 30);
-      const instr = `Look at Jenny's daily logs and say what you notice in 3 short, kind, specific observations and 1 gentle suggestion. Plain text, one per line, start each with an emoji. Use only the data.\n\nLOGS: ${JSON.stringify(logs.map(([d, l]) => ({date: d, weekday: pd(d).toLocaleDateString('en-US', {weekday: 'short'}), habitsDone: score(l), energy: l.Energy || null, gym: yes(l.Gym), bearWalks: walks(l), morningPrayer: yes(l['Morning prayer']), nightPrayer: yes(l['Night prayer']), tidied: yes(l['Tidied up']), loggedFood: yes(l['Logged food'])})))}`;
+      const instr = `Look at the user's daily logs and say what you notice in 3 short, kind, specific observations and 1 gentle suggestion. Plain text, one per line, start each with an emoji. Use only the data.\n\nLOGS: ${JSON.stringify(logs.map(([d, l]) => ({date: d, weekday: pd(d).toLocaleDateString('en-US', {weekday: 'short'}), habitsDone: score(l), energy: l.Energy || null, gym: yes(l.Gym), bearWalks: walks(l), morningPrayer: yes(l['Morning intention']), nightPrayer: yes(l['Evening gratitude']), tidied: yes(l['Tidied up']), loggedFood: yes(l['Logged food'])})))}`;
       await sampleFn(instr, {modelTier: 'quick', onText: ({text}) => { out.innerHTML = `<div class="ainote">${esc(text).replace(/\n+/g, '<br>')}</div>`; }});
     }
   } catch (e) { aiErr(out, e); }
@@ -1967,7 +1967,7 @@ let chat = [];
 async function aiAsk(q) {
   const out = $('askout'); if (!out || !sampleFn) return;
   chat.push({role: 'user', content: q});
-  const msgs = [{role: 'user', content: `You are Jenny's friendly planning helper inside her planner, jnnyswrld. Answer briefly and warmly using her data. If she asks to change something, tell her which button to tap; you cannot change Notion yourself.\n\nDATA:\n${JSON.stringify(ctx())}\n\nQuestion: ${chat[0].content}`}, ...chat.slice(1)];
+  const msgs = [{role: 'user', content: `You are the user's friendly planning helper inside her planner, jnnyswrld. Answer briefly and warmly using her data. If she asks to change something, tell her which button to tap; you cannot change Notion yourself.\n\nDATA:\n${JSON.stringify(ctx())}\n\nQuestion: ${chat[0].content}`}, ...chat.slice(1)];
   const draw = a => { out.innerHTML = chat.map((m, i) => `<p class="bubble ${m.role}">${esc(m.content)}</p>`).join('') + (a !== undefined ? `<p class="bubble assistant">${esc(a) || '✨ …'}</p>` : ''); out.scrollIntoView({block: 'nearest'}); };
   draw('');
   try { const r = await sampleFn(msgs, {modelTier: 'quick', cache: false, onText: ({text}) => draw(text)}); chat.push({role: 'assistant', content: r.text}); draw(); }
@@ -2137,10 +2137,10 @@ function vTasks() {
 
 function vHabits() {
   const t = today(), days = Array.from({length: 14}, (_, i) => addDays(t, i - 13));
-  const rows = [...HABITS.map(([k, e]) => ({k, label: e + ' ' + k})), {k: 'walks', label: '🐾 Bear walks'}];
+  const rows = [...HABITS.map(([k, e]) => ({k, label: e + ' ' + k})), {k: 'walks', label: '🐾 Mochi walks'}];
   const cell = (r, d) => {
     const log = logFor(d);
-    if (r.k === 'walks') { const n = walks(log); return `<td><button class="cell w ${n >= WALK_GOAL ? 'ok' : ''} ${log ? '' : 'none'}" data-cday="${d}" aria-label="Bear walks, ${esc(short(d))}: ${n}. Open the day">${log ? n : ''}</button></td>`; }
+    if (r.k === 'walks') { const n = walks(log); return `<td><button class="cell w ${n >= WALK_GOAL ? 'ok' : ''} ${log ? '' : 'none'}" data-cday="${d}" aria-label="Mochi walks, ${esc(short(d))}: ${n}. Open the day">${log ? n : ''}</button></td>`; }
     if (!log) return `<td><button class="cell none" data-newcell="${d}" data-k="${esc(r.k)}" aria-pressed="false" aria-label="${esc(r.k)}, ${esc(short(d))}. No log yet: tap to add"></button></td>`;
     return `<td><button class="cell" data-cell="${esc(log.url)}" data-k="${esc(r.k)}" aria-pressed="${yes(log[r.k])}" aria-label="${esc(r.k)}, ${esc(short(d))}"></button></td>`;
   };
@@ -2152,7 +2152,7 @@ function vHabits() {
   <div class="statrow">
     <div class="stat feature"><b>${streak()}</b><span>day streak</span></div>
     <div class="stat"><b>${l14.length}<span style="font-size:18px;color:var(--mute)">/14</span></b><span>days logged</span></div>
-    <div class="stat"><b>${avgW}</b><span>Bear walks a day</span></div>
+    <div class="stat"><b>${avgW}</b><span>Mochi walks a day</span></div>
     <div class="stat"><b style="font-size:19px;padding:7px 0 4px">${best && best[1] ? esc(best[0]) : 'Not yet'}</b><span>most consistent</span></div>
   </div>
   <section class="panel heat"><table><thead><tr><th></th>${days.map(d => `<th class="${d === t ? 'now' : ''}">${pd(d).toLocaleDateString([], {weekday: 'narrow'})}<br>${pd(d).getDate()}</th>`).join('')}</tr></thead>
@@ -2183,7 +2183,7 @@ function vReviews() {
     </section>${past(pastW, 'Past weeks', ['Wins', "What didn't work", 'Lessons', "Next week's focus"], 'Week')}</div>
     <div class="stack"><section class="panel">
       <div class="phead"><h2>${esc(pd(m1).toLocaleDateString([], {month: 'long', year: 'numeric'}))}</h2>${mo ? `<a class="tlink" href="${esc(safeUrl(mo.url))}" target="_blank" rel="noopener">Open in Notion</a>` : ''}</div>
-      <p class="hint" style="margin:0 0 14px">Check your goals, set this month's actions, reread Becoming Her and look back at your wins.</p>
+      <p class="hint" style="margin:0 0 14px">Check your goals, set this month's actions, reread My vision and look back at your wins.</p>
       ${mo ? `${mood(mo)}${field(mo, 'Biggest win', 'Biggest win', 'The win of the month')}${field(mo, "Next month's focus", "Next month's focus", 'What matters most next month?')}`
       : `<button class="btn brass" data-act="startmonth">Start this month's review</button>`}
     </section>${past(pastM, 'Past months', ['Biggest win', "Next month's focus"], 'Month')}</div>
@@ -2193,10 +2193,10 @@ function vReviews() {
 const PIN_URL = 'https://www.pinterest.com/';
 function vVision() {
   const pin = `<a class="pinlink" href="${PIN_URL}" target="_blank" rel="noopener"><span class="pinico" aria-hidden="true">📌</span><span><b>My Pinterest board</b><small>Inspiration for the year ahead</small></span><span aria-hidden="true">↗</span></a>`;
-  if (!P) return `<div class="head"><div><h1 class="title">My world</h1></div></div>${subnav('vision')}${pin}<p class="empty" style="padding:30px 0">Becoming her loads from your 2027 Command Center page in Notion.</p>`;
+  if (!P) return `<div class="head"><div><h1 class="title">My world</h1></div></div>${subnav('vision')}${pin}<p class="empty" style="padding:30px 0">My vision loads from your 2027 Command Center page in Notion.</p>`;
   return `<div class="head"><div><h1 class="title">My world</h1><p class="lede">The life you’re building. ${daysTo30()} days until my birthday. Tap a card to read it slowly.</p></div><a class="btn" href="${PAGE_URL}" target="_blank" rel="noopener">Edit in Notion</a></div>${subnav('vision')}
   ${pin}
-  <h2 class="vhead">Becoming her</h2>
+  <h2 class="vhead">My vision</h2>
   <div class="vgrid">
     ${P.sections.map((s, i) => `<button class="vcard" data-sec="${i}"><span class="vt">${esc(s.title)}</span>${iAm(s.body) ? `<span class="vi">${esc(iAm(s.body))}</span>` : ''}<span class="vr">Read</span></button>`).join('')}
     ${P.prayers.length ? `<button class="vcard pr" data-act="prayers"><span class="vt">🙏 My prayers</span><span class="vi">Morning, night, hard times, manifestations and gratitude</span><span class="vr">Read</span></button>` : ''}
@@ -2209,7 +2209,7 @@ const STICKERS = ['🌷', '🌸', '🍓', '🍰', '☕', '🍵', '🧸', '🎀',
 const WASHI = [['ging', 'Blue gingham'], ['check', 'Red gingham'], ['milk', 'Buttermilk stripe'], ['blue', 'Blue dots'], ['wine', 'Burgundy dots'], ['pink', 'Pink stripe'], ['heart', 'Little hearts'], ['flower', 'Tiny flowers'], ['grid', 'Yellow grid'], ['kraft', 'Kraft paper'], ['lace', 'Cream lace'], ['scallop', 'Blue scallop']];
 const PAPERS = [['lined', 'Lined'], ['dots', 'Dot grid'], ['ging', 'Gingham'], ['kraft', 'Kraft']];
 const MOODS = [['Happy', '😊'], ['Calm', '😌'], ['Grateful', '🥹'], ['Excited', '🤩'], ['Tired', '😴'], ['Stressed', '😣'], ['Sad', '🥲']];
-const PROMPTS = ['What made you smile today, even a little?', 'Something you want to remember about today.', 'What did Bear do today that made you laugh?', 'One thing you handled better than you would have a year ago.', 'What drained you today, and what filled you back up?', 'A small moment that felt like her, the woman you’re becoming.', 'What are you proud of that nobody saw?', 'What’s on your mind that you haven’t said out loud?', 'Three tiny things you’re grateful for.', 'What would you tell yourself this morning, now that the day is done?', 'Something you learned or built today.', 'Where did you feel most like yourself today?', 'What’s one thing you want more of this week?', 'Describe today like a photo: where were you, what did it look like?'];
+const PROMPTS = ['What made you smile today, even a little?', 'Something you want to remember about today.', 'What did Mochi do today that made you laugh?', 'One thing you handled better than you would have a year ago.', 'What drained you today, and what filled you back up?', 'A small moment that felt like her, the woman you’re becoming.', 'What are you proud of that nobody saw?', 'What’s on your mind that you haven’t said out loud?', 'Three tiny things you’re grateful for.', 'What would you tell yourself this morning, now that the day is done?', 'Something you learned or built today.', 'Where did you feel most like yourself today?', 'What’s one thing you want more of this week?', 'Describe today like a photo: where were you, what did it look like?'];
 const jRow = d => D.journal.find(r => r['date:Date:start'] === d);
 const jBak = {get: (k, d) => { try { return JSON.parse(localStorage.getItem('cc.jbak.' + k + '.' + d) || 'null'); } catch { return null; } },
   set: (k, d, v) => { try { localStorage.setItem('cc.jbak.' + k + '.' + d, JSON.stringify(v)); } catch {} },
@@ -2278,11 +2278,11 @@ function jLoadBody() {
 }
 function sbItem(x, i, sel) {
   const st = `left:${jNum(x.x, 0, 100)}%;top:${jNum(x.y, 0, 100)}%;--r:${Math.round(x.r || 0)}deg;--w:${jNum(x.w, 4, 90)};z-index:${i + 1}`;
-  const lab = x.k === 'p' ? 'Photo' : x.k === 'i' ? 'Your sticker' : x.k === 'b' ? 'Bear sticker' : x.k === 't' ? 'Washi tape' : 'Sticker ' + x.v;
+  const lab = x.k === 'p' ? 'Photo' : x.k === 'i' ? 'Your sticker' : x.k === 'b' ? 'Mochi sticker' : x.k === 't' ? 'Washi tape' : 'Sticker ' + x.v;
   let inner = '';
   if (x.k === 'p') { const src = jSrc(x.v); inner = src ? `<img src="${esc(src)}" alt="" draggable="false">` : '<span class="sbmiss">photo</span>'; }
   else if (x.k === 'i') { const src = jSrc(x.v); inner = src ? `<img src="${esc(src)}" alt="" draggable="false">` : ''; }
-  else if (x.k === 'b') inner = '<img src="bear-sticker.webp" alt="" draggable="false">';
+  else if (x.k === 'b') inner = '<img src="pet-sticker.svg" alt="" draggable="false">';
   else if (x.k === 't') inner = '';
   else inner = esc(x.v);
   return `<div class="sbitem sb-${esc(x.k)} ${x.k === 't' ? 'tape-' + esc(WASHI.some(([k]) => k === x.v) ? x.v : 'ging') : ''} ${sel ? 'sel' : ''}" data-sbi="${i}" style="${st}" role="button" tabindex="0" aria-label="${esc(lab)}. Drag to move" aria-pressed="${!!sel}">${inner}${sel ? '<i class="sbh rot" data-h="rot" title="Drag to turn"></i><i class="sbh rz" data-h="rz" title="Drag to resize"></i>' : ''}</div>`;
@@ -2309,7 +2309,7 @@ function vJournal() {
         <button class="btn" data-act="jtray" aria-expanded="${!!ui.jtray}">🎀 Washi tape</button>
         <div class="seg2 sm" role="group" aria-label="Paper">${PAPERS.map(([k, l]) => `<button data-jpaper="${k}" aria-pressed="${lay.b === k}">${l}</button>`).join('')}</div>
       </div>
-      ${ui.jtray ? `<div class="sbtray" aria-label="Washi tape">${WASHI.map(([k, l]) => `<button class="stk tapebtn tape-${k}" data-jtape="${k}" aria-label="Add ${esc(l)} washi tape" title="${esc(l)}"></button>`).join('')}<button class="stk bearstk" data-jbear="1" aria-label="Add Bear sticker" title="Bear"><img src="bear-sticker.webp" alt=""></button>
+      ${ui.jtray ? `<div class="sbtray" aria-label="Washi tape">${WASHI.map(([k, l]) => `<button class="stk tapebtn tape-${k}" data-jtape="${k}" aria-label="Add ${esc(l)} washi tape" title="${esc(l)}"></button>`).join('')}<button class="stk bearstk" data-jbear="1" aria-label="Add Mochi sticker" title="Mochi"><img src="pet-sticker.svg" alt=""></button>
         <div class="stickbox" id="stickbox" contenteditable="true" role="textbox" aria-label="Paste a sticker or emoji here" data-ph="Paste a sticker here, or tap and use your sticker keyboard"></div></div>` : ''}
       <div class="sbpage paper-${esc(PAPERS.some(([k]) => k === lay.b) ? lay.b : 'lined')}" id="sbpage">
         <div class="sbdate" aria-hidden="true">${esc(pd(d).toLocaleDateString([], {month: 'long', day: 'numeric'}))}</div>
@@ -2562,12 +2562,12 @@ function vSkills() {
       ${x['Next step'] ? `<p class="sknext">Next: ${esc(clean(x['Next step']))}</p>` : ''}
       ${gap !== null && gap >= 7 ? '<p class="hint" style="margin:0 0 8px">It’s been a while. Even 15 minutes counts 🌱</p>' : ''}
       <div class="jarbtns">${[[.25, '+15m'], [.5, '+30m'], [1, '+1h']].map(([v, l]) => `<button class="fbtn" data-skadd="${esc(x.url)}" data-v="${v}">${l}</button>`).join('')}</div></article>`; }).join('')}</div>`
-    : `<section class="panel"><p class="empty">Add something you’re building: AI engineering, German, guitar, cooking… Log practice with one tap and watch the hours grow.</p></section>`}`;
+    : `<section class="panel"><p class="empty">Add something you’re building: Spanish, guitar, cooking, coding… Log practice with one tap and watch the hours grow.</p></section>`}`;
 }
 function skillForm(url) {
   const x = url ? findRow('skills', url) : null; ui.drawerTask = null;
   openDrawer(`<h2 id="dtitle">${x ? 'Edit skill' : 'Add a skill'}</h2><form id="skillform" data-url="${esc(x ? x.url : '')}" autocomplete="off">
-    <div class="frow">${field('ske', 'Emoji', `<input id="ske" class="datein w" maxlength="4" value="${esc(clean(x ? x.Emoji || '' : '🌱'))}">`)}${field('skn', 'Skill', `<input id="skn" class="datein w" required value="${esc(clean(x ? x.Skill : ''))}" placeholder="German, AI agents, guitar…">`)}</div>
+    <div class="frow">${field('ske', 'Emoji', `<input id="ske" class="datein w" maxlength="4" value="${esc(clean(x ? x.Emoji || '' : '🌱'))}">`)}${field('skn', 'Skill', `<input id="skn" class="datein w" required value="${esc(clean(x ? x.Skill : ''))}" placeholder="Spanish, guitar, coding…">`)}</div>
     <div class="frow">${field('skc', 'Category', `<select id="skc" class="datein w">${['Tech', 'Creative', 'Language', 'Body', 'Life', 'Other'].map(c => `<option ${x && x.Category === c ? 'selected' : ''}>${c}</option>`).join('')}</select>`)}${field('skh', 'Hours so far', `<input id="skh" class="datein w" type="number" step="0.25" min="0" value="${x ? +x.Hours || 0 : 0}">`)}</div>
     ${field('skx', 'Next step', `<input id="skx" class="datein w" value="${esc(clean(x ? x['Next step'] || '' : ''))}" placeholder="One small thing to try next">`)}
     <button class="btn primary" type="submit" style="margin-top:18px">${x ? 'Save' : 'Add skill'}</button></form>`);
@@ -2584,8 +2584,8 @@ function vPlaces() {
   const allTags = {}; D.places.forEach(x => ptags(x).forEach(t => { allTags[t] = (allTags[t] || 0) + 1; }));
   const list = D.places.filter(x => (!tg || ptags(x).includes(tg)) && (!notYet || !yes(x['Been there']))).sort((a, b) => yes(a['Been there']) - yes(b['Been there']) || clean(a.Name).localeCompare(clean(b.Name)));
   const been = D.places.filter(x => yes(x['Been there'])).length;
-  return `<div class="head"><div><h1 class="title">My world</h1><p class="lede">Places to check out, from your Vancouver BC list in Notion.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn brass" data-act="ppick">🎲 Pick for me</button><button class="btn primary" data-act="pnew">＋ Add a place</button></div></div>${subnav('vision')}
-  <div class="phero"><span class="pin3" aria-hidden="true">📍</span><div><b>Vancouver BC</b><small>${D.places.length} places, ${been} visited</small></div><div class="pbar" aria-hidden="true"><i style="width:${D.places.length ? Math.round(been / D.places.length * 100) : 0}%"></i></div><a class="tlink" href="${PLACES_URL}" target="_blank" rel="noopener">Open in Notion</a></div>
+  return `<div class="head"><div><h1 class="title">My world</h1><p class="lede">Places to check out, saved from my places list.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn brass" data-act="ppick">🎲 Pick for me</button><button class="btn primary" data-act="pnew">＋ Add a place</button></div></div>${subnav('vision')}
+  <div class="phero"><span class="pin3" aria-hidden="true">📍</span><div><b>My places</b><small>${D.places.length} places, ${been} visited</small></div><div class="pbar" aria-hidden="true"><i style="width:${D.places.length ? Math.round(been / D.places.length * 100) : 0}%"></i></div><a class="tlink" href="${PLACES_URL}" target="_blank" rel="noopener">Open in Notion</a></div>
   <div class="filters"><button class="fchip" data-ptag="" aria-pressed="${!tg}">All</button>${Object.entries(allTags).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<button class="fchip" data-ptag="${esc(t)}" aria-pressed="${tg === t}">${TAG_E[t] || '📍'} ${esc(t)} <small>${n}</small></button>`).join('')}<button class="fchip" data-act="pnotyet" aria-pressed="${notYet}">✨ Not been yet</button></div>
   ${list.length ? `<div class="places">${list.map(x => { const b = yes(x['Been there']), ad = paddr(x); return `<article class="place ${b ? 'been' : ''} ${ui.ppick === x.url ? 'picked' : ''}" id="pl-${esc(idOf(x.url))}">
     <div class="ptop"><span class="pe" aria-hidden="true">${TAG_E[ptags(x)[0]] || '📍'}</span><button class="bname" data-place="${esc(x.url)}"><b>${esc(clean(x.Name))}</b></button><button class="beenbtn" data-been="${esc(x.url)}" aria-pressed="${b}" title="${b ? 'Been there' : 'Mark as been there'}">${b ? '✓ Been' : 'Been?'}</button></div>
@@ -2640,10 +2640,10 @@ function bucketForm(url, done) {
 }
 
 /* ================= money ================= */
-const BILL_CATS = ['Housing', 'Phone & internet', 'Insurance', 'Subscriptions', 'Transport', 'Health', 'Bear', 'Other'];
-const SPEND_CATS = [['Food & drink', '☕'], ['Groceries', '🥬'], ['Shopping', '🛍️'], ['Transport', '🚗'], ['Bills', '🧾'], ['Bear', '🐾'], ['Health', '💊'], ['Fun', '🎟️'], ['Other', '✨']];
-const SC = {'Food & drink': '#f2b880', 'Groceries': '#a9cc9b', 'Shopping': '#f0a9ba', 'Transport': '#8fbad6', 'Bills': '#c9a57a', 'Bear': '#f2cf5b', 'Health': '#e8959a', 'Fun': '#c4aadb', 'Other': '#d9c7a8'};
-const CAT_WORDS = [['Food & drink', /coffee|cafe|latte|boba|tea|lunch|dinner|breakfast|brunch|restaurant|pho|sushi|pizza|taco|burger|starbucks|chipotle|doordash|ubereats|uber eats|drink|bar\b|snack|bakery|donut/i], ['Groceries', /grocer|safeway|qfc|fred meyer|costco|trader joe|whole foods|h ?mart|99 ranch|uwajimaya|market|walmart groceries/i], ['Bear', /bear|dog|vet|petco|chewy|kibble|treat|groom|flea|pet/i], ['Transport', /gas|fuel|uber|lyft|parking|toll|bus|train|link|orca|car wash|oil change|tire/i], ['Health', /pharm|cvs|walgreens|doctor|dentist|copay|vitamin|med|gym|class/i], ['Fun', /movie|concert|ticket|game|book|museum|show|trip|hotel|flight|nails|hair|spa/i], ['Shopping', /amazon|target|clothes|shoes|sephora|ulta|uniqlo|zara|ikea|home goods|homegoods|shop/i], ['Bills', /rent|bill|phone|internet|insurance|lemonade|subscription|netflix|spotify|hulu|icloud|electric|utility/i]];
+const BILL_CATS = ['Housing', 'Phone & internet', 'Insurance', 'Subscriptions', 'Transport', 'Health', 'Mochi', 'Other'];
+const SPEND_CATS = [['Food & drink', '☕'], ['Groceries', '🥬'], ['Shopping', '🛍️'], ['Transport', '🚗'], ['Bills', '🧾'], ['Mochi', '🐾'], ['Health', '💊'], ['Fun', '🎟️'], ['Other', '✨']];
+const SC = {'Food & drink': '#f2b880', 'Groceries': '#a9cc9b', 'Shopping': '#f0a9ba', 'Transport': '#8fbad6', 'Bills': '#c9a57a', 'Mochi': '#f2cf5b', 'Health': '#e8959a', 'Fun': '#c4aadb', 'Other': '#d9c7a8'};
+const CAT_WORDS = [['Food & drink', /coffee|cafe|latte|boba|tea|lunch|dinner|breakfast|brunch|restaurant|pho|sushi|pizza|taco|burger|starbucks|chipotle|doordash|ubereats|uber eats|drink|bar\b|snack|bakery|donut/i], ['Groceries', /grocer|safeway|qfc|fred meyer|costco|trader joe|whole foods|h ?mart|99 ranch|uwajimaya|market|walmart groceries/i], ['Mochi', /bear|dog|vet|petco|chewy|kibble|treat|groom|flea|pet/i], ['Transport', /gas|fuel|uber|lyft|parking|toll|bus|train|link|orca|car wash|oil change|tire/i], ['Health', /pharm|cvs|walgreens|doctor|dentist|copay|vitamin|med|gym|class/i], ['Fun', /movie|concert|ticket|game|book|museum|show|trip|hotel|flight|nails|hair|spa/i], ['Shopping', /amazon|target|clothes|shoes|sephora|ulta|uniqlo|zara|ikea|home goods|homegoods|shop/i], ['Bills', /rent|bill|phone|internet|insurance|subscription|netflix|spotify|hulu|icloud|electric|utility/i]];
 const money = n => (n < 0 ? '−' : '') + '$' + Math.abs(+n || 0).toLocaleString('en-US', {minimumFractionDigits: Math.abs(n) % 1 ? 2 : 0, maximumFractionDigits: 2});
 const PER_MONTH = {Monthly: 1, Yearly: 1 / 12, Weekly: 52 / 12, Quarterly: 1 / 3};
 const activeBills = () => D.bills.filter(b => b.Active !== '__NO__' && b.Active !== false);
@@ -2780,7 +2780,7 @@ async function moneyAsk(q) {
     spendingThisMonthByCategory: Object.fromEntries(SPEND_CATS.map(([c]) => [c, Math.round(sum(spendOn(monthOf(t), t).filter(x => (x.Category || 'Other') === c)))]).filter(x => x[1])),
     recentSpending: [...D.spend].sort((a, b) => (b['date:Date:start'] || '').localeCompare(a['date:Date:start'] || '')).slice(0, 40).map(x => ({what: clean(x.What), amount: +x.Amount || 0, category: x.Category, date: (x['date:Date:start'] || '').slice(0, 10)}))};
   out.innerHTML = '<p class="ainote thinking">Thinking<span>.</span><span>.</span><span>.</span></p>';
-  const instr = `You are a warm, practical money buddy inside Jenny's private planner. Focus on calm, specific, doable steps and never shame. Use only the numbers below; if data is thin, say what to log next. Keep it under 160 words, plain text, short paragraphs or a few dashes. You are not a financial advisor, so frame suggestions as ideas.\n\nHer data (JSON): ${JSON.stringify(facts)}\n\nHer question: ${q}`;
+  const instr = `You are a warm, practical money buddy inside the user's private planner. Focus on calm, specific, doable steps and never shame. Use only the numbers below; if data is thin, say what to log next. Keep it under 160 words, plain text, short paragraphs or a few dashes. You are not a financial advisor, so frame suggestions as ideas.\n\nHer data (JSON): ${JSON.stringify(facts)}\n\nHer question: ${q}`;
   try { await sampleFn(instr, {modelTier: 'quick', cache: false, onText: ({text}) => { out.innerHTML = `<div class="ainote">${esc(text).replace(/\n+/g, '<br>')}</div>`; }}); }
   catch (e) { aiErr(out, e); }
 }
@@ -2810,8 +2810,8 @@ function ritualHtml() {
     } else if (st === 1) {
       const sec = todaysSection();
       body = `<p class="raff">${esc(ui.affLine || dailyLine())}</p>
-        <div class="rhabs">${habChip('Morning prayer', '🙏 Morning prayer', log)}${habChip('Read Becoming Her', '✿ Read Becoming Her', log)}</div>
-        ${sec ? `<details class="rsec"><summary>Today’s Becoming her: <b>${esc(sec.title)}</b></summary>${iAm(sec.body) ? `<p class="iam">${esc(iAm(sec.body))}</p>` : ''}<div class="prose">${rich(noIAm(sec.body))}</div></details>` : ''}`;
+        <div class="rhabs">${habChip('Morning intention', '🙏 Morning intention', log)}${habChip('Read my vision', '✿ Read my vision', log)}</div>
+        ${sec ? `<details class="rsec"><summary>Today’s vision: <b>${esc(sec.title)}</b></summary>${iAm(sec.body) ? `<p class="iam">${esc(iAm(sec.body))}</p>` : ''}<div class="prose">${rich(noIAm(sec.body))}</div></details>` : ''}`;
     } else if (st === 2) {
       const dt = dueToday().sort((a, b) => isDone(a) - isDone(b) || pri(a) - pri(b)), gm = byId(D.goals);
       const cand = D.tasks.filter(x => !isDone(x) && dueD(x) !== t).sort((a, b) => (a.Status === 'Doing' ? 0 : 1) - (b.Status === 'Doing' ? 0 : 1) || pri(a) - pri(b) || (dueD(a) || '9999').localeCompare(dueD(b) || '9999')).slice(0, 8);
@@ -2830,8 +2830,8 @@ function ritualHtml() {
   } else {
     if (st === 0) {
       body = `<h3 class="rh">Anything else get done today? Tap to check it off.</h3>
-        <div class="rhabs">${HABITS.filter(([k]) => k !== 'Night prayer').map(([k, e]) => habChip(k, e + ' ' + k, log)).join('')}</div>
-        <p class="hint" style="margin:16px 0 8px">Bear’s walks</p><div class="rhabs">${WALKS.map(([k, l]) => habChip(k, '🐾 ' + l, log)).join('')}</div>`;
+        <div class="rhabs">${HABITS.filter(([k]) => k !== 'Evening gratitude').map(([k, e]) => habChip(k, e + ' ' + k, log)).join('')}</div>
+        <p class="hint" style="margin:16px 0 8px">Mochi’s walks</p><div class="rhabs">${WALKS.map(([k, l]) => habChip(k, '🐾 ' + l, log)).join('')}</div>`;
     } else if (st === 1) {
       body = log ? `<h3 class="rh">How was your energy?</h3><div class="energy" role="group" aria-label="Energy">${[['Low', '🪫'], ['OK', '🙂'], ['Great', '⚡']].map(([e, i]) => `<button data-energy="${e}" aria-pressed="${log.Energy === e}"><i aria-hidden="true">${i}</i>${e}</button>`).join('')}</div>
         <h3 class="rh" style="margin-top:22px">One win from today</h3><div class="winbox"><input data-win placeholder="Even a small one counts" value="${esc(clean(log.Win || ''))}" aria-label="Win of the day"></div>`
@@ -2852,8 +2852,8 @@ function ritualHtml() {
         ${set.length ? `<ul class="plist">${set.map(x => ritTask(x, `<button class="fbtn" data-rpick="${esc(x.url)}" aria-label="Remove from tomorrow">×</button>`)).join('')}</ul>` : ''}
         ${cand.length ? `<p class="hint" style="margin:16px 0 8px">Pick from</p><ul class="plist">${cand.map(x => ritTask(x, `<button class="btn sm" data-rpick="${esc(x.url)}">Tomorrow</button>`)).join('')}</ul>` : ''}`;
     } else {
-      body = `<p class="raff">Today is done. Rest is part of the plan.</p><div class="rhabs">${habChip('Night prayer', '🌙 Night prayer', log)}${habChip('Tidied up', '🧹 Tidied up', log)}</div>
-        <p class="hint" style="margin-top:16px">${log ? `You finished at <b>${score(log)} of ${MAX}</b> today.` : ''} Sleep well, Jenny.</p>`;
+      body = `<p class="raff">Today is done. Rest is part of the plan.</p><div class="rhabs">${habChip('Evening gratitude', '🌙 Evening gratitude', log)}${habChip('Tidied up', '🧹 Tidied up', log)}</div>
+        <p class="hint" style="margin-top:16px">${log ? `You finished at <b>${score(log)} of ${MAX}</b> today.` : ''} Sleep well.</p>`;
     }
   }
   return `<div class="rtop"><span class="ricon" aria-hidden="true">${R0.icon}</span><div><p class="hint" style="margin:0">${R0.title}</p><h2 id="dtitle" style="margin:0">${R0.steps[st]}</h2></div></div>${dots}
@@ -2881,7 +2881,7 @@ function searchAll(qs) {
   D.logs.filter(l => (l.Win || '').trim()).forEach(l => add('Wins', '🏆', clean(l.Win), '', `data-cday="${esc(l['date:Date:start'])}"`, short(l['date:Date:start'])));
   D.weeks.forEach(w => add('Reviews', '🗓', clean(w.Week || 'Week'), [w.Wins, w["What didn't work"], w.Lessons, w["Next week's focus"]].join(' '), 'data-tab="reviews"', w['How it went'] || ''));
   D.months.forEach(m => add('Reviews', '🗓', clean(m.Month || 'Month'), [m['Biggest win'], m["Next month's focus"]].join(' '), 'data-tab="reviews"', m['How it went'] || ''));
-  (D.bear || []).forEach(b => add('Bear', bearIcon(b.Type), clean(b.Entry), [b.Type, b.Notes].join(' '), 'data-tab="bear"', [b.Type, b['date:Date:start'] && short(b['date:Date:start'])].filter(Boolean).join(', ')));
+  (D.bear || []).forEach(b => add('Mochi', bearIcon(b.Type), clean(b.Entry), [b.Type, b.Notes].join(' '), 'data-tab="bear"', [b.Type, b['date:Date:start'] && short(b['date:Date:start'])].filter(Boolean).join(', ')));
   D.places.forEach(x => add('Places', TAG_E[ptags(x)[0]] || '📍', clean(x.Name), [ptags(x).join(' '), paddr(x).join(' '), x.Notes].join(' '), `data-place="${esc(x.url)}"`, [ptags(x).join(', '), yes(x['Been there']) ? 'been there' : ''].filter(Boolean).join(', ')));
   D.bucket.forEach(x => add('Bucket list', clean(x.Emoji || '🪣'), clean(x.Item), [x.Category, x.Memory].join(' '), `data-bucket="${esc(x.url)}"`, [x.Status, yes(x['Before 30']) && 'before birthday'].filter(Boolean).join(', ')));
   D.fun.forEach(x => add('Fun log', (FUN[x.Type] || FUN.Other).e, clean(x.Title), [x.Type, x.By, x.Where, x.With, x.Review].join(' '), `data-fun="${esc(x.url)}"`, [stLabel(x), funDate(x) && short(funDate(x)), x.Rating && stars(x.Rating)].filter(Boolean).join(', ')));
@@ -2889,17 +2889,17 @@ function searchAll(qs) {
   D.bills.forEach(b => add('Money', '💸', clean(b.Name), [b.Category, b.Kind, b.Notes].join(' '), `data-bill="${esc(b.url)}"`, money(+b.Amount || 0) + ' ' + (b.Frequency || '').toLowerCase()));
   D.jars.forEach(j => add('Money', clean(j.Emoji || '🫙'), clean(j.Name), [j.Kind, j.Notes].join(' '), `data-jar="${esc(j.url)}"`, money(+j.Saved || 0)));
   D.spend.forEach(x => add('Money', '🧾', clean(x.What), [x.Category, x.Notes].join(' '), `data-spedit="${esc(x.url)}"`, money(+x.Amount || 0) + ', ' + short((x['date:Date:start'] || '').slice(0, 10))));
-  if (P) { P.sections.forEach((x, i) => add('Becoming Her', '✿', x.title, x.body.replace(/<[^>]+>/g, ' '), `data-sec="${i}"`, '')); P.prayers.forEach(x => add('Becoming Her', '🙏', x.title, x.body.replace(/<[^>]+>/g, ' '), 'data-act="prayers"', 'Prayer')); }
+  if (P) { P.sections.forEach((x, i) => add('My vision', '✿', x.title, x.body.replace(/<[^>]+>/g, ' '), `data-sec="${i}"`, '')); P.prayers.forEach(x => add('My vision', '🙏', x.title, x.body.replace(/<[^>]+>/g, ' '), 'data-act="prayers"', 'Intention')); }
   return out.slice(0, 60);
 }
 function searchResults(qs) {
   const words = qs.toLowerCase().split(/\s+/).filter(Boolean), res = searchAll(qs);
-  if (!words.length) return `<p class="hint">Search your tasks, goals, journal, wins, reviews, Bear’s log and Becoming Her.</p>`;
+  if (!words.length) return `<p class="hint">Search your tasks, goals, journal, wins, reviews, Mochi’s log and My vision.</p>`;
   if (!res.length) return `<p class="empty">Nothing matches “${esc(qs)}”. Try a different word.</p>`;
   const groups = [...new Set(res.map(r => r.g))];
   return groups.map(g => `<h3 class="dsub">${esc(g)}</h3><ul class="sres">${res.filter(r => r.g === g).map(r => `<li><button class="sr" data-sr="1" ${r.attrs}><span class="si" aria-hidden="true">${r.icon}</span><span class="tbody"><span class="tname">${snip(r.title, words)}</span>${r.text.trim() && !r.title.toLowerCase().includes(words[0]) ? `<span class="meta">${snip(r.text, words)}</span>` : r.sub ? `<span class="meta">${esc(r.sub)}</span>` : ''}</span></button></li>`).join('')}</ul>`).join('');
 }
-function openSearch() { ui.drawerTask = null; ui.rit = null; openDrawer(`<h2 id="dtitle">Search</h2><div class="qbox" style="margin-bottom:18px"><span aria-hidden="true">🔍</span><input id="sq" type="search" placeholder="Bear, gym, a word from your journal…" aria-label="Search everything" autocomplete="off"></div><div id="sres">${searchResults('')}</div>`); setTimeout(() => $('sq') && $('sq').focus(), 80); }
+function openSearch() { ui.drawerTask = null; ui.rit = null; openDrawer(`<h2 id="dtitle">Search</h2><div class="qbox" style="margin-bottom:18px"><span aria-hidden="true">🔍</span><input id="sq" type="search" placeholder="Mochi, gym, a word from your journal…" aria-label="Search everything" autocomplete="off"></div><div id="sres">${searchResults('')}</div>`); setTimeout(() => $('sq') && $('sq').focus(), 80); }
 
 /* ---------- events ---------- */
 const findRow = (kind, url) => D[kind].find(r => r.url === url);
@@ -2911,7 +2911,7 @@ const toggleHabit = (k, and) => {
   const log = logFor(today()); if (!log) { logHabitOn(today(), k); return; }
   const was = score(log), on = !yes(log[k]);
   ui.pop = k; setProps(log, {[k]: on ? '__YES__' : '__NO__'});
-  if (on) { burst(/^Walk/.test(k) ? 'paw' : 'flower'); if (score(log) === MAX && was < MAX) setTimeout(() => celebrate('Full day! ✨ Bear is proud of you 🐾'), 250); if (and === 'ritual') setTimeout(() => { const r = document.createElement('button'); r.dataset.act = 'ritual'; r.hidden = true; document.body.appendChild(r); r.click(); r.remove(); }, 350); }
+  if (on) { burst(/^Walk/.test(k) ? 'paw' : 'flower'); if (score(log) === MAX && was < MAX) setTimeout(() => celebrate('Full day! ✨ Mochi is proud of you 🐾'), 250); if (and === 'ritual') setTimeout(() => { const r = document.createElement('button'); r.dataset.act = 'ritual'; r.hidden = true; document.body.appendChild(r); r.click(); r.remove(); }, 350); }
 };
 function go(t) { if (ALIAS[t]) { ui.sub[ALIAS[t][0]] = ALIAS[t][1]; saveSub(); t = ALIAS[t][0]; } tab = t; try { localStorage.setItem('cc.tab', t); } catch {} render(); window.scrollTo({top: 0}); const m = $('main'); m.classList.remove('enter'); void m.offsetWidth; m.classList.add('enter'); setTimeout(() => m.classList.remove('enter'), 600); }
 document.addEventListener('click', ev => {
@@ -3019,7 +3019,7 @@ document.addEventListener('click', ev => {
     case 'wrapped': ui.drawerTask = null; return openDrawer(wrappedHtml());
     case 'jarnew': return jarForm(null, ds.kind || 'Goal');
     case 'moneyask': ui.drawerTask = null; return openDrawer(moneyAskHtml());
-    case 'ritdone': { const k = ui.rit && ui.rit.kind; if (!k) return; try { localStorage.setItem(ritKey(k), '1'); } catch {} closeDrawer(); render(); celebrate(k === 'morning' ? 'Your day is set ✨ Go get it' : 'Good night, Jenny 🌙'); return; }
+    case 'ritdone': { const k = ui.rit && ui.rit.kind; if (!k) return; try { localStorage.setItem(ritKey(k), '1'); } catch {} closeDrawer(); render(); celebrate(k === 'morning' ? 'Your day is set ✨ Go get it' : 'Good night 🌙'); return; }
     case 'syncinfo': ui.drawerTask = null; return openDrawer(syncHtml());
     case 'syncnow': OUT.forEach(e => { e.stuck = false; e.tries = 0; }); outSave(); flush().then(() => { if (!$('drawer').hidden) $('dbody').innerHTML = syncHtml(); }); toast('Trying again…'); return;
     case 'cropapply': applyCrop(); return;
@@ -3041,10 +3041,10 @@ document.addEventListener('click', ev => {
     case 'savewin': { const i = $('win'), log = logFor(t); if (log) setProps(log, {Win: i.value.trim()}, 'Win saved 🏆'); return; }
     case 'ritual': {
       const s = todaysSection(), pr = P && P.prayers.find(p => (new Date().getHours() < 15 ? /morning/i : /night/i).test(p.title));
-      const lg = logFor(t), rd = lg && yes(lg['Read Becoming Her']);
+      const lg = logFor(t), rd = lg && yes(lg['Read my vision']);
       return openDrawer(`<p class="hint" style="margin:0">Read it slowly and picture one ordinary moment in it.</p>${s ? `<h2 id="dtitle">${esc(s.title)}</h2>${iAm(s.body) ? `<p class="iam">${esc(iAm(s.body))}</p>` : ''}<div class="prose">${rich(noIAm(s.body))}</div>` : ''}${pr ? `<h3 style="font-size:22px;margin:30px 0 10px">${esc(pr.title)}</h3><div class="prose">${rich(pr.body)}</div>` : ''}${lg ? `<button class="btn ${rd ? '' : 'primary'}" data-act="markread" style="margin-top:20px">${rd ? '✿ Read today' : 'Mark as read ✿'}</button>` : ''}`);
     }
-    case 'markread': { const lg = logFor(t); if (lg && !yes(lg['Read Becoming Her'])) { setProps(lg, {'Read Becoming Her': '__YES__'}); burst('flower'); } closeDrawer(); return; }
+    case 'markread': { const lg = logFor(t); if (lg && !yes(lg['Read my vision'])) { setProps(lg, {'Read my vision': '__YES__'}); burst('flower'); } closeDrawer(); return; }
     case 'fpause': if (focus) { if (focus.paused) { focus.end = Date.now() + focus.left; focus.paused = false; } else { focus.left = focusLeft(); focus.paused = true; } saveFocus(); drawFocus(); } return;
     case 'fstop': focus = null; saveFocus(); drawFocus(); toast('Focus stopped'); return;
     case 'shuffle': { const pool = affPool().filter(x => x !== el.textContent); const l = pool[Math.floor(Math.random() * pool.length)]; ui.affLine = l; el.textContent = l; el.classList.remove('fade'); void el.offsetWidth; el.classList.add('fade'); return; }
@@ -3096,7 +3096,7 @@ document.addEventListener('submit', async ev => {
     if ($('bn') && $('bn').value) { props['date:Next due:start'] = $('bn').value; props['date:Next due:is_datetime'] = 0; }
     if ($('bw') && $('bw').value) props['Weight (lbs)'] = +$('bw').value;
     if ($('bnotes') && $('bnotes').value.trim()) props.Notes = $('bnotes').value.trim();
-    closeDrawer(); const r = await create('bear', props); if (r) { burst('paw'); toast('Saved to Bear\u2019s Corner'); } return; }
+    closeDrawer(); const r = await create('bear', props); if (r) { burst('paw'); toast('Saved to Mochi\u2019s Corner'); } return; }
   if (ev.target.id === 'placeform') { ev.preventDefault(); const f = ev.target, tags = [...f.querySelectorAll('input[name=ptag]:checked')].map(i => i.value);
     const props = {Name: $('pn').value.trim(), 'Multi-select': JSON.stringify(tags), Address: $('pa').value.split(' / ').map(a => a.trim()).filter(Boolean).join('\n'), Hours: $('ph').value.trim(), Notes: $('pno').value.trim()};
     if (!props.Name) return; closeDrawer(); const x = f.dataset.url && findRow('places', f.dataset.url); if (x) setProps(x, props, 'Saved'); else { props['Been there'] = '__NO__'; await create('places', props); toast('Added to your places 📍'); } return; }
@@ -3160,17 +3160,17 @@ function useSample() {
     ...Object.fromEntries(HABITS.map(([k], i) => [k, on.includes(i) ? '__YES__' : '__NO__'])), ...Object.fromEntries(WALKS.map(([k], i) => [k, i < w ? '__YES__' : '__NO__']))});
   D.logs = [L(0, [0, 1], 2), L(1, [0, 1, 2, 5, 6], 3, 'Finished the first draft'), L(2, [0, 2, 3, 6], 3), L(3, [1, 2, 6], 2), L(5, [0, 1, 2, 3, 4, 5, 6], 4, 'Hit every habit')];
   D.goals = [{url: 's-g1', Goal: 'Sample goal: launch a personal site', Area: 'Career', Status: 'In progress', Quarter: '["Q1"]', Tasks: '["s-t1","s-t2"]', 'Why it matters': 'A place to show what I build.'}, {url: 's-g2', Goal: 'Sample goal: cook at home more', Area: 'Health', Status: 'Not started', Quarter: '["Q2"]', Tasks: '["s-t3"]'}];
-  D.tasks = [{url: 's-t1', Task: 'Write the about section', Area: 'Career', Priority: 'High', Status: 'Done', Goal: '["s-g1"]'}, {url: 's-t2', Task: 'Publish the first post', Area: 'Career', Priority: 'High', Status: 'Doing', 'date:Due:start': addDays(t, 2), Goal: '["s-g1"]'}, Object.assign({url: 's-t4', Task: 'Deep work: portfolio site', Area: 'Projects & Learning', Priority: 'High', Status: 'To do'}, timeProps(t, 600, 690)), Object.assign({url: 's-t5', Task: 'Gym: upper body', Area: 'Health', Status: 'To do'}, timeProps(t, 840, 900)), {url: 's-t6', Task: 'Reply to recruiter email', Area: 'Career', Status: 'To do', 'date:Due:start': t}, {url: 's-t3', Task: 'Plan meals for the week', Area: 'Health', Priority: 'Medium', Status: 'To do', 'date:Due:start': addDays(t, 4), Goal: '["s-g2"]'}];
-  D.bear = [{url: 's-b1', Entry: 'Sample: a note for the vet', Type: 'Health note', Notes: 'Bring this up at the next checkup.'}, {url: 's-b2', Entry: 'Monthly flea treatment', Type: 'Flea & tick', 'date:Date:start': addDays(t, -25), 'date:Next due:start': addDays(t, 5)}, {url: 's-b3', Entry: 'Weigh-in', Type: 'Weight', 'Weight (lbs)': 38, 'date:Date:start': addDays(t, -40)}, {url: 's-b4', Entry: 'Weigh-in', Type: 'Weight', 'Weight (lbs)': 37, 'date:Date:start': addDays(t, -5)}];
-  P = {theme: '', ideal: {title: '🌤 My ideal day', body: '1. Wake up early\n2. Morning walk'}, sections: [{title: '🌱 Sample section', body: 'A short sample section.\n<b>I am</b> someone who shows up for herself.'}], honor: '', prayers: [{title: '🌅 Morning prayer', body: 'A sample prayer.'}, {title: '🌙 Night prayer', body: 'A sample prayer.'}]};
-  D.journal = [{url: 's-j1', Entry: 'Sample page', 'date:Date:start': addDays(t, -1), Mood: 'Grateful', Words: 'Long walk with Bear by the water. Made soup.', Scrapbook: JSON.stringify({b: 'ging', i: [{k: 's', v: '🌷', x: 30, y: 40, r: -8, w: 16}, {k: 'b', v: 'bear', x: 62, y: 58, r: 6, w: 26}, {k: 't', v: 'pink', x: 50, y: 18, r: -4, w: 40}]})}];
-  D.places = [{url: 's-p1', Name: 'Sample: Oishinoya', 'Multi-select': '["Japanese"]', Address: '  • 433 West Broadway, Vancouver BC<br />  • Richmond Food Hall, Richmond BC', Hours: 'Mon-Sun: 11AM-8PM', Notes: 'Solo dining', 'Been there': '__NO__'}, {url: 's-p2', Name: 'Sample: Ellipsis', 'Multi-select': '["Cafe","Cocktail Bars"]', Address: '1540 W 2nd Ave, Vancouver, BC', Notes: 'Great aesthetic', 'Been there': '__YES__'}, {url: 's-p3', Name: 'Sample: Lunch Lady', 'Multi-select': '["Vietnamese"]', Address: '1046 Commercial Drive, Vancouver BC', 'Been there': '__NO__'}];
-  D.bucket = [{url: 's-b1', Item: 'Sample: Take a solo trip to Japan', Category: 'Travel', Emoji: '🗾', Status: 'Planning', 'Before 30': '__YES__'}, {url: 's-b2', Item: 'Sample: See the northern lights', Category: 'Adventure', Emoji: '🌌', Status: 'Dream'}, {url: 's-b3', Item: 'Sample: Go to EDC', Category: 'Experience', Emoji: '🪩', Status: 'Done', 'date:Done on:start': '2025-05-17', Memory: 'Danced till sunrise.'}];
-  D.fun = [{url: 's-f1', Title: 'Sample: Fred again..', Type: 'Concert', Status: 'Done', 'date:Date:start': addDays(t, -20), Rating: 5, Where: 'Climate Pledge Arena', With: 'friends', Review: 'Cried during the encore. Best night of the year.'}, {url: 's-f2', Title: 'Sample: a cozy fantasy book', Type: 'Book', Status: 'In progress', By: 'Some author'}, {url: 's-f3', Title: 'Sample: upcoming show', Type: 'Rave', Status: 'Done', 'date:Date:start': addDays(t, 5), Where: 'WaMu Theater'}, {url: 's-f4', Title: 'Sample: Stardew Valley', Type: 'Game', Status: 'Done', 'date:Date:start': addDays(t, -40), Hours: 62, Rating: 4}, {url: 's-f5', Title: 'Sample: a movie to watch', Type: 'Movie', Status: 'Want to'}];
-  D.skills = [{url: 's-k1', Skill: 'Sample: German', Emoji: '🇩🇪', Category: 'Language', Level: 2, Hours: 14.5, 'date:Last practiced:start': addDays(t, -2), 'Next step': 'Finish A2 unit 3'}, {url: 's-k2', Skill: 'Sample: AI agents', Emoji: '🤖', Category: 'Tech', Level: 3, Hours: 40, 'date:Last practiced:start': addDays(t, -9)}];
-  D.bills = [{url: 's-bl1', Name: 'Phone', Amount: 45, Frequency: 'Monthly', Category: 'Phone & internet', Kind: 'Bill', Active: '__YES__', Autopay: '__YES__', 'date:Next due:start': addDays(t, 2)}, {url: 's-bl2', Name: 'Spotify', Amount: 11.99, Frequency: 'Monthly', Category: 'Subscriptions', Kind: 'Subscription', Active: '__YES__', 'date:Next due:start': addDays(t, 9)}, {url: 's-bl3', Name: 'Pet insurance', Amount: 30, Frequency: 'Monthly', Category: 'Bear', Kind: 'Bill', Active: '__YES__', 'date:Next due:start': addDays(t, 15)}];
+  D.tasks = [{url: 's-t1', Task: 'Write the about section', Area: 'Career', Priority: 'High', Status: 'Done', Goal: '["s-g1"]'}, {url: 's-t2', Task: 'Publish the first post', Area: 'Career', Priority: 'High', Status: 'Doing', 'date:Due:start': addDays(t, 2), Goal: '["s-g1"]'}, Object.assign({url: 's-t4', Task: 'Deep work: portfolio site', Area: 'Projects & Learning', Priority: 'High', Status: 'To do'}, timeProps(t, 600, 690)), Object.assign({url: 's-t5', Task: 'Gym: upper body', Area: 'Health', Status: 'To do'}, timeProps(t, 840, 900)), {url: 's-t6', Task: 'Reply to emails', Area: 'Career', Status: 'To do', 'date:Due:start': t}, {url: 's-t3', Task: 'Plan meals for the week', Area: 'Health', Priority: 'Medium', Status: 'To do', 'date:Due:start': addDays(t, 4), Goal: '["s-g2"]'}];
+  D.bear = [{url: 's-b1', Entry: 'Sample: a note for the vet', Type: 'Health note', Notes: 'Bring this up at the next checkup.'}, {url: 's-b2', Entry: 'Monthly flea treatment', Type: 'Flea & tick', 'date:Date:start': addDays(t, -25), 'date:Next due:start': addDays(t, 5)}, {url: 's-b3', Entry: 'Weigh-in', Type: 'Weight', 'Weight (lbs)': 21, 'date:Date:start': addDays(t, -40)}, {url: 's-b4', Entry: 'Weigh-in', Type: 'Weight', 'Weight (lbs)': 22, 'date:Date:start': addDays(t, -5)}];
+  P = {theme: '', ideal: {title: '🌤 My ideal day', body: '1. Wake up early\n2. Morning walk'}, sections: [{title: '🌱 Sample section', body: 'A short sample section.\n<b>I am</b> someone who shows up for herself.'}], honor: '', prayers: [{title: '🌅 Morning intention', body: 'A sample intention.'}, {title: '🌙 Evening gratitude', body: 'A sample intention.'}]};
+  D.journal = [{url: 's-j1', Entry: 'Sample page', 'date:Date:start': addDays(t, -1), Mood: 'Grateful', Words: 'Long walk with Mochi by the water. Made soup.', Scrapbook: JSON.stringify({b: 'ging', i: [{k: 's', v: '🌷', x: 30, y: 40, r: -8, w: 16}, {k: 'b', v: 'bear', x: 62, y: 58, r: 6, w: 26}, {k: 't', v: 'pink', x: 50, y: 18, r: -4, w: 40}]})}];
+  D.places = [{url: 's-p1', Name: 'Sample: Corner ramen spot', 'Multi-select': '["Japanese"]', Address: '123 Main St', Hours: 'Daily: 11AM-9PM', Notes: 'Good for solo dinners', 'Been there': '__NO__'}, {url: 's-p2', Name: 'Sample: Plant-filled cafe', 'Multi-select': '["Cafe"]', Address: '45 Oak Ave', Notes: 'Great light for reading', 'Been there': '__YES__'}, {url: 's-p3', Name: 'Sample: Dessert bar', 'Multi-select': '["Desserts"]', Address: '9 Harbor Rd', 'Been there': '__NO__'}];
+  D.bucket = [{url: 's-b1', Item: 'Sample: Take a solo trip abroad', Category: 'Travel', Emoji: '🧳', Status: 'Planning', 'Before 30': '__YES__'}, {url: 's-b2', Item: 'Sample: See the northern lights', Category: 'Adventure', Emoji: '🌌', Status: 'Dream'}, {url: 's-b3', Item: 'Sample: Go to a summer music festival', Category: 'Experience', Emoji: '🪩', Status: 'Done', 'date:Done on:start': '2025-05-17', Memory: 'Danced till sunrise.'}];
+  D.fun = [{url: 's-f1', Title: 'Sample: a favorite band', Type: 'Concert', Status: 'Done', 'date:Date:start': addDays(t, -20), Rating: 5, Where: 'the arena', With: 'friends', Review: 'Sang every word. Best night of the year.'}, {url: 's-f2', Title: 'Sample: a cozy fantasy book', Type: 'Book', Status: 'In progress', By: 'Some author'}, {url: 's-f3', Title: 'Sample: upcoming show', Type: 'Rave', Status: 'Done', 'date:Date:start': addDays(t, 5), Where: 'a warehouse venue'}, {url: 's-f4', Title: 'Sample: a cozy farming game', Type: 'Game', Status: 'Done', 'date:Date:start': addDays(t, -40), Hours: 62, Rating: 4}, {url: 's-f5', Title: 'Sample: a movie to watch', Type: 'Movie', Status: 'Want to'}];
+  D.skills = [{url: 's-k1', Skill: 'Sample: Spanish', Emoji: '🗣️', Category: 'Language', Level: 2, Hours: 14.5, 'date:Last practiced:start': addDays(t, -2), 'Next step': 'Finish unit 3'}, {url: 's-k2', Skill: 'Sample: Watercolor', Emoji: '🎨', Category: 'Creative', Level: 3, Hours: 40, 'date:Last practiced:start': addDays(t, -9)}];
+  D.bills = [{url: 's-bl1', Name: 'Phone', Amount: 45, Frequency: 'Monthly', Category: 'Phone & internet', Kind: 'Bill', Active: '__YES__', Autopay: '__YES__', 'date:Next due:start': addDays(t, 2)}, {url: 's-bl2', Name: 'Spotify', Amount: 11.99, Frequency: 'Monthly', Category: 'Subscriptions', Kind: 'Subscription', Active: '__YES__', 'date:Next due:start': addDays(t, 9)}, {url: 's-bl3', Name: 'Pet insurance', Amount: 30, Frequency: 'Monthly', Category: 'Mochi', Kind: 'Bill', Active: '__YES__', 'date:Next due:start': addDays(t, 15)}];
   D.jars = [{url: 's-j1', Name: 'Sample: Travel fund', Kind: 'Goal', Emoji: '✈️', Saved: 1200, Target: 4000, 'date:Target date:start': '2027-06-01'}, {url: 's-j2', Name: 'Sample: New camera', Kind: 'Goal', Emoji: '📸', Saved: 150, Target: 600}, {url: 's-a1', Name: 'Sample checking', Kind: 'Account', Saved: 2500, 'date:Updated:start': addDays(t, -3)}];
-  D.spend = [[6.5, 'Boba', 'Food & drink', 0], [42.18, 'Groceries', 'Groceries', 1], [18, 'Dog treats', 'Bear', 2], [12, 'Movie', 'Fun', 4], [55, 'Gas', 'Transport', 6], [9.25, 'Coffee', 'Food & drink', 8]].map(([a, w, c, n], i) => ({url: 's-sp' + i, What: w, Amount: a, Category: c, Source: 'Manual', 'date:Date:start': addDays(t, -n)}));
+  D.spend = [[6.5, 'Boba', 'Food & drink', 0], [42.18, 'Groceries', 'Groceries', 1], [18, 'Dog treats', 'Mochi', 2], [12, 'Movie', 'Fun', 4], [55, 'Gas', 'Transport', 6], [9.25, 'Coffee', 'Food & drink', 8]].map(([a, w, c, n], i) => ({url: 's-sp' + i, What: w, Amount: a, Category: c, Source: 'Manual', 'date:Date:start': addDays(t, -n)}));
   setFresh('Sample data'); render();
 }
 

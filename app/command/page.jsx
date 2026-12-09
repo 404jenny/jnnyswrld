@@ -9,8 +9,8 @@ const PARTS = [
   ['📈', 'Progress', 'A habit heatmap, trends that spot patterns in energy and habits, plus weekly and monthly reviews.'],
   ['📔', 'Dear diary', 'A scrapbook page a day: paper styles, washi tape, photos with crop and resize, and a writing prompt.'],
   ['🐷', 'Piggy bank', 'Bills that roll forward when paid, one-line spending logs that sort themselves, savings jars and runway.'],
-  ['🐾', 'Bear’s corner', 'Walk tracking, vet and med reminders, and a sticker of my dog you can boop.'],
-  ['🌍', 'My world', 'A fun log with ratings and a yearly Wrapped, skills, places to try and a bucket list.']
+  ['🐾', 'Pet corner', 'Walk tracking, vet and med reminders, and a pet sticker you can boop.'],
+  ['🌍', 'My world', 'A fun log with ratings and a yearly Wrapped, skills, places to try, a vision board and a bucket list.']
 ];
 const BUILT = [
   ['Notion is the source of truth', 'Every tab reads and writes my Notion databases through my own connector, so edits in either place show up in both.'],
