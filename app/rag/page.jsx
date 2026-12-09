@@ -1,6 +1,6 @@
 import DemoNote from '@/components/DemoNote';
 
-export const metadata = { title: 'Role-aware RAG, a concept demo' };
+export const metadata = { title: 'Role-aware SharePoint agent, a concept demo' };
 
 const PARTS = [
   ['🪪', 'Knows who’s asking', 'Your sign-in tells the assistant your role, and your role decides which documents you can use.'],
@@ -9,17 +9,17 @@ const PARTS = [
   ['📎', 'Answers with sources', 'Every answer cites the documents it came from. If nothing allowed matches, it says so.']
 ];
 const BUILT = [
-  ['Content tiers', 'Approved content goes to everyone, restricted content only to listed roles, and off-limits content like payroll and IT credentials is never indexed at all.'],
-  ['Role-based access (RBAC)', 'The access grid is the RBAC setting. Change it and the answers change, which is how I learned to reason about it.'],
-  ['Leak tests', 'Tests ask questions as each role and fail if restricted content leaks, or if the right content gets over-blocked.']
+  ['Site audit and tiers', 'I went through every SharePoint site one by one. Approved content goes to everyone, restricted content only to listed roles, and off-limits content like payroll and IT credentials is never indexed.'],
+  ['Role-based access (RBAC)', 'The access grid is the RBAC setting. Change it and the answers change. Getting this right was most of the real work.'],
+  ['Tested before launch', 'Every layer was tested before company-wide rollout. Here, leak tests ask questions as each role and fail if restricted content leaks or the right content gets over-blocked.']
 ];
 
 export default function Rag() {
   return (
     <main className="wrap">
       <header className="intro">
-        <h1>Role-aware RAG, a concept demo</h1>
-        <p>At work I learned to build RAG with SharePoint as the source of truth, where the assistant helps each person based on their role. This demo shows how that works, with a fictional company and fictional documents.</p>
+        <h1>Role-aware SharePoint agent</h1>
+        <p>At work I shipped a ChatGPT agent that answers from SharePoint based on each person’s role, and it went out to the whole company. Before launch I audited every site I could access for AI safety, mapped which roles see what, and tuned role-based access. This demo shows how it works, with a fictional company and fictional documents.</p>
       </header>
       <DemoNote>Pick a role and ask a question, then try the same question as another role. Change access in Access settings and watch the leak tests react. Nothing is saved.</DemoNote>
       <div className="demoframe">

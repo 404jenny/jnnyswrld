@@ -5,7 +5,7 @@ const APPS = [
   { id: 'news', name: 'AI Talk', note: 'My AI news feed, filled 3 times a day', label: 'daily 0.98', src: '/news-demo/index.html', page: '/news', color: 'var(--sky)', bg: '#fff' },
   { id: 'command', name: 'jnnyswrld', note: 'The planner I run my life from', label: 'daily 0.97', src: '/command-demo/index.html', page: '/command', color: 'var(--pink)', bg: '#F4ECDD' },
   { id: 'bids', name: 'Bid Reviewer', note: 'An agent that finds the bids worth chasing', src: '/bids-demo/index.html', page: '/bids', color: '#1f5fae', bg: '#f4f7fb', label: 'work 0.97' },
-  { id: 'rag', name: 'Role-aware RAG', note: 'Answers based on what your role can see', src: '/rag-demo/index.html', page: '/rag', color: '#0f6b5c', bg: '#f6f7f5', label: 'work 0.95' },
+  { id: 'rag', name: 'SharePoint agent', note: 'Answers based on what your role can see', src: '/rag-demo/index.html', page: '/rag', color: '#0f6b5c', bg: '#f6f7f5', label: 'work 0.95' },
   { id: 'prep', name: 'Interview Coach', note: 'Rehearse answers until they sound like you', label: 'daily 0.96', src: '/prep-demo/index.html', page: '/prep', color: 'var(--harbor)', bg: '#173a33' }
 ];
 
