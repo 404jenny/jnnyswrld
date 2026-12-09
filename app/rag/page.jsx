@@ -1,7 +1,7 @@
 import BackHome from '@/components/BackHome';
 import DemoNote from '@/components/DemoNote';
 
-export const metadata = { title: 'Role-aware SharePoint agent, a concept demo' };
+export const metadata = { title: 'Role-aware SharePoint agent, a concept demo', description: 'A role-aware SharePoint agent I shipped company-wide, rebuilt as a concept demo of role-based RAG.' };
 
 const PARTS = [
   ['🪪', 'Knows who’s asking', 'Your sign-in tells the assistant your role, and your role decides which documents you can use.'],

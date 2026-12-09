@@ -1,7 +1,7 @@
 import BackHome from '@/components/BackHome';
 import DemoNote from '@/components/DemoNote';
 
-export const metadata = { title: 'jnnyswrld, my command center' };
+export const metadata = { title: 'jnnyswrld, my command center', description: 'The planner I run my life from, built as a Claude app on Notion. Live demo with sample data.' };
 
 const PARTS = [
   ['☀️', 'My day', 'A day ring that fills as habits get done, a top 3, morning and wind-down rituals, and drag-to-time-block scheduling.'],

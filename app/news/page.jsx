@@ -1,7 +1,7 @@
 import BackHome from '@/components/BackHome';
 import DemoNote from '@/components/DemoNote';
 
-export const metadata = { title: 'AI Talk, my AI news feed' };
+export const metadata = { title: 'AI Talk, my AI news feed', description: 'My AI news feed: Claude fills my Notion with AI stories three times a day. Live demo.' };
 
 const PARTS = [
   ['📰', 'News', 'A front page with the day’s lead story and two columns of the wire. Each story has a plain-English and a technical breakdown, why it matters and a builder angle.'],

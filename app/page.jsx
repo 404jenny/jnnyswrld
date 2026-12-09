@@ -1,14 +1,14 @@
 import Link from 'next/link';
-import { about, summary, experience, projects } from '@/lib/portfolio';
+import { about, summary, experience, projects, skills } from '@/lib/portfolio';
 import { EMAIL } from '@/lib/chatbot';
 import Hero from '@/components/home/Hero';
 import Portals from '@/components/home/Portals';
 import Releases from '@/components/home/Releases';
 
 const STATS = [
-  ['5', 'AI teams worked with', 'teams'],
+  ['2 mo', 'to ship a role-aware AI agent to my whole company', 'time_to_ship'],
   ['25', 'annotators I led at Adept', 'team_size'],
-  ['3×', 'a day my news feed fills itself', 'pulls_per_day']
+  ['5', 'AI teams I’ve worked on, from Tesla to Meta', 'teams']
 ];
 const LABEL = { Work: 'work', 'Side project': 'side_project' };
 
@@ -28,6 +28,19 @@ export default function Home() {
           <h2 className="sec2" id="xp">jenny / releases</h2>
           <p className="secsub">Every role shipped a new version of me. Tap a release to read its notes.</p>
           <Releases items={experience} />
+        </section>
+
+        <section aria-labelledby="skills">
+          <h2 className="sec2" id="skills">What I bring</h2>
+          <p className="secsub">Skills I’ve used on real projects. Each one shows up in the work above.</p>
+          <div className="skills">
+            {skills.map((g) => (
+              <div className="skg lab" data-label={`class: ${g.label}`} key={g.group}>
+                <h3>{g.group}</h3>
+                <ul>{g.items.map((i) => <li key={i}>{i}</li>)}</ul>
+              </div>
+            ))}
+          </div>
         </section>
 
         <section aria-labelledby="about">

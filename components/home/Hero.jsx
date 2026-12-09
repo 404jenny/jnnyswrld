@@ -61,6 +61,7 @@ export default function Hero({ name }) {
           <Box label="verb 0.98" tone="sky" delay={0.45}>loves</Box> turning ideas into{' '}
           <Box label={SKILLS[k][1]} delay={0.7}><span key={k} className="swap">{SKILLS[k][0]}</span></Box>
         </h1>
+        <p className="avail"><i aria-hidden="true" />Open to AI solutions and enablement roles</p>
         <p className="hlsub">AI builder, focused on AI solutions and enablement. I started out labeling data for AI models, and now I build with AI. Hover anything to see its label.</p>
 
         <div className="query">

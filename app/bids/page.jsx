@@ -1,7 +1,7 @@
 import BackHome from '@/components/BackHome';
 import DemoNote from '@/components/DemoNote';
 
-export const metadata = { title: 'Bid Opportunity Reviewer, a bid-screening agent' };
+export const metadata = { title: 'Bid Opportunity Reviewer, a bid-screening agent', description: 'A ChatGPT Enterprise agent that finds and ranks bid opportunities in sales inboxes. Live demo with fictional bids.' };
 
 const PARTS = [
   ['📥', 'Skims the inbox', 'Reads every email in a shared Outlook inbox, so nobody has to dig through it by hand.'],

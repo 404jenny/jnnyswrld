@@ -14,11 +14,11 @@
    LAYOUT desktop: buttermilk sidebar + main; phone: burgundy tab bar, columns stack, task board scrolls sideways */
 html{color-scheme:light}
 :root,[data-theme=buttermilk]{--milk:#FFF1B5;--blue:#C1DBE8;--deep:#43302E;--cream:#FBF5EA;--beige:#EADFCB;--side:#EADFCB;
-  --bg:#F4ECDD;--panel:#FBF5EA;--panel-2:#F0E6D4;--ink:#43302E;--mute:#8a716d;--line:#43302E;--soft-line:#d9c7a8;
+  --bg:#F4ECDD;--panel:#FBF5EA;--panel-2:#F0E6D4;--ink:#43302E;--mute:#6e5752;--line:#43302E;--soft-line:#d9c7a8;
   --ever:#43302E;--on-ever:#FFF1B5;--brass:#43302E;--moss:#86b4cf;--acc:#43302E;--danger:#b0414b;--ging:rgba(146,190,214,.42);--col-doing:#fff7d6;--col-done:#eef5f9;
   --shadow:3px 3px 0 var(--line);--disp:'Fraunces',Georgia,serif;--r-lg:24px;--r:18px;--r-sm:12px}
 [data-theme=sceptre]{--milk:#F5EFC6;--blue:#A5BCD6;--deep:#4D0E12;--cream:#FBF8EC;--beige:#ECE4CC;--side:#ECE4CC;
-  --bg:#F3EEDC;--panel:#FBF8EC;--panel-2:#EFE8D2;--ink:#4D0E12;--mute:#8a5a55;--line:#4D0E12;--soft-line:#d8cba9;
+  --bg:#F3EEDC;--panel:#FBF8EC;--panel-2:#EFE8D2;--ink:#4D0E12;--mute:#76463f;--line:#4D0E12;--soft-line:#d8cba9;
   --ever:#4D0E12;--on-ever:#F5EFC6;--brass:#4D0E12;--moss:#7f9cc2;--acc:#4D0E12;--danger:#9e1b24;--ging:rgba(165,188,214,.5);--col-doing:#f7f1d2;--col-done:#e9eef5}
 [data-theme=cerulean]{--milk:#F5EFC6;--blue:#A5BCD6;--deep:#4A2E27;--cream:#FAF8F2;--beige:#E6E2D6;--side:#DCE5EF;
   --bg:#E8EDF3;--panel:#FAF8F2;--panel-2:#EEF1F5;--ink:#4A2E27;--mute:#76665f;--line:#4A2E27;--soft-line:#c4cfdb;
@@ -218,7 +218,7 @@ h1,h2,h3{font-family:var(--disp);margin:0;letter-spacing:-.01em;font-variation-s
 .stat span{font-size:13px;color:var(--mute);font-weight:700}
 .stat.feature{background:var(--blue);color:var(--deep)}
 .stat.feature span{color:var(--deep);opacity:.8}
-.stat:nth-child(2){background:var(--milk);color:var(--deep)}.stat:nth-child(2) span{color:var(--deep);opacity:.75}
+.stat:nth-child(2){background:var(--milk);color:var(--deep)}.stat:nth-child(2) span{color:var(--deep);opacity:.92}
 .stat:nth-child(3){background:var(--beige)}
 .heat{overflow-x:auto}
 .heat table{border-collapse:separate;border-spacing:5px;font-size:12px;margin:-5px}
@@ -343,7 +343,7 @@ textarea:focus{background-color:var(--panel-2)}
 .bicon{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--panel-2);border:2px solid var(--line);font-size:17px;flex:none}
 .btitle{display:flex;flex-direction:column;line-height:1.2;flex:1}
 .btitle b{font-family:var(--disp);font-weight:600;font-size:20px;font-variation-settings:"SOFT" 100,"WONK" 1}
-.btitle small{font-size:12.5px;font-weight:700;opacity:.7}
+.btitle small{font-size:12.5px;font-weight:700;opacity:.88}
 .bprog{display:flex;gap:4px}
 .bprog i{width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;opacity:.6}
 .bprog i.on{background:currentColor;opacity:1}
@@ -397,7 +397,7 @@ textarea:focus{background-color:var(--panel-2)}
 .weekgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 .dcell{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:6px;min-height:112px;display:flex;flex-direction:column;gap:4px;box-shadow:2px 2px 0 var(--line);transition:background .15s}
 .weekgrid .dcell{min-height:340px;padding:8px}
-.dcell.out{opacity:.45;box-shadow:none;border-style:dashed}
+.dcell.out{opacity:.62;box-shadow:none;border-style:dashed}
 .dcell.is-today{background:var(--milk);color:var(--deep)}
 .dnum{border:0;background:none;display:flex;align-items:center;gap:6px;font-family:var(--disp);font-weight:700;font-size:17px;padding:0 2px;color:inherit;text-align:left}
 .dnum small{font-family:Nunito,sans-serif;font-size:12px;font-weight:800;opacity:.7}
@@ -943,6 +943,7 @@ mark{background:var(--milk);color:var(--deep);border-radius:4px;padding:0 2px}
 .stamp{position:absolute;right:14px;top:12px;font-weight:900;font-size:13px;letter-spacing:.12em;color:#5e8f4c;border:2.5px solid #5e8f4c;border-radius:8px;padding:2px 8px;transform:rotate(12deg);opacity:.85}
 .b30{color:var(--danger);font-weight:800}
 .bucket.done .ptop{padding-right:74px}
+.banner{color:var(--ink)!important}
 </style>
 </head>
 <body>

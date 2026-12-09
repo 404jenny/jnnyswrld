@@ -1,7 +1,7 @@
 import BackHome from '@/components/BackHome';
 import DemoNote from '@/components/DemoNote';
 
-export const metadata = { title: 'Interview Coach, my rehearsal app' };
+export const metadata = { title: 'Interview Coach, my rehearsal app', description: 'A rehearsal app for interview answers and STAR stories. Live demo with generic questions.' };
 
 const PARTS = [
   ['🎯', 'Learn', 'One question at a time, with less help each step: read the full answer, then talking points, then short cues, then from memory. Spaced reviews bring it back before you forget.'],
