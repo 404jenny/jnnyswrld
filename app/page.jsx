@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { about, summary, experience, projects } from '@/lib/portfolio';
 import { EMAIL } from '@/lib/chatbot';
 import Hero from '@/components/home/Hero';
-import Showcase from '@/components/home/Showcase';
+import Portals from '@/components/home/Portals';
 import Releases from '@/components/home/Releases';
 
 const STATS = [
@@ -13,15 +13,15 @@ const STATS = [
 const LABEL = { Work: 'work', 'Side project': 'side_project' };
 
 export default function Home() {
-  const more = projects.filter((p) => p.tag === 'Work' || p.tag === 'Side project');
+  const more = projects.filter((p) => !p.href && (p.tag === 'Work' || p.tag === 'Side project'));
   return (
     <>
       <Hero name={about.name} />
       <main className="wrap">
-        <section aria-labelledby="apps">
-          <h2 className="sec2" id="apps">Try my apps, right here</h2>
-          <p className="secsub">Real AI systems I built for work and for my own life, shown with sample data. Click around, nothing is saved.</p>
-          <Showcase />
+        <section aria-labelledby="portals">
+          <h2 className="sec2" id="portals">Step into my projects</h2>
+          <p className="secsub">Each one opens its own page with the story behind it and a live demo you can click around in.</p>
+          <Portals />
         </section>
 
         <section aria-labelledby="about">
@@ -69,11 +69,7 @@ export default function Home() {
                 ? <Link href={p.href} className="sample lab" data-label={lab} key={p.name}>{body}</Link>
                 : <div className="sample lab" data-label={lab} key={p.name}>{body}</div>;
             })}
-            <Link href="/events" className="sample lab" data-label="public 0.99">
-              <h3>Events Journal</h3>
-              <p>Notes from AI meetups that become public write-ups when I flip one switch in Notion.</p>
-              <span className="go2">Read the posts</span>
-            </Link>
+
           </div>
         </section>
 

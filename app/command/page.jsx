@@ -1,3 +1,4 @@
+import BackHome from '@/components/BackHome';
 import DemoNote from '@/components/DemoNote';
 
 export const metadata = { title: 'jnnyswrld, my command center' };
@@ -21,6 +22,7 @@ const BUILT = [
 export default function Command() {
   return (
     <main className="wrap">
+      <BackHome />
       <header className="intro">
         <h1>jnnyswrld, my command center</h1>
         <p>The planner I run my life from. My data lives in Notion, and I built a Claude app on top of it that makes planning, journaling and tracking feel fun instead of like a chore.</p>

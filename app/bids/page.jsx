@@ -1,3 +1,4 @@
+import BackHome from '@/components/BackHome';
 import DemoNote from '@/components/DemoNote';
 
 export const metadata = { title: 'Bid Opportunity Reviewer, a bid-screening agent' };
@@ -17,6 +18,7 @@ const BUILT = [
 export default function Bids() {
   return (
     <main className="wrap">
+      <BackHome />
       <header className="intro">
         <h1>Bid Opportunity Reviewer, my bid-screening agent</h1>
         <p>An agent I built at work for a building automation company. It finds the bids worth chasing in a busy inbox and tells sales why, so nobody wastes time on the wrong ones.</p>

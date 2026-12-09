@@ -1,3 +1,4 @@
+import BackHome from '@/components/BackHome';
 import DemoNote from '@/components/DemoNote';
 
 export const metadata = { title: 'AI Talk, my AI news feed' };
@@ -21,6 +22,7 @@ const BUILT = [
 export default function News() {
   return (
     <main className="wrap">
+      <BackHome />
       <header className="intro">
         <h1>AI Talk, my AI news feed</h1>
         <p>How I keep up with AI. Scheduled pulls fill my Notion with the day’s stories, and I read them in a Claude app I built that looks like a calm newspaper front page.</p>

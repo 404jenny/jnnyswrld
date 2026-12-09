@@ -1,3 +1,4 @@
+import BackHome from '@/components/BackHome';
 import DemoNote from '@/components/DemoNote';
 
 export const metadata = { title: 'Interview Coach, my rehearsal app' };
@@ -18,6 +19,7 @@ const BUILT = [
 export default function Prep() {
   return (
     <main className="wrap">
+      <BackHome />
       <header className="intro">
         <h1>Interview Coach, my rehearsal app</h1>
         <p>How I get ready for interviews. A Claude app I built that turns my answers and STAR stories into practice: learn them step by step, quiz myself, and rehearse until they sound like me.</p>

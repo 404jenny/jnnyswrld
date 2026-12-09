@@ -355,3 +355,28 @@ ul.plain{list-style:none;padding:0;margin:0}
 @media(max-width:560px){.showtabs{grid-template-columns:1fr 1fr}}
 .rdate{font:500 13px var(--mono);color:var(--harbor);margin-left:auto}
 @media(max-width:560px){.rdate{margin-left:0;flex-basis:100%}}
+/* portals */
+.navin{justify-content:flex-start}
+.portals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 20px;padding-top:12px}
+.portal{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);background:var(--paper);border:1.5px solid var(--harbor)}
+.pview{display:block;aspect-ratio:900/570;overflow:hidden;border-bottom:1.5px solid var(--harbor);background:var(--linen)}
+.pview img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.portal:hover .pview img,.portal:focus-visible .pview img{transform:scale(1.06)}
+.pnoimg{height:100%;display:grid;place-content:center;gap:6px;text-align:center;background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(63,95,134,.12) 23px 24px),var(--paper)}
+.pnoimg b{font:600 22px var(--disp);color:var(--harbor)}
+.pnoimg i{font:500 13px var(--mono);font-style:normal;color:var(--mute)}
+.pbody{display:grid;gap:6px;padding:16px 18px 18px}
+.pbody b{font:600 19px var(--disp)}
+.pbody>span{color:var(--mute);font-size:15px;line-height:1.45}
+.pbody .enter{margin-top:6px;font:600 14px var(--disp);color:var(--harbor);display:inline-flex;align-items:center;gap:8px}
+.pbody .enter::after{content:"";width:18px;height:1.5px;background:var(--harbor);transition:width .25s}
+.portal:hover .enter::after{width:34px}
+.backhome{display:inline-flex;align-items:center;gap:8px;margin:24px 0 0;padding:10px 16px;min-height:44px;border:1.5px solid var(--harbor);color:var(--harbor);background:var(--paper);font:600 15px var(--disp);text-decoration:none}
+.backhome:hover{background:var(--harbor);color:var(--linen)}
+main:has(> .backhome) .intro{padding-top:26px}
+@media(prefers-reduced-motion:no-preference){
+ main:has(> .backhome){animation:portalIn .5s cubic-bezier(.2,.7,.2,1) both}
+ @keyframes portalIn{from{opacity:0;transform:scale(.97);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+}
+@media(max-width:900px){.portals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.portals{grid-template-columns:1fr;gap:24px}}

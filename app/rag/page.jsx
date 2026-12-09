@@ -1,3 +1,4 @@
+import BackHome from '@/components/BackHome';
 import DemoNote from '@/components/DemoNote';
 
 export const metadata = { title: 'Role-aware SharePoint agent, a concept demo' };
@@ -19,6 +20,7 @@ const BUILT = [
 export default function Rag() {
   return (
     <main className="wrap">
+      <BackHome />
       <header className="intro">
         <h1>Role-aware SharePoint agent</h1>
         <p>At work I shipped a ChatGPT Enterprise agent that answers from approved SharePoint sites based on each person’s role, and it went out to the whole company. Before launch I audited every site I could access, got the approved list signed off by leadership, and closed an access gap with real users testing it. This demo shows how it works, with a fictional company and fictional documents.</p>

@@ -1,3 +1,4 @@
+import BackHome from '@/components/BackHome';
 import Link from 'next/link';
 import Cover, { TOPIC_COLORS, parseDate } from '@/components/Cover';
 import { getPublicEvents, notionConfigured } from '@/lib/notion';
@@ -30,6 +31,7 @@ export default async function EventsPage({ searchParams }) {
 
   return (
     <main className="wrap">
+      <BackHome />
       <header className="intro">
         <h1>What I learned at AI events</h1>
         <p>Write-ups from meetups, demo nights and panels: what was presented, why it matters, and what I&apos;d do with it.</p>
