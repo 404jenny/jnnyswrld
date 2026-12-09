@@ -27,6 +27,7 @@ export default function RootLayout({ children }) {
               <Link href="/command">Command</Link>
               <Link href="/prep">Prep</Link>
               <Link href="/bids">Bids</Link>
+              <Link href="/rag">RAG</Link>
             </div>
           </div>
         </nav>

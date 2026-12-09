@@ -1,0 +1,43 @@
+import DemoNote from '@/components/DemoNote';
+
+export const metadata = { title: 'Role-aware RAG, a concept demo' };
+
+const PARTS = [
+  ['🪪', 'Knows who’s asking', 'Your sign-in tells the assistant your role, and your role decides which documents you can use.'],
+  ['🔎', 'Retrieves from the source of truth', 'It searches company documents, here standing in for SharePoint, and pulls the passages that match.'],
+  ['🔒', 'Checks permissions first', 'Passages your role can’t access are removed before the answer is written, so they can’t leak.'],
+  ['📎', 'Answers with sources', 'Every answer cites the documents it came from. If nothing allowed matches, it says so.']
+];
+const BUILT = [
+  ['Content tiers', 'Approved content goes to everyone, restricted content only to listed roles, and off-limits content like payroll and IT credentials is never indexed at all.'],
+  ['Role-based access (RBAC)', 'The access grid is the RBAC setting. Change it and the answers change, which is how I learned to reason about it.'],
+  ['Leak tests', 'Tests ask questions as each role and fail if restricted content leaks, or if the right content gets over-blocked.']
+];
+
+export default function Rag() {
+  return (
+    <main className="wrap">
+      <header className="intro">
+        <h1>Role-aware RAG, a concept demo</h1>
+        <p>At work I learned to build RAG with SharePoint as the source of truth, where the assistant helps each person based on their role. This demo shows how that works, with a fictional company and fictional documents.</p>
+      </header>
+      <DemoNote>Pick a role and ask a question, then try the same question as another role. Change access in Access settings and watch the leak tests react. Nothing is saved.</DemoNote>
+      <div className="demoframe">
+        <div className="demobar"><i /><i /><i /><span>Role-aware assistant</span><a href="/rag-demo/index.html" target="_blank" rel="noopener">Open full screen ↗</a></div>
+        <iframe src="/rag-demo/index.html" title="Role-aware RAG demo with fictional documents" loading="lazy" style={{ background: '#f6f7f5' }} />
+      </div>
+      <h2 className="sec">How it works</h2>
+      <div className="parts">
+        {PARTS.map(([e, t, d]) => (
+          <section className="panel" key={t}><h3><span aria-hidden="true">{e}</span> {t}</h3><p>{d}</p></section>
+        ))}
+      </div>
+      <h2 className="sec">What it shows</h2>
+      <div className="parts three">
+        {BUILT.map(([t, d]) => (
+          <section className="panel" key={t}><h3>{t}</h3><p>{d}</p></section>
+        ))}
+      </div>
+    </main>
+  );
+}

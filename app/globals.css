@@ -351,5 +351,5 @@ ul.plain{list-style:none;padding:0;margin:0}
  .query form button{padding:0 14px}
  .meta{margin-bottom:28px}
 }
-@media(max-width:900px){.showtabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:900px){.showtabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.showtabs{grid-template-columns:1fr 1fr}}

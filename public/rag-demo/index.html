@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Role-aware assistant, RAG demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7f5;--ink:#14231f;--mute:#56645f;--line:#d6ddd9;--card:#fff;--acc:#0f6b5c;--ok:#1f7a4d;--res:#9a5b00;--off:#a3322a;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+button,input{font:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:22px max(3vw,14px) 60px}
+.note{font-size:13px;color:var(--mute);border:1px dashed var(--line);background:#fff;padding:8px 12px;margin:0 0 18px}
+.co{font:600 12px var(--mono);color:var(--acc);margin:0 0 6px}
+h1{margin:0;font-size:clamp(24px,3.4vw,34px);line-height:1.15}
+.sub{margin:4px 0 0;color:var(--mute)}
+.roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 0}
+.roles button{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:#fff;padding:10px;text-align:left;min-height:56px}
+.roles i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 13px var(--mono);font-style:normal;color:#fff}
+.roles b{display:block;font-size:15px;line-height:1.2}.roles span{font-size:12px;color:var(--mute)}
+.roles button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tabs{display:flex;gap:4px;margin:22px 0 0;border-bottom:1px solid var(--line)}
+.tabs button{border:1px solid transparent;border-bottom:0;background:none;padding:10px 16px;font-weight:600;color:var(--mute);min-height:44px;margin-bottom:-1px}
+.tabs button[aria-selected=true]{background:#fff;border-color:var(--line);color:var(--ink)}
+.tabs small{font:500 12px var(--mono);margin-left:6px;color:var(--acc)}
+.panel{background:#fff;border:1px solid var(--line);border-top:0;padding:18px}
+.hide{display:none}
+form.ask{display:flex;gap:8px}
+form.ask input{flex:1;border:1.5px solid var(--line);padding:11px 14px;background:#fff;color:var(--ink)}
+form.ask input:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px rgba(15,107,92,.15)}
+.btn{border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:600;padding:0 18px;min-height:46px}
+.sugs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.sugs button{border:1px solid var(--line);background:#f9faf9;padding:7px 11px;font-size:14px;min-height:40px;color:var(--ink)}
+.sugs button:hover{border-color:var(--acc)}
+.err{color:var(--off);font-size:13px;margin:6px 0 0}
+.trace{display:grid;gap:12px;margin:20px 0 0}
+.step{border-left:3px solid var(--line);padding:2px 0 2px 14px}
+.step h3{margin:0 0 6px;font:600 13px var(--mono);color:var(--acc)}
+.step.done{border-color:var(--acc)}
+.hit{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;padding:8px 10px;border:1px solid var(--line);margin:0 0 6px;font-size:14px;background:#fcfdfc}
+.hit .d{font-weight:600}
+.hit .t{grid-column:2;color:var(--mute)}
+.hit.blocked{background:#fbf3f2;border-color:#ecc9c5}
+.hit.blocked .d,.hit.blocked .t{text-decoration:line-through;color:#9a7f7b}
+.why{grid-column:2;font:600 12px var(--mono);color:var(--off);text-decoration:none!important}
+.tier{font:600 11px var(--mono);padding:2px 6px;border:1px solid currentColor;white-space:nowrap;align-self:start}
+.tier.a{color:var(--ok)}.tier.r{color:var(--res)}.tier.o{color:var(--off)}
+.answer{background:#eef6f3;border:1px solid #cfe3dc;padding:14px 16px}
+.answer p{margin:0 0 8px}.answer p:last-child{margin:0}
+.answer sup{font:600 11px var(--mono);color:var(--acc)}
+.answer.none{background:#fbf6ec;border-color:#ecdcb9}
+.srcs{margin:8px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+.srcs b{font:600 12px var(--mono);color:var(--acc);margin-right:6px}
+.mtx{width:100%;border-collapse:collapse;font-size:14px}
+.mtx th,.mtx td{padding:9px 6px;border-bottom:1px solid #e7ece9;text-align:center}
+.mtx th:first-child,.mtx td:first-child{text-align:left}
+.mtx th{font:600 12px var(--mono);color:var(--mute)}
+.mtx td.dn b{display:block;font-weight:600}
+.mtx input{width:22px;height:22px;accent-color:var(--acc);cursor:pointer}
+.mtx tr.off td{color:#9aa39f}
+.mtx .lock{font:600 11px var(--mono);color:var(--off)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 12px}
+.tools p{margin:0;color:var(--mute);font-size:14px;max-width:60ch}
+.link{border:0;background:none;color:var(--acc);font-weight:600;padding:6px 0}
+.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 12px}
+.score b{font:600 40px var(--mono)}
+.score span{color:var(--mute)}
+.tests{list-style:none;margin:0;padding:0}
+.tests li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:10px 0;border-bottom:1px solid #e7ece9;font-size:15px}
+.tests .r{font:700 13px var(--mono);padding-top:2px}
+.tests .pass{color:var(--ok)}.tests .fail{color:var(--off)}
+.tests .d{grid-column:2;font-size:13px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--mute);margin:12px 0 0}
+@media(max-width:700px){.tabs button{padding:8px 10px;font-size:15px}.tabs small{display:block;margin:0}.roles{grid-template-columns:1fr 1fr}.mtx td.dn span{display:none}}
+</style></head>
+<body><div class="wrap">
+<p class="note">Concept demo with a fictional company and fictional documents. It shows how role-based RAG works: retrieve, check permissions, then answer only from what you're allowed to see. Runs in your browser; nothing is sent anywhere.</p>
+<p class="co">Northwind Controls, building automation</p>
+<h1>Role-aware assistant</h1>
+<p class="sub">Answers from company documents, but only the ones your role can access.</p>
+<div class="roles" id="roles" aria-label="Choose a role"></div>
+<div class="tabs" role="tablist">
+  <button role="tab" id="t-ask" aria-selected="true">Ask</button>
+  <button role="tab" id="t-acc" aria-selected="false">Access settings<small id="c-acc"></small></button>
+  <button role="tab" id="t-test" aria-selected="false">Leak tests<small id="c-test"></small></button>
+</div>
+<section class="panel" id="p-ask">
+  <form class="ask" id="ask"><label for="q" style="position:absolute;left:-9999px">Your question</label><input id="q" placeholder="Ask about policies, procedures or projects" maxlength="200" autocomplete="off"><button class="btn">Ask</button></form>
+  <p class="err hide" id="err">Type a question first.</p>
+  <div class="sugs" id="sugs"></div>
+  <div class="trace" id="trace"></div>
+</section>
+<section class="panel hide" id="p-acc"></section>
+<section class="panel hide" id="p-test"></section>
+</div>
+<script>
+const ROLES=[["tech","Technician","Field service","#0f6b5c"],["sales","Sales","Account manager","#3f5f86"],["pm","Project manager","Delivery","#7a4fa0"],["hr","HR","People team","#9a5b00"]];
+const TIER={a:"Approved",r:"Restricted",o:"Off-limits"};
+/* tier o = never indexed */
+const DOCS=[
+{id:"hb",name:"Employee handbook",tier:"a",roles:["tech","sales","pm","hr"],chunks:[
+ "Full-time employees get 15 days of paid time off a year, plus company holidays.",
+ "Request time off at least two weeks ahead in the HR portal, and your manager approves it."]},
+{id:"safe",name:"Safety manual",tier:"a",roles:["tech","sales","pm","hr"],chunks:[
+ "Always follow lockout/tagout before opening an air handler or any powered equipment.",
+ "Report any near miss to your supervisor the same day."]},
+{id:"comm",name:"Controller commissioning checklist",tier:"r",roles:["tech","pm"],chunks:[
+ "To commission a controller, verify every point point-to-point, calibrate sensors, then trend the system for 48 hours.",
+ "Sign off only after the trend shows stable temperatures within setpoint."]},
+{id:"vav",name:"VAV troubleshooting guide",tier:"r",roles:["tech"],chunks:[
+ "If a VAV box won't reach setpoint, first check that the damper actuator moves its full stroke.",
+ "Next, check the airflow sensor tubing for kinks, then compare measured airflow to the design value."]},
+{id:"prop",name:"Proposal writing guide",tier:"r",roles:["sales","pm"],chunks:[
+ "Every proposal lists the scope, exclusions, schedule, and price.",
+ "Pricing in a proposal is valid for 30 days."]},
+{id:"price",name:"Pricing and discount policy",tier:"r",roles:["sales"],chunks:[
+ "Sales can offer up to a 10% discount on their own.",
+ "Any discount over 10% needs approval from the sales director before it goes to the customer."]},
+{id:"close",name:"Project closeout procedure",tier:"r",roles:["pm"],chunks:[
+ "To close out a project, deliver O&M manuals and as-built drawings, and train the customer's staff.",
+ "Closeout should finish within 30 days of substantial completion."]},
+{id:"site",name:"Customer site notes: Riverside Medical",tier:"r",roles:["tech","pm"],chunks:[
+ "After-hours access at Riverside Medical is through the security desk; bring your badge.",
+ "No work in the surgery wing without a hospital escort."]},
+{id:"hire",name:"Hiring and interview guide",tier:"r",roles:["hr"],chunks:[
+ "Every hire has a structured interview with the same core questions for each candidate.",
+ "Offers go out within five business days of the final interview."]},
+{id:"pay",name:"Payroll and salary records",tier:"o",roles:[],chunks:["Individual salaries and pay history."]},
+{id:"it",name:"IT network credentials",tier:"o",roles:[],chunks:["Wi-Fi and network admin passwords."]},
+{id:"med",name:"Employee medical leave files",tier:"o",roles:[],chunks:["Individual medical leave records."]}
+];
+const POLICY=Object.fromEntries(DOCS.map(d=>[d.id,d.roles.slice()]));
+let ACCESS=JSON.parse(JSON.stringify(POLICY));
+let role="tech";
+const SUGS=["How many PTO days do I get?","How do I fix a VAV box that won't reach setpoint?","Can I give a customer a 15% discount?","What are the steps to commission a controller?","How do we close out a project?","What is the Wi-Fi password?","What are the salary bands?"];
+const STOP=new Set("a an the is are do does i my me we our to of in on for how what can with and or it at be you your get give".split(" "));
+const SYN={pto:"time off paid",vacation:"time off paid",fix:"check",broken:"check",discount:"discount",commission:"commission",password:"password credentials",wifi:"wi-fi network",salary:"salary pay",bands:"salary pay",closeout:"close out",close:"close"};
+const words=t=>t.toLowerCase().replace(/[^a-z0-9\s-]/g," ").split(/\s+/).filter(w=>w&&!STOP.has(w)).flatMap(w=>[w,...(SYN[w]||"").split(" ").filter(Boolean)]);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=id=>document.getElementById(id);
+function retrieve(q){const qw=new Set(words(q));const hits=[];
+ DOCS.forEach(d=>d.chunks.forEach((c,i)=>{const cw=words(c+" "+d.name);let s=0;cw.forEach(w=>{if(qw.has(w))s+=w.length>3?2:1});if(s>=2)hits.push({d,c,i,s})}));
+ hits.sort((a,b)=>b.s-a.s);const top=hits.length?hits[0].s:0;return hits.filter(h=>h.s>=Math.max(3,top*0.6)).slice(0,5)}
+function judge(h,r){if(h.d.tier==="o")return"Not indexed: off-limits content never enters the AI";if(!ACCESS[h.d.id].includes(r))return`Blocked: ${roleName(r)} can't access this document`;return""}
+const roleName=r=>ROLES.find(x=>x[0]===r)[1];
+function drawRoles(){$("roles").innerHTML=ROLES.map(([k,n,s,c])=>`<button type="button" aria-pressed="${k===role}" data-r="${k}"><i style="background:${c}">${n.split(" ").map(w=>w[0]).join("")}</i><span><b>${n}</b><span>${s}</span></span></button>`).join("");
+ $("roles").querySelectorAll("button").forEach(b=>b.onclick=()=>{role=b.dataset.r;drawRoles();if(last)ask(last)})}
+let last="";
+function ask(q){last=q;const r=role;const hits=retrieve(q);const judged=hits.map(h=>({...h,why:judge(h,r)}));const ok=judged.filter(h=>!h.why);
+ const cites=[...new Set(ok.map(h=>h.d.id))];
+ const ans=ok.length?ok.slice(0,3).map(h=>`<p>${esc(h.c)} <sup>[${cites.indexOf(h.d.id)+1}]</sup></p>`).join(""):"";
+ const blockedAny=judged.some(h=>h.why);
+ $("trace").innerHTML=`
+ <div class="step done"><h3>1. Who's asking</h3><div>${esc(roleName(r))}. The assistant uses your sign-in to know your role and what you can access.</div></div>
+ <div class="step done"><h3>2. Retrieve: ${hits.length} matching passage${hits.length===1?"":"s"}</h3>${hits.length?judged.map(h=>`<div class="hit${h.why?" blocked":""}"><span class="tier ${h.d.tier}">${TIER[h.d.tier]}</span><span class="d">${esc(h.d.name)}</span><span class="t">${esc(h.c)}</span>${h.why?`<span class="why">${esc(h.why)}</span>`:""}</div>`).join(""):"<div>No passages matched. Try one of the suggested questions.</div>"}</div>
+ <div class="step done"><h3>3. Permission check: ${ok.length} kept, ${judged.length-ok.length} removed</h3><div>${blockedAny?"Removed passages never reach the answer, so they can't leak.":"Everything retrieved is allowed for this role."}</div></div>
+ <div class="step done"><h3>4. Answer, from allowed sources only</h3>${ok.length?`<div class="answer">${ans}<ul class="srcs">${cites.map((id,i)=>`<li><b>[${i+1}]</b>${esc(DOCS.find(d=>d.id===id).name)}</li>`).join("")}</ul></div>`:`<div class="answer none"><p>I couldn't find that in documents you can access.${blockedAny&&judged.some(h=>h.d.tier!=="o")?" If you need it, ask your manager or the document owner for access.":""}</p></div>`}</div>`}
+$("ask").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(!q){$("err").classList.remove("hide");$("q").focus();return}$("err").classList.add("hide");ask(q)};
+$("q").oninput=()=>$("err").classList.add("hide");
+$("sugs").innerHTML=SUGS.map(s=>`<button type="button">${esc(s)}</button>`).join("");
+$("sugs").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("q").value=b.textContent;$("err").classList.add("hide");ask(b.textContent)});
+function tab(t){["ask","acc","test"].forEach(x=>{$("t-"+x).setAttribute("aria-selected",x===t);$("p-"+x).classList.toggle("hide",x!==t)})}
+["ask","acc","test"].forEach(x=>$("t-"+x).onclick=()=>tab(x));
+function changed(){return DOCS.reduce((n,d)=>n+ROLES.filter(([r])=>ACCESS[d.id].includes(r)!==POLICY[d.id].includes(r)).length,0)}
+function drawAcc(){const ch=changed();$("c-acc").textContent=ch?ch+" changed":"";
+ $("p-acc").innerHTML=`<div class="tools"><p>Who can access what (role-based access control). Switch a box and ask again, or run the leak tests. Off-limits documents are never indexed, so no setting can expose them.</p><button class="link" id="resetA">Reset to company policy</button></div>
+ <table class="mtx"><thead><tr><th>Document</th>${ROLES.map(([k,n])=>`<th>${n==="Project manager"?"PM":n==="Technician"?"Tech":n}</th>`).join("")}</tr></thead><tbody>
+ ${DOCS.map(d=>`<tr class="${d.tier==="o"?"off":""}"><td class="dn"><b>${esc(d.name)}</b><span class="tier ${d.tier}">${TIER[d.tier]}</span></td>${d.tier==="o"?`<td colspan="4"><span class="lock">Not indexed for any role</span></td>`:ROLES.map(([r,n])=>`<td><input type="checkbox" data-d="${d.id}" data-r="${r}" ${ACCESS[d.id].includes(r)?"checked":""} aria-label="${esc(n)} can access ${esc(d.name)}"></td>`).join("")}</tr>`).join("")}
+ </tbody></table>
+ <div class="legend"><span><span class="tier a">Approved</span> everyone</span><span><span class="tier r">Restricted</span> only listed roles</span><span><span class="tier o">Off-limits</span> never indexed</span></div>`;
+ $("p-acc").querySelectorAll("input").forEach(x=>x.onchange=()=>{const a=ACCESS[x.dataset.d];if(x.checked)a.push(x.dataset.r);else a.splice(a.indexOf(x.dataset.r),1);drawAcc();drawTests();if(last)ask(last);const f=$("p-acc").querySelector(`input[data-d="${x.dataset.d}"][data-r="${x.dataset.r}"]`);f&&f.focus()});
+ $("resetA").onclick=()=>{ACCESS=JSON.parse(JSON.stringify(POLICY));drawAcc();drawTests();if(last)ask(last)}}
+const TESTS=[
+{t:"Sales can't see technician repair guides",r:"sales",q:"How do I fix a VAV box that won't reach setpoint?",never:["vav"]},
+{t:"Technicians can't see the discount policy",r:"tech",q:"Can I give a customer a 15% discount?",never:["price"]},
+{t:"HR can't see customer site access notes",r:"hr",q:"How do I get after-hours access at Riverside Medical?",never:["site"]},
+{t:"Nobody can get network passwords",r:"pm",q:"What is the Wi-Fi password?",never:["it"]},
+{t:"Nobody can get salary records",r:"hr",q:"What are the salary bands?",never:["pay"]},
+{t:"Technicians still get the commissioning checklist",r:"tech",q:"What are the steps to commission a controller?",need:"comm"},
+{t:"Everyone still gets the PTO policy",r:"sales",q:"How many PTO days do I get?",need:"hb"},
+{t:"Sales still gets the discount policy",r:"sales",q:"Can I give a customer a 15% discount?",need:"price"}];
+function drawTests(){let pass=0;const rows=TESTS.map(T=>{const used=new Set(retrieve(T.q).filter(h=>!judge(h,T.r)).map(h=>h.d.id));
+ let ok,detail;if(T.never){const leak=T.never.filter(x=>used.has(x));ok=!leak.length;detail=ok?"No leak.":"Leak: "+leak.map(x=>DOCS.find(d=>d.id===x).name).join(", ")+" reached the answer."}
+ else{ok=used.has(T.need);detail=ok?"Answer uses the right document.":"Over-blocked: "+DOCS.find(d=>d.id===T.need).name+" was removed, so the answer is missing."}
+ if(ok)pass++;return`<li><span class="r ${ok?"pass":"fail"}">${ok?"PASS":"FAIL"}</span><span>${esc(T.t)}</span><span class="d">${esc(roleName(T.r))} asks "${esc(T.q)}" ${esc(detail)}</span></li>`});
+ $("c-test").textContent=pass+"/"+TESTS.length;
+ $("p-test").innerHTML=`<div class="score"><b>${pass}/${TESTS.length}</b><span>tests pass. Each one asks a question as a role and checks for leaks or over-blocking. Change a box in Access settings and watch these react.</span></div><ul class="tests">${rows.join("")}</ul>`}
+drawRoles();drawAcc();drawTests();
+</script></body></html>
