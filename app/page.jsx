@@ -6,7 +6,7 @@ export default function Home() {
     <main className="wrap">
       <header className="intro hero">
         <span className="tag">JNNYSWRLD</span>
-        <h1>Hi, I'm {about.name}. I find where AI can help, then build the tools to make it happen.</h1>
+        <h1>Hi, I'm {about.name}. I love finding the places where AI can genuinely help, and then building the thing.</h1>
         <div className="row">
           <a className="btn primary" href="#experience">See my work</a>
           {about.links.map((l) => <a key={l.href} className="btn" href={l.href}>{l.label}</a>)}
