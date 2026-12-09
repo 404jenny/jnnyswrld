@@ -1,6 +1,7 @@
 import './globals.css';
 import Link from 'next/link';
 import AskJenny from '@/components/AskJenny';
+import Spotlight from '@/components/Spotlight';
 
 export const metadata = {
   title: { default: 'JNNYSWRLD', template: '%s · JNNYSWRLD' },
@@ -9,18 +10,19 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" style={{ colorScheme: 'dark' }}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body>
         <nav className="nav">
           <div className="wrap navin">
             <Link href="/" className="logo"><i />JNNYSWRLD</Link>
             <div className="navlinks">
-              <Link href="/#work">Work</Link>
+              <Link href="/#apps">Apps</Link>
+              <Link href="/#xp">Work</Link>
               <Link href="/news">News</Link>
               <Link href="/events">Events</Link>
               <Link href="/command">Command</Link>
@@ -31,11 +33,11 @@ export default function RootLayout({ children }) {
         {children}
         <footer className="foot">
           <div className="wrap">
-            <p className="fbig">Thanks for visiting my world.</p>
             <p>Built with Notion, Claude and Next.js. Code on <a href="https://github.com/404jenny">GitHub</a>.</p>
           </div>
         </footer>
         <AskJenny />
+        <Spotlight />
       </body>
     </html>
   );

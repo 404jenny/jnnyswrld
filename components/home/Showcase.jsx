@@ -1,0 +1,31 @@
+'use client';
+import { useState } from 'react';
+
+const APPS = [
+  { id: 'news', name: 'AI Talk', note: 'My AI news feed, filled 3 times a day', src: '/news-demo/index.html', page: '/news', color: 'var(--mango)', bg: '#fff' },
+  { id: 'command', name: 'jnnyswrld', note: 'The planner I run my life from', src: '/command-demo/index.html', page: '/command', color: 'var(--pink)', bg: '#F4ECDD' },
+  { id: 'prep', name: 'Interview Coach', note: 'Rehearse answers until they sound like you', src: '/prep-demo/index.html', page: '/prep', color: 'var(--mint)', bg: '#173a33' }
+];
+
+export default function Showcase() {
+  const [on, setOn] = useState(APPS[0].id);
+  const app = APPS.find((a) => a.id === on);
+  return (
+    <div className="show">
+      <div className="showtabs" role="tablist" aria-label="Apps">
+        {APPS.map((a) => (
+          <button key={a.id} role="tab" aria-selected={a.id === on} aria-controls="showpanel" onClick={() => setOn(a.id)} style={{ '--c': a.color }}>
+            <i aria-hidden="true" />
+            <b>{a.name}</b>
+            <span>{a.note}</span>
+          </button>
+        ))}
+        <a className="showmore" href={app.page}>How I built {app.name}</a>
+      </div>
+      <div className="showframe" id="showpanel" role="tabpanel">
+        <div className="demobar"><i /><i /><i /><span>{app.name}, live demo with sample data</span><a href={app.src} target="_blank" rel="noopener">Full screen ↗</a></div>
+        <iframe key={app.id} src={app.src} title={`${app.name} live demo`} loading="lazy" style={{ background: app.bg }} />
+      </div>
+    </div>
+  );
+}

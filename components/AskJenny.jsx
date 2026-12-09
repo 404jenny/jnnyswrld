@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { starters, EMAIL } from '@/lib/chatbot';
 import { answer } from '@/lib/match';
 
@@ -17,6 +18,7 @@ function withEmail(text) {
 }
 
 export default function AskJenny() {
+  const path = usePathname();
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState([HELLO]);
   const [draft, setDraft] = useState('');
@@ -41,6 +43,7 @@ export default function AskJenny() {
     setDraft('');
   };
   const last = msgs[msgs.length - 1];
+  if (path === '/') return null;
 
   return (
     <>
