@@ -6,15 +6,14 @@ export default function Home() {
     <main className="wrap">
       <header className="intro hero">
         <span className="tag">JNNYSWRLD</span>
-        <h1>Hi, I'm {about.name}. I build AI systems that people use every day.</h1>
+        <h1>Hi, I'm {about.name}. I build with AI every day and share what I learn.</h1>
         <div className="row">
           <a className="btn primary" href="#experience">See my work</a>
           {about.links.map((l) => <a key={l.href} className="btn" href={l.href}>{l.label}</a>)}
         </div>
       </header>
 
-      <section className="summary" aria-labelledby="summary">
-        <h2 className="sec" id="summary">Quick summary</h2>
+      <section className="summary" aria-label="About me">
         <p className="lede">{about.blurb}</p>
         <dl className="facts">
           {summary.map((f) => (

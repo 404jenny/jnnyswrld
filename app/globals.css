@@ -147,3 +147,4 @@ ul.plain{list-style:none;padding:0;margin:0}
 .facts dd{margin:6px 0 0;font-size:15px}
 @media(max-width:900px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.facts{grid-template-columns:1fr}}
+.summary{padding-top:28px}
