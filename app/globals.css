@@ -140,3 +140,10 @@ ul.plain{list-style:none;padding:0;margin:0}
 @media(max-width:640px){.pgrid{grid-template-columns:1fr}.review{grid-template-columns:1fr}.navlinks{gap:14px;font-size:14px}.logo{font-size:17px}}
 .demonote b{flex:none}
 @media(max-width:640px){.navin{flex-wrap:wrap;row-gap:0;padding-top:10px}.navlinks{width:100%;padding:4px 0 10px}}
+.summary .lede{color:var(--mute);max-width:62ch;font-size:18px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0}
+.facts div{border:1px solid var(--rule);border-radius:14px;padding:16px}
+.facts dt{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--acc)}
+.facts dd{margin:6px 0 0;font-size:15px}
+@media(max-width:900px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.facts{grid-template-columns:1fr}}
