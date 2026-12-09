@@ -64,7 +64,7 @@ export default function Home() {
         <section className="cta" aria-labelledby="hello">
           <p className="meta"><span>next_release.md</span></p>
           <h2 id="hello">Your team could ship <span className="bbox still"><span className="blab">v6.0</span>the next version</span> of me.</h2>
-          <p>I love turning messy, repetitive work into AI tools people actually want to use.</p>
+          <p>I love turning messy, repetitive work into AI tools that genuinely help.</p>
           <div className="row">
             <a className="btn primary" href={`mailto:${EMAIL}`}>Email me</a>
             {about.links.map((l) => <a key={l.href} className="btn" href={l.href}>{l.label}</a>)}

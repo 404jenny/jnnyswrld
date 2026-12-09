@@ -57,9 +57,9 @@ export default function Hero({ name }) {
       <div className="wrap hlin">
         <div className="meta"><span>jnnyswrld.jpg</span><span>3 objects found</span></div>
         <h1>
-          <Box label="person 0.99" delay={0.2}>{name}</Box> builds{' '}
-          <Box label={SKILLS[k][1]} delay={0.45}><span key={k} className="swap">{SKILLS[k][0]}</span></Box>{' '}
-          people actually <Box label="verb 0.94" tone="sky" delay={0.7}>use</Box>
+          <Box label="person 0.99" delay={0.2}>{name}</Box>{' '}
+          <Box label="verb 0.98" tone="sky" delay={0.45}>loves</Box> turning ideas into{' '}
+          <Box label={SKILLS[k][1]} delay={0.7}><span key={k} className="swap">{SKILLS[k][0]}</span></Box>
         </h1>
         <p className="hlsub">AI builder, focused on AI solutions and enablement. I started out labeling data for AI models, and now I build with AI. Hover anything to see its label.</p>
 
