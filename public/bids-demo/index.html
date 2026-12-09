@@ -90,7 +90,7 @@ header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:spac
 @media(max-width:420px){.evalt .hm{display:none}.chead{grid-template-columns:minmax(0,1fr) auto}.rank{display:none}}
 </style></head>
 <body><div class="wrap">
-<p class="note">Demo with fictional emails and bids. The real agent runs on ChatGPT Enterprise and reads a shared Outlook inbox; this page replays its screening logic in your browser. Nothing is sent anywhere.</p>
+<p class="note">Demo with fictional emails and bids. The real agent runs on ChatGPT Enterprise and reads a shared Outlook inbox; this page replays its screening logic in your browser. It recommends; the sales manager makes every bid/no-bid call. Nothing is sent anywhere.</p>
 <header class="top">
   <div><p class="co">Northwind Controls, building automation</p><h1>Bid Opportunity Reviewer</h1><p>Reads the inbox, filters out the noise, and ranks the bids worth chasing.</p></div>
   <div class="run"><button class="btn" id="go">Run agent</button><button class="btn ghost hide" id="skip">Skip to report</button></div>
@@ -208,7 +208,7 @@ function renderReport(){
  const rows=BIDS.map(b=>({b,sc:score(b),c:call(b)})).sort((x,y)=>(x.c==="scam")-(y.c==="scam")||y.sc-x.sc);
  const n=k=>rows.filter(r=>r.c===k).length;
  $("c-report").textContent=n("bid")+" to bid";
- $("p-report").innerHTML=`<p class="sum"><span><b>${n("bid")}</b> bid</span><span><b>${n("consider")}</b> consider</span><span><b>${n("nobid")}</b> no bid</span><span><b>${n("scam")}</b> scam</span></p>
+ $("p-report").innerHTML=`<p class="sum"><span>Recommendations for the sales manager:</span><span><b>${n("bid")}</b> bid</span><span><b>${n("consider")}</b> consider</span><span><b>${n("nobid")}</b> no bid</span><span><b>${n("scam")}</b> scam</span></p>
  <div class="layout"><aside class="rubric" aria-label="Scoring rubric"><h2>Tune the rubric</h2><p>How much each criterion counts. The ranking and the eval update live.</p>
  ${CRIT.map(([k,l],i)=>`<label>${l}<output id="o-${k}">${W[i]}</output><input type="range" min="0" max="5" step="1" value="${W[i]}" data-i="${i}" aria-label="${l} weight"></label>`).join("")}
  <label class="chk"><input type="checkbox" id="minv" ${minVal?"checked":""}><span>Skip bids under $50k (send them to the service team)</span></label>

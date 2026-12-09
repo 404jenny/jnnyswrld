@@ -4,12 +4,12 @@ export const metadata = { title: 'Bid Opportunity Reviewer, a bid-screening agen
 
 const PARTS = [
   ['📥', 'Skims the inbox', 'Reads every email in a shared Outlook inbox, so nobody has to dig through it by hand.'],
-  ['🧹', 'Filters the noise', 'Drops newsletters, invoices, notifications, internal chatter and spam, with a reason for each.'],
+  ['🧹', 'Filters the noise', 'Drops newsletters, invoices, notifications, internal chatter and spam, and removes duplicates so each opportunity shows up once.'],
   ['🔎', 'Screens each bid', 'Scores scope fit, client fit and history, deadline, value, and runs a scam and risk check.'],
-  ['📋', 'Writes the report', 'Ranks the best opportunities with a bid, consider or no-bid call, the evidence behind each score, and advice the sales manager can act on.']
+  ['📋', 'Writes the report', 'Ranks the best opportunities with a recommendation, the evidence behind each score, and advice for the sales manager, who makes the final call.']
 ];
 const BUILT = [
-  ['Built on ChatGPT Enterprise', 'Skills for scam detection, evidence review, client fit and bid/no-bid, written from the company’s own documents.'],
+  ['Built on ChatGPT Enterprise', 'Skills for scam detection, evidence review, client fit and recommendations, written from the company’s own documents. Senders are checked up front, since bid emails often carry spoofed links.'],
   ['Read-only and advisory', 'It never replies or acts on its own. People make the call, and every score points back to the lines in the email.'],
   ['Tested before launch', 'I wrote a 10-bid test set of fictional bids with an answer key, and tuned the rules on the misses.']
 ];

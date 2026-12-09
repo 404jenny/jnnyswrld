@@ -12,7 +12,7 @@ const BUILT = [
   ['Site audit and tiers', 'I went through every SharePoint site one by one. Approved content goes to everyone, restricted content only to listed roles, and off-limits content like payroll and IT credentials is never indexed.'],
   ['Role-based access (RBAC)', 'The access grid is the RBAC setting. Change it and the answers change. Getting this right was most of the real work.'],
   ['Learned on the job', 'I’d used ChatGPT, but never in an enterprise setting. I ramped up through research and OpenAI Academy tutorials while building it.'],
-  ['Layers of protection', 'Near the end of the two-month project, Microsoft Copilot released a security feature that recognizes each user’s role and filters out data they shouldn’t see. I added it as another layer as soon as it launched.'],
+  ['Closing the real gap', 'Connecting SharePoint directly inside ChatGPT exposed everything a user could reach, so IT could pull HR data. I fixed it with an agent-owned service account and Microsoft’s Restricted Content Discovery, a new security layer released near the end of the two-month project.'],
   ['Tested before launch', 'Every layer was tested before company-wide rollout. Here, leak tests ask questions as each role and fail if restricted content leaks or the right content gets over-blocked.']
 ];
 
@@ -21,7 +21,7 @@ export default function Rag() {
     <main className="wrap">
       <header className="intro">
         <h1>Role-aware SharePoint agent</h1>
-        <p>At work I shipped a ChatGPT agent that answers from SharePoint based on each person’s role, and it went out to the whole company. Before launch I audited every site I could access for AI safety, mapped which roles see what, and tuned role-based access. This demo shows how it works, with a fictional company and fictional documents.</p>
+        <p>At work I shipped a ChatGPT Enterprise agent that answers from approved SharePoint sites based on each person’s role, and it went out to the whole company. Before launch I audited every site I could access, got the approved list signed off by leadership, and closed an access gap with real users testing it. This demo shows how it works, with a fictional company and fictional documents.</p>
       </header>
       <DemoNote>Pick a role and ask a question, then try the same question as another role. Change access in Access settings and watch the leak tests react. Nothing is saved.</DemoNote>
       <div className="demoframe">

@@ -15,6 +15,7 @@ export default function Releases({ items }) {
               {i === 0 && <span className="latest">latest</span>}
               <span className="org">{e.org.split(',')[0]}</span>
               <span className="rrole">{e.role}</span>
+              {e.dates && <span className="rdate">{e.dates}</span>}
             </button>
             {on && (
               <div className="notes">
