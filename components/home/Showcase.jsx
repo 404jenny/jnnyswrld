@@ -2,9 +2,9 @@
 import { useState } from 'react';
 
 const APPS = [
-  { id: 'news', name: 'AI Talk', note: 'My AI news feed, filled 3 times a day', src: '/news-demo/index.html', page: '/news', color: '#8fbbe0', bg: '#fff' },
-  { id: 'command', name: 'jnnyswrld', note: 'The planner I run my life from', src: '/command-demo/index.html', page: '/command', color: '#E6E2DA', bg: '#F4ECDD' },
-  { id: 'prep', name: 'Interview Coach', note: 'Rehearse answers until they sound like you', src: '/prep-demo/index.html', page: '/prep', color: '#D8CBB2', bg: '#173a33' }
+  { id: 'news', name: 'AI Talk', note: 'My AI news feed, filled 3 times a day', src: '/news-demo/index.html', page: '/news', color: 'var(--sky)', bg: '#fff' },
+  { id: 'command', name: 'jnnyswrld', note: 'The planner I run my life from', src: '/command-demo/index.html', page: '/command', color: 'var(--pink)', bg: '#F4ECDD' },
+  { id: 'prep', name: 'Interview Coach', note: 'Rehearse answers until they sound like you', src: '/prep-demo/index.html', page: '/prep', color: 'var(--harbor)', bg: '#173a33' }
 ];
 
 export default function Showcase() {
