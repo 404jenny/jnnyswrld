@@ -1,0 +1,43 @@
+import DemoNote from '@/components/DemoNote';
+
+export const metadata = { title: 'Bid Opportunity Reviewer, a bid-screening agent' };
+
+const PARTS = [
+  ['📥', 'Skims the inbox', 'Reads every email in a shared Outlook inbox, so nobody has to dig through it by hand.'],
+  ['🧹', 'Filters the noise', 'Drops newsletters, invoices, notifications, internal chatter and spam, with a reason for each.'],
+  ['🔎', 'Screens each bid', 'Scores scope fit, client fit and history, deadline, value, and runs a scam and risk check.'],
+  ['📋', 'Writes the report', 'Ranks the best opportunities with a bid, consider or no-bid call, the evidence behind each score, and advice the sales manager can act on.']
+];
+const BUILT = [
+  ['Built on ChatGPT Enterprise', 'Skills for scam detection, evidence review, client fit and bid/no-bid, written from the company’s own documents.'],
+  ['Read-only and advisory', 'It never replies or acts on its own. People make the call, and every score points back to the lines in the email.'],
+  ['Tested before launch', 'I wrote a 10-bid test set of fictional bids with an answer key, and tuned the rules on the misses.']
+];
+
+export default function Bids() {
+  return (
+    <main className="wrap">
+      <header className="intro">
+        <h1>Bid Opportunity Reviewer, my bid-screening agent</h1>
+        <p>An agent I built at work for a building automation company. It finds the bids worth chasing in a busy inbox and tells sales why, so nobody wastes time on the wrong ones.</p>
+      </header>
+      <DemoNote>Live demo with a fictional company and fictional bids. Press Run agent, open a score to see its evidence, tune the rubric, and check the eval. Nothing is saved.</DemoNote>
+      <div className="demoframe">
+        <div className="demobar"><i /><i /><i /><span>Bid Opportunity Reviewer</span><a href="/bids-demo/index.html" target="_blank" rel="noopener">Open full screen ↗</a></div>
+        <iframe src="/bids-demo/index.html" title="Bid Opportunity Reviewer demo with fictional bids" loading="lazy" style={{ background: '#f4f7fb' }} />
+      </div>
+      <h2 className="sec">What it does</h2>
+      <div className="parts">
+        {PARTS.map(([e, t, d]) => (
+          <section className="panel" key={t}><h3><span aria-hidden="true">{e}</span> {t}</h3><p>{d}</p></section>
+        ))}
+      </div>
+      <h2 className="sec">How it’s built</h2>
+      <div className="parts three">
+        {BUILT.map(([t, d]) => (
+          <section className="panel" key={t}><h3>{t}</h3><p>{d}</p></section>
+        ))}
+      </div>
+    </main>
+  );
+}

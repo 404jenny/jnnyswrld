@@ -20,7 +20,7 @@ export default function Home() {
       <main className="wrap">
         <section aria-labelledby="apps">
           <h2 className="sec2" id="apps">Try my apps, right here</h2>
-          <p className="secsub">Real AI systems I run every day on my own Notion, shown with sample data. Click around, nothing is saved.</p>
+          <p className="secsub">Real AI systems I built for work and for my own life, shown with sample data. Click around, nothing is saved.</p>
           <Showcase />
         </section>
 
@@ -55,13 +55,20 @@ export default function Home() {
         <section aria-labelledby="more">
           <h2 className="sec2" id="more">More I&apos;ve built</h2>
           <div className="samples">
-            {more.map((p) => (
-              <div className="sample lab" data-label={`${LABEL[p.tag]} 0.9${p.name.length % 9}`} key={p.name}>
-                <h3>{p.name}</h3>
-                <p>{p.summary}</p>
-                <div className="chips">{p.stack.map((s) => <span key={s}>{s}</span>)}</div>
-              </div>
-            ))}
+            {more.map((p) => {
+              const body = (
+                <>
+                  <h3>{p.name}</h3>
+                  <p>{p.summary}</p>
+                  <div className="chips">{p.stack.map((s) => <span key={s}>{s}</span>)}</div>
+                  {p.href && <span className="go2">Try the demo</span>}
+                </>
+              );
+              const lab = `${LABEL[p.tag]} 0.9${p.name.length % 9}`;
+              return p.href
+                ? <Link href={p.href} className="sample lab" data-label={lab} key={p.name}>{body}</Link>
+                : <div className="sample lab" data-label={lab} key={p.name}>{body}</div>;
+            })}
             <Link href="/events" className="sample lab" data-label="public 0.99">
               <h3>Events Journal</h3>
               <p>Notes from AI meetups that become public write-ups when I flip one switch in Notion.</p>

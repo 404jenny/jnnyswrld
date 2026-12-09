@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bid Opportunity Reviewer, demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f4f7fb;--grid:rgba(31,95,174,.07);--ink:#10243f;--mute:#506279;--line:#c9d6e6;--blue:#1f5fae;--card:#fff;--bid:#1f7a4d;--con:#a86400;--no:#8a4a3f;--scam:#b3261e;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:22px max(3vw,14px) 60px}
+.note{font-size:13px;color:var(--mute);border:1px dashed var(--line);background:#fff;padding:8px 12px;margin:0 0 18px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:14px}
+.top h1{margin:0;font-size:clamp(24px,3.4vw,34px);line-height:1.15;letter-spacing:-.01em}
+.top p{margin:4px 0 0;color:var(--mute)}
+.co{font:600 12px var(--mono);color:var(--blue);margin:0 0 6px}
+.run{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:600;padding:10px 18px;min-height:44px}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.status{font:500 13px var(--mono);color:var(--blue);margin:14px 0 0;min-height:20px}
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.stages div{border:1px solid var(--line);background:#fff;padding:8px 10px;font-size:13px;color:var(--mute)}
+.stages b{display:block;font:600 12px var(--mono);color:var(--mute)}
+.stages .on{border-color:var(--blue);color:var(--ink)}.stages .on b{color:var(--blue)}
+.stages .done{border-color:var(--bid);color:var(--ink)}.stages .done b{color:var(--bid)}
+.tabs{display:flex;gap:4px;margin:22px 0 0;border-bottom:1px solid var(--line)}
+.tabs button{border:1px solid transparent;border-bottom:0;background:none;padding:10px 16px;font-weight:600;color:var(--mute);min-height:44px;margin-bottom:-1px}
+.tabs button[aria-selected=true]{background:#fff;border-color:var(--line);color:var(--ink)}
+.tabs small{font:500 12px var(--mono);margin-left:6px;color:var(--blue)}
+.panel{background:#fff;border:1px solid var(--line);border-top:0;padding:16px}
+.mail{list-style:none;margin:0;padding:0}
+.mail li{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 8px;border-bottom:1px solid #e6edf5;font-size:15px;transition:background .15s,opacity .3s}
+.mail .fr{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mail .sj{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+.mail .tg{font:600 11px var(--mono);padding:3px 7px;white-space:nowrap}
+.mail li.skim{background:#e8f0fb}
+.mail li.noise{opacity:.42}.mail li.noise .sj,.mail li.noise .fr{text-decoration:line-through}
+.mail li.noise .tg{border:1px solid var(--line);color:var(--mute)}
+.mail li.opp{background:#eef7f1}.mail li.opp .tg{background:var(--bid);color:#fff}
+.sum{display:flex;flex-wrap:wrap;gap:8px 18px;font:500 13px var(--mono);color:var(--mute);margin:0 0 14px}
+.sum b{color:var(--ink)}
+.layout{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:18px;align-items:start}
+.rubric{border:1px solid var(--line);padding:14px;position:sticky;top:12px;background:#fbfcfe}
+.rubric h2{font-size:16px;margin:0 0 4px}
+.rubric p{font-size:13px;color:var(--mute);margin:0 0 12px}
+.rubric label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:14px;font-weight:500;margin:0 0 12px}
+.rubric input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--blue)}
+.rubric output{font:600 13px var(--mono);color:var(--blue)}
+.rubric .chk{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:14px}
+.rubric .chk input{margin-top:4px;accent-color:var(--blue);width:18px;height:18px}
+.reset{border:0;background:none;color:var(--blue);font-weight:600;padding:4px 0;font-size:14px}
+.cards{display:grid;gap:14px}
+.card{border:1px solid var(--line);background:#fff;padding:16px 16px 14px;position:relative}
+.card.scam{border-color:#e7b9b5;background:#fffafa}
+.chead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start}
+.rank{font:600 13px var(--mono);color:var(--mute);padding-top:4px}
+.card h3{margin:0;font-size:18px;line-height:1.3}
+.card .ms{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.stamp{font:700 13px var(--mono);letter-spacing:.04em;text-transform:uppercase;border:2.5px solid currentColor;padding:4px 9px;transform:rotate(-4deg);white-space:nowrap}
+.stamp.bid{color:var(--bid)}.stamp.consider{color:var(--con)}.stamp.nobid{color:var(--no)}.stamp.scam{color:var(--scam);border-style:dashed}
+.facts{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px var(--mono);color:var(--mute);margin:10px 0 0}
+.facts b{color:var(--ink)}
+.flags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.flags span{font:600 11px var(--mono);border:1px solid var(--scam);color:var(--scam);padding:2px 6px}
+.crit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0 0}
+.crit button{border:1px solid var(--line);background:#fbfcfe;text-align:left;padding:7px 8px;font-size:12px;color:var(--mute);min-height:44px}
+.crit button b{display:block;font:600 15px var(--mono);color:var(--ink)}
+.crit button i{display:block;height:4px;background:#e3eaf3;margin-top:5px}
+.crit button i::after{content:"";display:block;height:100%;width:var(--w);background:var(--blue)}
+.crit button[aria-pressed=true]{border-color:var(--blue);background:#e8f0fb}
+.ev{margin:10px 0 0;border-left:3px solid var(--blue);background:#f6f9fd;padding:10px 12px;font-size:14px}
+.ev p{margin:0 0 4px;color:var(--mute)}
+.ev mark{background:#fff1b8;color:var(--ink);padding:1px 2px}
+.ev .evl{font:600 12px var(--mono);color:var(--blue);margin-bottom:6px}
+.adv{margin:12px 0 0;padding:10px 12px;background:#f2f5f9;font-size:14px}
+.adv b{display:block;font:600 12px var(--mono);color:var(--blue);margin-bottom:2px}
+.evalt{width:100%;border-collapse:collapse;font-size:14px}
+.evalt th,.evalt td{text-align:left;padding:9px 8px;border-bottom:1px solid #e6edf5}
+.evalt th{font:600 12px var(--mono);color:var(--mute)}
+.ok{color:var(--bid);font-weight:700}.miss{color:var(--scam);font-weight:700}
+.acc{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 12px}
+.acc b{font:600 40px var(--mono);color:var(--ink)}
+.acc span{color:var(--mute)}
+.hide{display:none}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.rubric{position:static}.mail li{grid-template-columns:minmax(0,1fr) auto}.mail .sj{grid-column:1/-1;grid-row:2}.crit{grid-template-columns:repeat(3,minmax(0,1fr))}.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.tabs button{padding:8px 10px;line-height:1.2}.tabs small{display:block;margin:2px 0 0}}
+@media(max-width:420px){.evalt .hm{display:none}.chead{grid-template-columns:minmax(0,1fr) auto}.rank{display:none}}
+</style></head>
+<body><div class="wrap">
+<p class="note">Demo with fictional emails and bids. The real agent runs on ChatGPT Enterprise and reads a shared Outlook inbox; this page replays its screening logic in your browser. Nothing is sent anywhere.</p>
+<header class="top">
+  <div><p class="co">Northwind Controls, building automation</p><h1>Bid Opportunity Reviewer</h1><p>Reads the inbox, filters out the noise, and ranks the bids worth chasing.</p></div>
+  <div class="run"><button class="btn" id="go">Run agent</button><button class="btn ghost hide" id="skip">Skip to report</button></div>
+</header>
+<div class="stages" id="stages">
+  <div data-s="0"><b>1 Skim</b>Read every email</div>
+  <div data-s="1"><b>2 Filter</b>Drop the noise</div>
+  <div data-s="2"><b>3 Screen</b>Check each bid</div>
+  <div data-s="3"><b>4 Report</b>Rank and advise</div>
+</div>
+<p class="status" id="status" aria-live="polite">24 unread emails. Press Run agent.</p>
+<div class="tabs" role="tablist">
+  <button role="tab" id="t-inbox" aria-selected="true">Inbox<small id="c-inbox">24</small></button>
+  <button role="tab" id="t-report" aria-selected="false">Report<small id="c-report">-</small></button>
+  <button role="tab" id="t-eval" aria-selected="false">Eval<small id="c-eval">-</small></button>
+</div>
+<section class="panel" id="p-inbox"><ul class="mail" id="mail"></ul></section>
+<section class="panel hide" id="p-report"></section>
+<section class="panel hide" id="p-eval"></section>
+</div>
+<script>
+const CO="Northwind Controls";
+const NOISE=[
+{id:"n1",from:"Valve and Damper Supply",subj:"Winter promo: 15% off actuators",why:"Vendor promo"},
+{id:"n2",from:"Accounts payable",subj:"Invoice #4471 for November service calls",why:"Invoice"},
+{id:"n3",from:"Office team",subj:"Holiday lunch on Friday, RSVP by Wed",why:"Internal"},
+{id:"n4",from:"Industry Weekly",subj:"This week in smart buildings",why:"Newsletter"},
+{id:"n5",from:"no-reply@parcel.example",subj:"Your shipment is out for delivery",why:"Notification"},
+{id:"n6",from:"IT helpdesk",subj:"Reminder: password expires in 5 days",why:"Internal"},
+{id:"n7",from:"Sam (field tech)",subj:"Out of office until Monday",why:"Auto-reply"},
+{id:"n8",from:"Controls Expo",subj:"Webinar: commissioning best practices",why:"Event promo"},
+{id:"n9",from:"Customer survey",subj:"How did we do on your last order?",why:"Survey"},
+{id:"n10",from:"Prize Center",subj:"You have been selected for a gift card",why:"Spam"},
+{id:"n11",from:"Calendar",subj:"Updated: weekly ops sync moved to 2pm",why:"Calendar"},
+{id:"n12",from:"Network digest",subj:"5 people viewed your profile",why:"Notification"},
+{id:"n13",from:"Fleet services",subj:"Van 12 due for oil change",why:"Internal"},
+{id:"n14",from:"Software license desk",subj:"Your renewal receipt",why:"Receipt"},
+{id:"n15",from:"Benefits team",subj:"Open enrollment closes Dec 15",why:"Internal"},
+{id:"n16",from:"Safety officer",subj:"Monthly safety tip: ladder checks",why:"Internal"}
+];
+/* s = criterion scores 0-100: scope, client, timing, value, risk (risk = safety, higher is safer). e = evidence sentence index per criterion */
+const BIDS=[
+{id:"b1",from:"Riverside Medical Center, facilities",subj:"RFP: building automation upgrade, East Tower",client:"Riverside Medical Center",value:1200000,due:21,
+ body:["We're inviting proposals to upgrade the building automation system in our East Tower.","Your team completed the West Tower controls retrofit for us in 2024, and we'd like to keep the same platform.","Scope covers DDC controllers, graphics, and integration of 140 air handlers and VAV boxes.","The estimated budget is $1.2M.","Proposals are due in three weeks, and a site walk is scheduled for next Tuesday."],
+ s:[95,95,80,90,90],e:[2,1,4,3,1],flags:[],
+ advice:"Strong repeat client on our platform. Call the facilities director before the site walk, bring the West Tower results, and lead with zero-downtime phasing for patient areas."},
+{id:"b2",from:"Cascade School District, purchasing",subj:"Public bid: HVAC controls retrofit at 4 schools",client:"Cascade School District",value:650000,due:14,
+ body:["The district is requesting bids for HVAC controls retrofits at four elementary schools.","Work includes replacing pneumatic controls with DDC and adding a central energy dashboard.","This is a public bid with prevailing wage requirements.","The engineer's estimate is $650,000.","Sealed bids are due in two weeks; work must happen over summer break."],
+ s:[92,70,70,75,85],e:[1,2,4,3,2],flags:[],
+ advice:"Good fit and a new public-sector door. Attend the pre-bid meeting, confirm prevailing wage rates with estimating, and line up summer crews before pricing."},
+{id:"b3",from:"Harbor View Properties",subj:"Quick turnaround: lighting controls and energy dashboard",client:"Harbor View Properties",value:280000,due:5,
+ body:["We manage Harbor View Office Tower and worked with you on a service agreement last year.","We need networked lighting controls on 12 floors tied into an energy dashboard.","Budget is around $280,000.","Because of a grant deadline, pricing is due in 5 business days."],
+ s:[85,80,30,60,80],e:[1,0,3,2,0],flags:[],
+ advice:"Good client, but the 5-day window is tight. Ask for a one-week extension and offer a budgetary price now; pursue only if an estimator is free this week."},
+{id:"b4",from:"Pine Ridge Logistics",subj:"Bid request: warehouse roof replacement",client:"Pine Ridge Logistics",value:430000,due:20,
+ body:["We're collecting bids to replace the roof on our 80,000 square foot warehouse.","Scope includes tear-off, insulation, and a new membrane.","Bids are due in 20 days."],
+ s:[10,40,75,60,80],e:[1,0,2,0,0],flags:["Out of scope"],
+ advice:"Roofing isn't our work. Reply politely, and mention we'd love to bid on their controls if they ever upgrade HVAC."},
+{id:"b5",from:"procurement.dept.global@gmail.example",subj:"URGENT RFQ!! Large controls project, reply today",client:"Unknown sender",value:3000000,due:1,
+ body:["We have a large building controls project worth $3,000,000 and selected your company directly.","To receive the drawings, please confirm your banking details and send a $2,500 document fee by wire today.","This offer expires in 24 hours, so reply quickly."],
+ s:[40,5,5,90,0],e:[0,0,2,0,1],flags:["Scam signals"],
+ advice:"Don't respond or open attachments. Free email domain, an upfront fee, banking details and a 24-hour deadline are classic fake-bid signs. Report it to IT."},
+{id:"b6",from:"City of Lakemont, utilities",subj:"RFQ: SCADA integration, water treatment plant",client:"City of Lakemont",value:2400000,due:30,
+ body:["The city seeks qualifications for SCADA integration at the Lakemont water treatment plant.","Scope includes PLC programming, SCADA graphics, and integration with existing building controls in the admin building.","A performance bond of 100% of contract value is required.","The estimated value is $2.4M, and statements of qualifications are due in 30 days."],
+ s:[55,50,90,95,45],e:[1,0,3,3,2],flags:["Bonding"],
+ advice:"Only partly our scope, and the bond may exceed our capacity. Worth a conversation: approach a SCADA partner as prime and offer to lead the building controls portion."},
+{id:"b7",from:"Lakeside Hotel",subj:"Thermostat swap for 30 guest rooms",client:"Lakeside Hotel",value:18000,due:10,
+ body:["We'd like quotes to swap the thermostats in 30 guest rooms.","Budget is about $18,000.","We need quotes within 10 days."],
+ s:[70,50,70,15,85],e:[0,0,2,1,0],flags:["Low value"],
+ advice:"Too small for a project bid. Hand it to the service team as a service quote; it could grow into a full controls upgrade later."},
+{id:"b8",from:"Summit Biotech",subj:"RFP: lab airflow and pressurization controls",client:"Summit Biotech",value:900000,due:18,
+ body:["Summit Biotech is building a new lab wing and needs airflow and room pressurization controls.","We haven't worked together before, but your team came recommended by our mechanical engineer.","Validation documentation is required for all critical rooms.","The budget is $900,000, and proposals are due in 18 days."],
+ s:[90,60,75,85,75],e:[0,1,3,3,2],flags:[],
+ advice:"New client with a warm referral and a strong scope fit. Call the mechanical engineer who referred us, and price validation documentation separately so it's clear."}
+];
+const EXTRA=[
+{id:"t9",client:"Northgate Mall",subj:"Fire alarm panel replacement",s:[15,50,70,70,80],key:"nobid",flags:["Out of scope"]},
+{id:"t10",client:"Evergreen University",subj:"Campus energy management system",s:[90,85,70,90,85],key:"bid",flags:[]}
+];
+const KEY={b1:"bid",b2:"bid",b3:"consider",b4:"nobid",b5:"scam",b6:"consider",b7:"nobid",b8:"bid"};
+
+const $=id=>document.getElementById(id);
+const CRIT=[["scope","Scope fit"],["client","Client fit"],["timing","Deadline"],["value","Value"],["risk","Risk check"]];
+const DEF=[5,3,3,3,4];
+let W=DEF.slice(),minVal=true,ran=false,timer=null,open={};
+const LABEL={bid:"Bid",consider:"Consider",nobid:"No bid",scam:"Scam"};
+const money=v=>v>=1e6?"$"+(v/1e6).toFixed(1)+"M":"$"+Math.round(v/1000)+"k";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const score=b=>{const t=W.reduce((a,w)=>a+w,0)||1;return Math.round(b.s.reduce((a,v,i)=>a+v*W[i],0)/t)};
+function call(b){const sc=score(b);
+ if(b.s[4]<20)return"scam";
+ if(b.s[0]<30)return"nobid";
+ if(minVal&&(b.value||0)<50000)return"nobid";
+ return sc>=75?"bid":sc>=55?"consider":"nobid"}
+EXTRA[0].value=300000;EXTRA[1].value=1500000;
+const ORDER=["n1","b1","n2","n3","b2","n4","n5","b5","n6","b3","n7","n8","b4","n9","n10","b6","n11","b7","n12","n13","b8","n14","n15","n16"];
+const ALL=Object.fromEntries([...NOISE.map(n=>[n.id,{...n,kind:"noise"}]),...BIDS.map(b=>[b.id,{...b,kind:"bid"}])]);
+function drawMail(){$("mail").innerHTML=ORDER.map(id=>{const m=ALL[id];return`<li id="m-${id}"><span class="fr">${esc(m.from)}</span><span class="sj">${esc(m.subj)}</span><span class="tg"></span></li>`}).join("")}
+drawMail();
+function tab(t){["inbox","report","eval"].forEach(x=>{$("t-"+x).setAttribute("aria-selected",x===t);$("p-"+x).classList.toggle("hide",x!==t)})}
+["inbox","report","eval"].forEach(x=>$("t-"+x).onclick=()=>tab(x));
+function stage(i){document.querySelectorAll("#stages div").forEach(d=>{const s=+d.dataset.s;d.className=s<i?"done":s===i?"on":""})}
+function markAll(){ORDER.forEach(id=>{const li=$("m-"+id),m=ALL[id];li.classList.remove("skim");li.classList.add(m.kind==="noise"?"noise":"opp");li.querySelector(".tg").textContent=m.kind==="noise"?m.why:"Bid opportunity"})}
+function finish(){clearTimeout(timer);markAll();stage(4);ran=true;$("skip").classList.add("hide");$("go").disabled=false;$("go").textContent="Run again";
+ $("status").textContent=`Done. ${ORDER.length} emails read, ${NOISE.length} filtered as noise, ${BIDS.length} bid opportunities ranked.`;
+ $("c-inbox").textContent=BIDS.length+" bids";renderReport();renderEval();tab("report")}
+function run(){if(matchMedia("(prefers-reduced-motion: reduce)").matches){finish();return}
+ drawMail();$("go").disabled=true;$("skip").classList.remove("hide");tab("inbox");let i=0;stage(0);
+ const skim=()=>{if(i>0)$("m-"+ORDER[i-1]).classList.remove("skim");if(i<ORDER.length){const li=$("m-"+ORDER[i]);li.classList.add("skim");li.scrollIntoView({block:"nearest"});$("status").textContent=`Skimming ${i+1} of ${ORDER.length}: ${ALL[ORDER[i]].subj}`;i++;timer=setTimeout(skim,70)}else{i=0;stage(1);filt()}};
+ const filt=()=>{if(i<ORDER.length){const id=ORDER[i],m=ALL[id],li=$("m-"+id);li.classList.add(m.kind==="noise"?"noise":"opp");li.querySelector(".tg").textContent=m.kind==="noise"?m.why:"Bid opportunity";$("status").textContent=m.kind==="noise"?`Filtered: ${m.why.toLowerCase()}`:`Kept: ${m.subj}`;i++;timer=setTimeout(filt,90)}else{i=0;stage(2);screen()}};
+ const screen=()=>{if(i<BIDS.length){const b=BIDS[i];$("status").textContent=`Screening ${b.client}: scope, client, deadline, value, scam check`;i++;timer=setTimeout(screen,420)}else{stage(3);$("status").textContent="Writing the report…";timer=setTimeout(finish,500)}};
+ skim()}
+$("go").onclick=run;$("skip").onclick=finish;
+function renderReport(){
+ const rows=BIDS.map(b=>({b,sc:score(b),c:call(b)})).sort((x,y)=>(x.c==="scam")-(y.c==="scam")||y.sc-x.sc);
+ const n=k=>rows.filter(r=>r.c===k).length;
+ $("c-report").textContent=n("bid")+" to bid";
+ $("p-report").innerHTML=`<p class="sum"><span><b>${n("bid")}</b> bid</span><span><b>${n("consider")}</b> consider</span><span><b>${n("nobid")}</b> no bid</span><span><b>${n("scam")}</b> scam</span></p>
+ <div class="layout"><aside class="rubric" aria-label="Scoring rubric"><h2>Tune the rubric</h2><p>How much each criterion counts. The ranking and the eval update live.</p>
+ ${CRIT.map(([k,l],i)=>`<label>${l}<output id="o-${k}">${W[i]}</output><input type="range" min="0" max="5" step="1" value="${W[i]}" data-i="${i}" aria-label="${l} weight"></label>`).join("")}
+ <label class="chk"><input type="checkbox" id="minv" ${minVal?"checked":""}><span>Skip bids under $50k (send them to the service team)</span></label>
+ <button class="reset" id="reset">Reset to my settings</button></aside>
+ <div class="cards">${rows.map((r,k)=>card(r,k)).join("")}</div></div>`;
+ document.querySelectorAll(".rubric input[type=range]").forEach(inp=>inp.oninput=()=>{W[+inp.dataset.i]=+inp.value;renderReport();renderEval();const el=document.querySelector(`.rubric input[data-i="${inp.dataset.i}"]`);el&&el.focus()});
+ $("minv").onchange=e=>{minVal=e.target.checked;renderReport();renderEval();$("minv").focus()};
+ $("reset").onclick=()=>{W=DEF.slice();minVal=true;renderReport();renderEval()};
+ document.querySelectorAll(".crit button").forEach(bt=>bt.onclick=()=>{const id=bt.dataset.b,ci=+bt.dataset.c;open[id]=open[id]===ci?undefined:ci;renderReport();const nb=document.querySelector(`.crit button[data-b="${id}"][data-c="${ci}"]`);nb&&nb.focus()})}
+function card({b,sc,c},k){const oc=open[b.id];
+ return`<article class="card${c==="scam"?" scam":""}"><div class="chead"><span class="rank">#${k+1}</span><div><h3>${esc(b.client)}</h3><p class="ms">${esc(b.subj)}</p></div><span class="stamp ${c}">${LABEL[c]}</span></div>
+ <p class="facts"><span>Score <b>${sc}</b></span><span>Value <b>${money(b.value)}</b></span><span>Due in <b>${b.due} day${b.due>1?"s":""}</b></span></p>
+ ${b.flags.length?`<div class="flags">${b.flags.map(f=>`<span>${esc(f)}</span>`).join("")}</div>`:""}
+ <div class="crit">${CRIT.map(([key,l],i)=>`<button data-b="${b.id}" data-c="${i}" aria-pressed="${oc===i}" aria-label="${l} ${b.s[i]}, show evidence">${l}<b>${b.s[i]}</b><i style="--w:${b.s[i]}%"></i></button>`).join("")}</div>
+ ${oc!==undefined?`<div class="ev"><p class="evl">Evidence for ${CRIT[oc][1].toLowerCase()}, from the email</p>${b.body.map((t,j)=>`<p>${j===b.e[oc]?`<mark>${esc(t)}</mark>`:esc(t)}</p>`).join("")}</div>`:""}
+ <div class="adv"><b>Advice for the sales manager</b>${esc(b.advice)}</div></article>`}
+function renderEval(){
+ const set=[...BIDS.map(b=>({id:b.id,client:b.client,subj:b.subj,key:KEY[b.id],got:call(b)})),...EXTRA.map(t=>({id:t.id,client:t.client,subj:t.subj,key:t.key,got:call(t)}))];
+ const ok=set.filter(r=>r.key===r.got).length;
+ $("c-eval").textContent=ok+"/10";
+ const miss=set.filter(r=>r.key!==r.got);
+ $("p-eval").innerHTML=`<div class="acc"><b>${ok}/10</b><span>calls match the answer key on a 10-bid test set I wrote by hand. Change the rubric on the Report tab and watch this move.</span></div>
+ <table class="evalt"><thead><tr><th>Bid</th><th class="hm">Project</th><th>Answer key</th><th>Agent</th><th></th></tr></thead><tbody>
+ ${set.map(r=>`<tr><td>${esc(r.client)}</td><td class="hm">${esc(r.subj)}</td><td>${LABEL[r.key]}</td><td>${LABEL[r.got]}</td><td class="${r.key===r.got?"ok":"miss"}">${r.key===r.got?"✓ match":"✗ miss"}</td></tr>`).join("")}
+ </tbody></table>
+ <p style="color:var(--mute);font-size:14px;margin:14px 0 0">${miss.length?`Misses: ${miss.map(r=>esc(r.client)).join(", ")}. On my first run the small hotel thermostat job was a miss too, which is why I added the under-$50k rule.`:"Every call matches. My first version missed the small hotel thermostat job, which is why I added the under-$50k rule."}</p>`}
+renderReport();renderEval();$("c-report").textContent="-";$("c-eval").textContent="-";
+</script></body></html>
