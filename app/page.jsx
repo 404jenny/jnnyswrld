@@ -7,7 +7,7 @@ import Releases from '@/components/home/Releases';
 
 const STATS = [
   ['5', 'AI teams worked with', 'teams'],
-  ['25', 'people on a team I coordinated', 'team_size'],
+  ['25', 'annotators I led at Adept', 'team_size'],
   ['3×', 'a day my news feed fills itself', 'pulls_per_day']
 ];
 const LABEL = { Work: 'work', 'Side project': 'side_project' };
