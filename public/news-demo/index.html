@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Talk demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm daily briefing
+   IDEA a weekly news magazine's front page: red masthead tab, lead story, then two columns of the wire
+   PICTURE the lead story set large in serif, its importance in a red slab
+   COLOUR white ground, ink #121212, red #e3120b for masthead and key figures, slate #2e6f8e, pale panels #e3ecf0; night #10191e
+   TYPE Source Serif 4 600 display + Inter text
+   LAYOUT title and freshness top, section tabs, filters, then content; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#5b6670,#9fb0ba);--rule:light-dark(#d9e1e6,#2a3a43);--panel:light-dark(#e3ecf0,#17242c);--acc:light-dark(#e3120b,#ff5a4e);--on-acc:#ffffff;--slate:light-dark(#2e6f8e,#7fb6d1);--warn:light-dark(#a35a00,#ffbf66);--serif:'Source Serif 4',Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
+h1,.lead h2,.item h3,.card h3,.digest h3,.trend h2,.gnum b,.slab b,.fig1 b,.cols h3{font-family:var(--serif);letter-spacing:-.01em}
+h1{font-weight:700;position:relative;padding-top:14px}
+h1::before{content:"";position:absolute;left:0;top:0;width:44px;height:8px;background:var(--acc)}
+.dateline{margin:6px 0 0;font-size:14px;color:var(--mute);font-weight:500}
+.lead h2{font-weight:700;font-size:clamp(28px,4vw,40px)}
+.item h3{font-weight:600;font-size:21px}
+.card h3,.digest h3{font-weight:600}
+.cat{display:inline-flex;align-items:center;gap:6px}
+.cat i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--slate));display:inline-block}
+.card{background:var(--panel);border-color:transparent}
+.card .tag{background:var(--bg)}
+.tab{font-family:Inter,system-ui,sans-serif}
+.slab b,.gnum b,.fig1 b{font-weight:700}
+.fill.top{background:var(--acc)!important}
+.days div.today{background:var(--acc)}
+@media(min-width:820px){.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}.list .empty{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<style>
+/* sticky header */
+.head{position:sticky;top:0;z-index:20;background:var(--bg);transition:box-shadow .2s}
+.head.compact{box-shadow:0 1px 0 var(--rule),0 6px 18px -12px rgba(0,0,0,.35)}
+.head.compact .top{padding:10px 0 8px}
+.head.compact h1{font-size:26px;padding-top:9px}
+.head.compact h1::before{height:5px;width:30px}
+.head.compact .dateline{display:none}
+.head.compact .tabs{margin-top:2px}
+.top,.top h1,.tabs{transition:padding .2s,font-size .2s}
+.kbd{font:600 12px Inter,system-ui,sans-serif;border:1px solid var(--rule);border-radius:5px;padding:1px 6px;color:var(--mute);margin-left:8px}
+/* filters */
+.fbtn .n{background:var(--acc);color:var(--on-acc);border-radius:999px;font-size:12px;padding:0 7px;margin-left:6px}
+.fpanel{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.fpanel[hidden]{display:none}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.fchips:empty{display:none}
+.fchip{border:0;background:var(--panel);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
+.fchip:hover{background:var(--rule)}
+/* list items clickable */
+.hl{all:unset;cursor:pointer;display:inline}
+.hl:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.hl:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
+.item,.lead{position:relative;transition:transform .18s ease,background .18s}
+.item.sel,.lead.sel{box-shadow:inset 3px 0 0 var(--acc);padding-left:14px}
+.item.swiping{transition:none}
+@media (pointer:coarse){.item{touch-action:pan-y}}
+.item.sw-r{background:color-mix(in srgb,var(--slate) 16%,var(--bg))}
+.item.sw-l{background:color-mix(in srgb,var(--acc) 14%,var(--bg))}
+/* reader */
+.scrim{position:fixed;inset:0;background:rgba(10,14,18,.42);z-index:30;opacity:0;transition:opacity .2s}
+.scrim.on{opacity:1}
+.reader{position:fixed;top:0;right:0;bottom:0;width:min(600px,100%);background:var(--bg);z-index:31;overflow-y:auto;box-shadow:-12px 0 40px -18px rgba(0,0,0,.5);transform:translateX(100%);transition:transform .24s ease;padding:0 0 40px}
+.reader.on{transform:none}
+.rbar{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 24px;border-bottom:1px solid var(--rule);z-index:1}
+.rbody{padding:20px 24px}
+.rbody h2{font-family:var(--serif);font-size:clamp(24px,3.2vw,32px);line-height:1.15;margin:8px 0 12px;letter-spacing:-.01em}
+.rbody .tldr{font-size:17px;margin:0 0 12px}
+.rbody .more{grid-template-columns:1fr}
+.imp{display:inline-flex;align-items:baseline;gap:6px;background:var(--acc);color:var(--on-acc);border-radius:8px;padding:2px 10px;font-weight:700;font-size:13px}
+/* palette */
+.pal{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:10vh 16px 16px;background:rgba(10,14,18,.42)}
+.pal[hidden]{display:none}
+.palbox{width:min(640px,100%);background:var(--bg);border-radius:14px;box-shadow:0 24px 60px -20px rgba(0,0,0,.5);overflow:hidden;border:1px solid var(--rule)}
+.palbox input{width:100%;border:0;border-bottom:1px solid var(--rule);padding:16px 18px;font-size:18px;background:var(--bg);outline:none}
+.palres{max-height:min(60vh,520px);overflow-y:auto;list-style:none;margin:0;padding:6px}
+.palres li{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;align-items:baseline;padding:9px 12px;border-radius:8px;cursor:pointer}
+.palres li span{font-size:12px;font-weight:700;color:var(--mute)}
+.palres li b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.palres li.on{background:var(--panel)}
+.palhint{font-size:12px;color:var(--mute);padding:8px 18px;border-top:1px solid var(--rule)}
+/* skeletons */
+.sk{background:linear-gradient(90deg,var(--panel) 0%,color-mix(in srgb,var(--panel) 55%,var(--bg)) 50%,var(--panel) 100%);background-size:200% 100%;animation:sh 1.3s linear infinite;border-radius:6px}
+@keyframes sh{to{background-position:-200% 0}}
+.skitem{padding:18px 0;border-bottom:1px solid var(--rule);display:grid;gap:10px}
+.skcard{border-radius:12px;height:180px}
+/* caught up */
+.caught{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border-radius:12px;padding:18px 20px;margin:18px 0}
+.caught b{font-family:var(--serif);font-size:22px;display:block}
+.caught p{margin:2px 0 0;color:var(--mute);font-size:14px}
+/* toast with undo */
+.toast{display:flex;gap:14px;align-items:center}
+.toast[hidden]{display:none}
+.toast button[hidden]{display:none}
+.toast button{all:unset;cursor:pointer;font-weight:700;color:var(--acc);filter:brightness(1.3)}
+/* bottom nav + sheet */
+.bnav{display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--bg);border-radius:16px 16px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px -16px rgba(0,0,0,.5)}
+.sheet[hidden]{display:none}
+.sheet button{display:block;width:100%;text-align:left;border:0;background:none;padding:14px 8px;font-size:17px;font-weight:600;border-bottom:1px solid var(--rule);cursor:pointer}
+@media(max-width:600px){
+ .tabs{display:none}
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+ .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--bg);border-top:1px solid var(--rule);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+ .bnav button{flex:1;border:0;background:none;padding:8px 2px;font-size:12px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-height:48px}
+ .bnav button i{width:22px;height:4px;border-radius:2px;background:transparent}
+ .bnav button[aria-current=true]{color:var(--ink)}
+ .bnav button[aria-current=true] i{background:var(--acc)}
+ .reader{width:100%;box-shadow:none}
+ .rbar,.rbody{padding-left:16px;padding-right:16px}
+ .kbd{display:none}
+}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;padding:28px 0 14px;border-bottom:2px solid var(--ink)}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+.fresh{color:var(--mute);font-size:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--rule);background:var(--bg);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer;font-weight:600;font-size:14px;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
+.btn:hover{border-color:var(--mute)}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs{display:flex;gap:2px;margin:12px 0 0;overflow-x:auto;scrollbar-width:none}
+.tab{flex:none;border:0;background:none;padding:10px 12px;font-weight:700;font-size:16px;cursor:pointer;border-bottom:3px solid transparent;color:var(--mute);white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0;border-bottom:1px solid var(--rule)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.bar input,.bar select,.sel{min-height:40px;border:1px solid var(--rule);border-radius:8px;padding:6px 10px;background:var(--bg);font-size:16px}
+.bar input{flex:1 1 200px}
+.empty{padding:40px 0;color:var(--mute)}
+.meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 10px}
+.cat{font-weight:700;color:var(--slate)}
+.flag{font-weight:700;color:var(--warn)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;font-weight:600;background:var(--panel);border-radius:999px;padding:2px 10px;white-space:nowrap;border:0;cursor:default}
+button.tag{cursor:pointer}
+button.tag:hover{background:var(--rule)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.acts a.link{font-size:14px;font-weight:600;color:var(--slate);padding:8px 4px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;max-width:calc(100% - 32px);z-index:5}
+</style>
+<div class="head" id="head"><div class="wrap">
+  <header class="top">
+    <div><h1>AI Talk</h1><p class="dateline" id="dateline"></p></div>
+    <div class="fresh"><span id="fresh">Connecting to Notion…</span><span id="desk"></span><button class="btn" id="palbtn" type="button">Search<span class="kbd">⌘K</span></button><button class="btn" id="refresh" type="button">Refresh</button></div>
+  </header>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+</div></div>
+<div class="wrap"><p class="note" id="sample" hidden>Demo with sample stories. Click around, nothing is saved. The real one fills itself from scheduled AI news pulls into my private Notion.</p></div>
+
+<style>
+.lead{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:24px;padding:28px 0;border-bottom:1px solid var(--rule)}
+.lead h2{font-size:clamp(24px,3.4vw,34px);line-height:1.12;letter-spacing:-.015em;margin:6px 0 12px;font-weight:800}
+.lead p{margin:0 0 10px;max-width:68ch}
+.slab{background:var(--acc);color:var(--on-acc);border-radius:10px;padding:16px;align-self:start;text-align:center}
+.slab b{display:block;font-size:56px;line-height:1;font-weight:800}
+.slab span{font-size:13px;font-weight:600}
+.list{list-style:none;margin:0;padding:0}
+.item{border-bottom:1px solid var(--rule);padding:18px 0}
+.item h3{font-size:19px;line-height:1.3;margin:4px 0 6px;font-weight:700}
+.item.read h3{color:var(--mute)}
+.item p{margin:0;max-width:72ch}
+.dots{white-space:nowrap;letter-spacing:1px;font-size:14px}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:14px}
+.more>div{background:var(--panel);border-radius:10px;padding:14px}
+.more h4{margin:0 0 4px;font-size:14px}
+.more p{font-size:15px}
+.notes{grid-column:1/-1}
+.notes textarea{width:100%;min-height:80px;border:1px solid var(--rule);border-radius:8px;padding:10px;background:var(--bg);font-size:16px;resize:vertical}
+.notes .acts{margin-top:8px}
+.fu{font-size:14px;margin-top:8px;color:var(--warn)}
+@media(max-width:600px){.lead{grid-template-columns:1fr}.slab{display:flex;gap:10px;align-items:center;text-align:left}.slab b{font-size:36px}}
+</style>
+<style>
+.glance{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 28px;align-items:center;padding:20px 0;border-bottom:1px solid var(--rule)}
+.glance p{margin:4px 0 0;max-width:70ch;font-size:15px}
+.gnums{display:flex;gap:10px;flex-wrap:wrap}
+.gnum{border:1px solid var(--rule);background:var(--bg);border-radius:10px;padding:10px 14px;min-width:96px;text-align:left;cursor:pointer}
+.gnum:hover{border-color:var(--mute)}
+.gnum b{display:block;font-size:28px;line-height:1.1;font-weight:800}
+.gnum span{font-size:13px;color:var(--mute);font-weight:600}
+.gnum.hot{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.gnum.hot span{color:var(--on-acc)}
+.ask{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:12px}
+.ask form{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.ask input{flex:1 1 220px;min-height:40px;border:1px solid var(--rule);border-radius:8px;padding:6px 10px;background:var(--bg);font-size:16px}
+.answer{margin-top:10px;font-size:15px;max-width:76ch}
+.answer:empty{display:none}
+.answer p,.answer li{margin:0 0 6px}
+.answer ul{padding-left:20px;margin:4px 0}
+.tform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;background:var(--panel);border-radius:12px;padding:16px;margin:14px 0}
+.tform label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
+.tform input,.tform select{min-height:40px;border:1px solid var(--rule);border-radius:8px;padding:6px 10px;background:var(--bg);font-size:16px;color:var(--ink)}
+.tform .wide{grid-column:1/-1}
+@media(max-width:600px){.glance{grid-template-columns:1fr}}
+</style>
+<main class="wrap" id="v-news">
+  <section id="glance"></section>
+  <div class="bar">
+    <div class="seg" id="views"></div>
+    <input id="q" type="search" placeholder="Search headlines and summaries" aria-label="Search stories">
+    <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+    <select id="co" aria-label="Company"><option value="">All companies</option></select>
+  </div>
+  <section id="lead"></section>
+  <ul class="list" id="stories"></ul>
+</main>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;padding:20px 0 40px}
+.card{border:1px solid var(--rule);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:18px;line-height:1.3}
+.card p{margin:0;font-size:15px}
+.card .acts{margin-top:auto;padding-top:4px}
+.card.done{opacity:.72}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;font-size:14px;margin:0}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0}
+.digest{border-bottom:1px solid var(--rule);padding:18px 0}
+.digest h3{margin:4px 0 6px;font-size:20px;line-height:1.3}
+.body{background:var(--panel);border-radius:10px;padding:16px 18px;margin-top:12px;max-width:76ch}
+.body h4,.body h5{margin:14px 0 4px;font-size:16px}
+.body p,.body li{font-size:15px}
+.body ul{padding-left:20px;margin:6px 0}
+</style>
+<main class="wrap" id="v-digests" hidden>
+  <div class="bar"><div class="seg" id="dtype"></div></div>
+  <div id="digests"></div>
+</main>
+<main class="wrap" id="v-watch" hidden>
+  <div class="bar"><span class="note" style="margin:0">Topics the feed flags. Pause a topic to stop flagging it.</span></div>
+  <div class="grid" id="watch"></div>
+</main>
+<main class="wrap" id="v-models" hidden>
+  <div class="bar">
+    <input id="mq" type="search" placeholder="Search models" aria-label="Search models">
+    <select id="mprov" aria-label="Provider"><option value="">All providers</option></select>
+    <select id="mtype" aria-label="Type"><option value="">All types</option></select>
+    <select id="mchange" aria-label="Change"><option value="">Any change</option></select>
+    <select id="mweights" aria-label="Weights"><option value="">Open or closed</option></select>
+  </div>
+  <div class="grid" id="models"></div>
+</main>
+<main class="wrap" id="v-research" hidden>
+  <div class="bar">
+    <input id="rq" type="search" placeholder="Search papers" aria-label="Search papers">
+    <select id="rarea" aria-label="Area"><option value="">All areas</option></select>
+    <select id="rprac" aria-label="Practical yet"><option value="">Any readiness</option></select>
+    <select id="rread" aria-label="Read status"><option value="">Read and unread</option><option>Unread</option><option>Read</option></select>
+  </div>
+  <div class="grid" id="research"></div>
+</main>
+<main class="wrap" id="v-terms" hidden>
+  <div class="bar">
+    <input id="tq" type="search" placeholder="Search terms" aria-label="Search terms">
+    <select id="tarea" aria-label="Area"><option value="">All areas</option></select>
+    <select id="tlevel" aria-label="Level"><option value="">All levels</option></select>
+    <select id="tknow" aria-label="Know it"><option value="">Learning and known</option><option>Still learning</option><option>Know it</option></select>
+  </div>
+  <div class="grid" id="terms"></div>
+</main>
+<style>
+.trend h2{font-size:clamp(24px,3.4vw,34px);line-height:1.12;letter-spacing:-.015em;margin:24px 0 6px;font-weight:800;max-width:30ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:18px 0}
+.fig1{border-top:2px solid var(--ink);padding-top:8px}
+.fig1 b{display:block;font-size:30px;line-height:1.1;font-weight:800}
+.fig1 span{font-size:13px;color:var(--mute);font-weight:600}
+.fig1.key{background:var(--acc);color:var(--on-acc);border-color:var(--on-acc);padding:8px 10px;border-radius:0 0 8px 8px}
+.fig1.key span{color:var(--on-acc)}
+.days{display:flex;align-items:flex-end;gap:3px;height:160px;border-bottom:1px solid var(--ink);margin-top:8px}
+.days div{flex:1;background:var(--slate);border-radius:3px 3px 0 0;min-height:2px}
+.days div.today{background:var(--ink)}
+.daylab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;margin:28px 0 40px}
+.cols h3{font-size:17px;margin:0 0 10px}
+.hrow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:14px;margin-bottom:6px}
+.hrow .track{background:var(--panel);border-radius:4px;height:14px}
+.hrow .fill{background:var(--slate);height:100%;border-radius:4px}
+.hrow .fill.top{background:var(--ink)}
+.hrow b{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<main class="wrap trend" id="v-trends" hidden><div id="trends"></div></main>
+<main class="wrap" id="v-discover" hidden>
+  <div id="addtool"></div>
+  <div class="bar">
+    <button class="btn" type="button" id="addtoolbtn">Add a tool</button>
+    <input id="dq" type="search" placeholder="Search tools, repos, models" aria-label="Search tools">
+    <select id="kind" aria-label="Kind"><option value="">All kinds</option></select>
+    <select id="cost" aria-label="Cost"><option value="">Any cost</option></select>
+    <select id="effort" aria-label="Effort"><option value="">Any effort</option></select>
+    <select id="status" aria-label="Status"><option value="">Any status</option></select>
+  </div>
+  <div class="grid" id="tools"></div>
+</main>
+<div class="toast" id="toast" hidden role="status"><span id="toastmsg"></span><button type="button" id="toastundo" hidden>Undo</button></div>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="reader" id="reader" aria-label="Story reader" hidden></aside>
+<div class="pal" id="pal" hidden role="dialog" aria-label="Search everything"><div class="palbox"><input id="palq" type="search" placeholder="Search stories, terms, models, papers, tools…" aria-label="Search everything" autocomplete="off"><ul class="palres" id="palres" role="listbox"></ul><div class="palhint">↑↓ to move · Enter to open · Esc to close</div></div></div>
+<nav class="bnav" id="bnav" aria-label="Sections"></nav>
+<div class="scrim" id="sheetscrim" hidden></div>
+<div class="sheet" id="sheet" hidden></div>
+
+<script>
+{
+const SERVER = 'Notion';
+const TABS = [['news','News'],['digests','Digests'],['trends','Trends'],['watch','Watchlist'],['models','Models'],['research','Research'],['terms','Terms'],['discover','Discover']];
+const VIEWS = [['today','Today'],['must','Must read'],['week','This week'],['unread','Unread'],['followups','Follow-ups'],['saved','Saved']];
+const STATUSES = ['To Try','Trying','Tried','Skipped'];
+const CATC = {'Models & Research':'#2f6fd0','Products & Launches':'#2e9b57','Business & Funding':'#c99a00','Policy & Regulation':'#e3120b','Safety & Ethics':'#8a4fc7','Hardware & Chips':'#e07a10','Other':'#7d8790'};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
+const yes = v => v === '__YES__' || v === true;
+const arr = v => { if (Array.isArray(v)) return v; try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
+const pid = u => (String(u || '').match(/([0-9a-f]{32})/i) || [])[1] || String(u || '');
+const localDay = d => { const x = new Date(d); return x.getFullYear() + '-' + (x.getMonth() + 1) + '-' + x.getDate(); };
+const fmtDate = d => { if (!d) return ''; const x = /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + 'T12:00:00') : new Date(d); return isNaN(x) ? '' : x.toLocaleDateString([], {month:'short', day:'numeric', year: x.getFullYear() === new Date().getFullYear() ? undefined : 'numeric'}); };
+
+const data = {news: new Map(), digests: [], watch: [], models: [], research: [], terms: [], tools: []};
+const loaded = new Set();
+let tab = 'news', view = 'today', dtype = 'All', mcp = null;
+const bodies = new Map(), answers = new Map();
+let sampleFn = null, addForm = null, desk = null, inApp = false, reader = null, selIdx = -1;
+const drafts = new Map();
+const TRY_DS = '00000000-0000-0000-0000-000000000000';
+const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const isFollow = s => !yes(s.Archived) && !!(s['date:Follow-up By:start'] || s['Follow-up Note'] || ['Reportedly','Still Open'].includes(s.Verification));
+const isToday = s => s['date:Pulled At:start'] && localDay(s['date:Pulled At:start']) === localDay(Date.now());
+try { view = localStorage.getItem('aitalk.view') || 'today'; } catch {}
+
+function toast(msg, undo) {
+  const t = $('toast'), u = $('toastundo');
+  $('toastmsg').textContent = msg; u.hidden = !undo;
+  u.onclick = undo ? () => { t.hidden = true; undo(); } : null;
+  t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, undo ? 6000 : 3200);
+}
+function payloadOf(result) {
+  let p = result && 'payload' in result ? result.payload : result;
+  if (p && Array.isArray(p.content)) { const t = p.content.find(c => c.type === 'text'); p = t ? t.text : p; }
+  if (typeof p === 'string') { try { p = JSON.parse(p); } catch { return {results: [], text: p}; } }
+  return p || {};
+}
+function fill(sel, values) {
+  const el = $(sel), cur = el.value, first = el.options[0].outerHTML;
+  el.innerHTML = first + values.map(v => `<option>${esc(v)}</option>`).join('');
+  el.value = values.includes(cur) ? cur : '';
+}
+const uniq = (list, k) => [...new Set(list.map(x => x[k]).filter(Boolean))].sort();
+const matches = (q, ...vals) => !q || vals.join(' ').toLowerCase().includes(q);
+
+/* ---------- News ---------- */
+function termLookup() { const m = new Map(); data.terms.forEach(t => m.set(pid(t.url), t)); return m; }
+function watchLookup() { const m = new Map(); data.watch.forEach(w => m.set(pid(w.url), w)); return m; }
+
+function newsList() {
+  const q = $('q').value.trim().toLowerCase(), c = $('cat').value, co = $('co').value;
+  const now = Date.now(), today = localDay(now);
+  return [...data.news.values()].filter(s => {
+    const t = s['date:Pulled At:start'];
+    if (view === 'today' && (!t || localDay(t) !== today)) return false;
+    if (view === 'week' && (!t || now - new Date(t) > 7 * 864e5)) return false;
+    if (view === 'must' && !((s.Importance || 0) >= 4)) return false;
+    if (view === 'unread' && yes(s.Read)) return false;
+    if (view === 'saved' && !yes(s.Saved)) return false;
+    if (view === 'followups' && !isFollow(s)) return false;
+    if (view !== 'saved' && yes(s.Archived)) return false;
+    if (c && s.Category !== c) return false;
+    if (co && !arr(s.Companies).includes(co)) return false;
+    return matches(q, s.Headline, s.TLDR, s.Source);
+  }).sort((a, b) => (b.Importance || 0) - (a.Importance || 0) || String(b['date:Pulled At:start']).localeCompare(String(a['date:Pulled At:start'])));
+}
+
+function metaHtml(s) {
+  const t = s['date:Pulled At:start'];
+  const when = t ? new Date(t).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '';
+  const cos = arr(s.Companies).filter(x => x !== 'Other').join(', ');
+  const ver = s.Verification && s.Verification !== 'Confirmed' ? `<span class="flag">${esc(s.Verification)}</span>` : '';
+  return `<div class="meta"><span class="cat" style="--c:${CATC[s.Category] || 'var(--slate)'}"><i></i>${esc(s.Category || 'Other')}</span><span>${esc(s.Source || '')}</span>${cos ? `<span>${esc(cos)}</span>` : ''}<span>${esc(when)}</span>${ver}</div>`;
+}
+function chipsHtml(s) {
+  const tl = termLookup(), wl = watchLookup();
+  const terms = arr(s.Concepts).map(u => tl.get(pid(u))).filter(Boolean);
+  const watch = arr(s.Watchlist).map(u => wl.get(pid(u))).filter(Boolean);
+  if (!terms.length && !watch.length) return '';
+  return `<div class="tags" style="margin-top:10px">${watch.map(w => `<span class="tag" style="background:var(--acc);color:var(--on-acc)">Watching: ${esc(w.Topic)}</span>`).join('')}${terms.map(t => `<button class="tag" type="button" data-term="${esc(t.Term)}">${esc(t.Term)}</button>`).join('')}</div>`;
+}
+function actsHtml(s, inReader) {
+  const link = safeUrl(s.Link), u = esc(s.url);
+  const rs = `<button class="btn" type="button" data-act="read" data-url="${u}" aria-pressed="${yes(s.Read)}">${yes(s.Read) ? 'Read' : 'Mark read'}</button><button class="btn" type="button" data-act="save" data-url="${u}" aria-pressed="${yes(s.Saved)}">${yes(s.Saved) ? 'Saved' : 'Save'}</button>`;
+  const src = link ? `<a class="link" href="${esc(link)}" target="_blank" rel="noopener">Source ↗</a>` : '';
+  if (inReader) return `<div class="acts">${rs}<button class="btn" type="button" data-addtry="${u}">Add to Try-It</button>${src}</div>${addForm && addForm.ctx === s.url ? toolForm() : ''}`;
+  return `<div class="acts">${rs}<button class="btn" type="button" data-openr="${u}">Open story</button>${src}</div>`;
+}
+function toolForm() {
+  const p = addForm.prefill || {};
+  const sel = (name, opts) => `<select name="${name}"><option value="">—</option>${opts.map(o => `<option${p[name] === o ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
+  return `<form class="tform" data-toolform><label class="wide">Name<input name="Name" required value="${esc(p.Name || '')}" placeholder="Tool, repo, model or skill name"></label><label class="wide">What it is<input name="What It Is" value="${esc(p['What It Is'] || '')}"></label><label class="wide">Why try it<input name="Why Try It" value="${esc(p['Why Try It'] || '')}"></label><label class="wide">Link<input name="Link" type="url" value="${esc(safeUrl(p.Link))}" placeholder="https://"></label><label>Kind${sel('Kind', ['Open-source Repo','API','App / Product','Model','Dev Tool','Dataset'])}</label><label>Cost${sel('Cost', ['Free','Free tier','Paid'])}</label><label>Effort${sel('Effort', ['15 min','1 hour','Weekend project'])}</label><div class="acts wide"><button class="btn" type="submit" aria-pressed="true">Save to Try-It Queue</button><button class="btn" type="button" data-cancelform>Cancel</button></div></form>`;
+}
+const ASKS = [['interview','Explain for an interview'],['work','Use it at work'],['watch','What to watch next']];
+function askHtml(s) {
+  if (!sampleFn) return '';
+  const a = answers.get(s.url);
+  return `<div class="ask"><h4 style="margin:0">Ask Claude</h4><div class="acts" style="margin-top:8px">${ASKS.map(([k, l]) => `<button class="btn" type="button" data-ask="${k}" data-url="${esc(s.url)}">${l}</button>`).join('')}</div><form data-askform="${esc(s.url)}"><input name="q" placeholder="Ask anything about this story" aria-label="Question about this story"><button class="btn" type="submit">Ask</button></form><div class="answer" id="ans-${esc(pid(s.url))}">${a ? mdToHtml(a) : ''}</div></div>`;
+}
+function fuHtml(s) {
+  const by = s['date:Follow-up By:start'], note = s['Follow-up Note'];
+  if (!by && !note) return '';
+  return `<p class="fu"><b>Follow up${by ? ' by ' + esc(fmtDate(by)) : ''}:</b> ${esc(note || '')}</p>`;
+}
+function moreHtml(s) {
+  const parts = [['Plain English','Plain-English Breakdown'],['Technical','Technical Breakdown'],['Why it matters','Why It Matters'],['Builder angle','Builder Angle']];
+  return `<div class="more">${parts.filter(p => s[p[1]]).map(p => `<div><h4>${p[0]}</h4><p>${esc(s[p[1]])}</p></div>`).join('')}<div class="notes"><h4><label for="n-${esc(pid(s.url))}">My notes</label></h4><textarea id="n-${esc(pid(s.url))}" data-notes="${esc(s.url)}">${esc(drafts.has(s.url) ? drafts.get(s.url) : (s['My Notes'] || ''))}</textarea><div class="acts"><button class="btn" type="button" data-act="notes" data-url="${esc(s.url)}">Save notes</button></div></div>${askHtml(s)}</div>`;
+}
+
+function skel(kind, n) {
+  if (kind === 'cards') return Array.from({length: n}, () => '<div class="sk skcard"></div>').join('');
+  return Array.from({length: n}, () => '<li class="skitem"><div class="sk" style="height:12px;width:34%"></div><div class="sk" style="height:22px;width:88%"></div><div class="sk" style="height:14px;width:70%"></div></li>').join('');
+}
+function readerHtml(s) {
+  return `<div class="rbar"><span class="imp">${esc(s.Importance ?? '–')}<small>/ 5</small></span><div class="acts" style="margin:0"><button class="btn" type="button" data-rnav="-1" aria-label="Previous story">↑</button><button class="btn" type="button" data-rnav="1" aria-label="Next story">↓</button><button class="btn" type="button" data-closer aria-label="Close reader">Close</button></div></div><div class="rbody">${metaHtml(s)}<h2>${esc(s.Headline)}</h2><p class="tldr">${esc(s.TLDR)}</p>${fuHtml(s)}${chipsHtml(s)}${actsHtml(s, true)}${moreHtml(s)}</div>`;
+}
+function renderReader() {
+  const el = $('reader'), s = reader && data.news.get(reader);
+  if (!s) { el.classList.remove('on'); $('scrim').classList.remove('on'); setTimeout(() => { if (!reader) { el.hidden = true; $('scrim').hidden = true; } }, 240); return; }
+  const scroll = el.scrollTop;
+  el.innerHTML = readerHtml(s); el.scrollTop = scroll;
+}
+function openReader(url) {
+  if (!data.news.has(url)) return;
+  const was = !!reader; reader = url;
+  const el = $('reader'); el.hidden = false; $('scrim').hidden = false;
+  renderReader();
+  if (!was) { el.scrollTop = 0; requestAnimationFrame(() => { el.classList.add('on'); $('scrim').classList.add('on'); }); el.querySelector('[data-closer]').focus({preventScroll: true}); }
+  else el.scrollTop = 0;
+  const i = currentList().findIndex(x => x.url === url); if (i >= 0) { selIdx = i; markSel(); }
+}
+function closeReader() { reader = null; renderReader(); }
+function currentList() { return tab === 'news' ? newsList() : []; }
+function markSel() {
+  document.querySelectorAll('#v-news .sel').forEach(e => e.classList.remove('sel'));
+  const s = currentList()[selIdx]; if (!s) return;
+  const el = document.querySelector(`#v-news [data-surl="${CSS.escape(s.url)}"]`);
+  if (el) { el.classList.add('sel'); el.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+}
+
+function renderGlance() {
+  const live = [...data.news.values()].filter(s => !yes(s.Archived));
+  if (!live.length) { $('glance').innerHTML = ''; return; }
+  const todayN = live.filter(isToday).length;
+  const must = live.filter(s => (s.Importance || 0) >= 4 && !yes(s.Read)).length;
+  const fu = live.filter(s => isFollow(s) && !yes(s.Read)).length;
+  const d = data.digests.filter(x => x.Type === 'Daily').sort((a, b) => String(b['date:Date:start']).localeCompare(String(a['date:Date:start'])))[0];
+  const num = (n, label, v, hot) => `<button class="gnum${hot ? ' hot' : ''}" type="button" data-gview="${v}"><b>${n}</b><span>${label}</span></button>`;
+  $('glance').innerHTML = `<div class="glance"><div>${d ? `<div class="meta"><span class="cat">Latest digest</span><span>${esc(fmtDate(d['date:Date:start']))}</span></div><p>${esc(d.Throughline || d.Title)}</p>` : '<div class="meta"><span class="cat">Today at a glance</span></div>'}</div><div class="gnums">${num(must, 'must-reads unread', 'must', must > 0)}${num(todayN, 'stories today', 'today')}${num(fu, 'follow-ups open', 'followups')}</div></div>`;
+}
+
+function renderNews() {
+  renderGlance();
+  const unreadToday = [...data.news.values()].filter(s => isToday(s) && !yes(s.Read) && !yes(s.Archived)).length;
+  $('views').innerHTML = VIEWS.map(([k, l]) => `<button class="btn" type="button" data-view="${k}" aria-pressed="${k === view}">${l}</button>`).join('') + (view === 'today' && unreadToday ? `<button class="btn" type="button" data-markall>Mark all ${unreadToday} read</button>` : '');
+  const all = [...data.news.values()];
+  fill('cat', uniq(all, 'Category'));
+  fill('co', [...new Set(all.flatMap(s => arr(s.Companies)))].filter(x => x !== 'Other').sort());
+  const list = newsList();
+  const filtered = $('q').value.trim() || $('cat').value || $('co').value;
+  if (!list.length) {
+    $('lead').innerHTML = '';
+    if (!data.news.size && !loaded.has('news')) { $('lead').innerHTML = '<div class="skitem" style="padding:28px 0"><div class="sk" style="height:14px;width:28%"></div><div class="sk" style="height:34px;width:92%"></div><div class="sk" style="height:34px;width:60%"></div><div class="sk" style="height:16px;width:80%"></div></div>'; $('stories').innerHTML = skel('list', 6); return; }
+    const caughtUp = !filtered && ['unread', 'must', 'followups'].includes(view) && data.news.size;
+    $('stories').innerHTML = caughtUp ? `<li class="caught" style="grid-column:1/-1"><div><b>You're all caught up</b><p>Nothing ${view === 'followups' ? 'to follow up on' : 'unread here'}. Nice work.</p></div><div class="acts" style="margin:0"><button class="btn" type="button" data-gview="saved">See saved</button><button class="btn" type="button" data-gotab="trends">See trends</button></div></li>` : `<li class="empty">${view === 'today' && !filtered ? 'No new stories yet today. The next pull adds more.' : 'No stories match. Try another view or clear the filters.'}</li>`;
+    return;
+  }
+  const allRead = !filtered && ['today', 'must'].includes(view) && list.every(s => yes(s.Read));
+  const caught = allRead ? `<div class="caught"><div><b>You're all caught up</b><p>You've read all ${list.length} ${view === 'today' ? "of today's stories" : 'must-reads'}.</p></div><div class="acts" style="margin:0"><button class="btn" type="button" data-gview="saved">See saved</button><button class="btn" type="button" data-gotab="trends">See trends</button></div></div>` : '';
+  const [l, ...rest] = list;
+  $('lead').innerHTML = `${caught}<article class="lead" data-surl="${esc(l.url)}"><div>${metaHtml(l)}<h2><button class="hl" type="button" data-openr="${esc(l.url)}">${esc(l.Headline)}</button></h2><p>${esc(l.TLDR)}</p>${l['Why It Matters'] ? `<p><b>Why it matters:</b> ${esc(l['Why It Matters'])}</p>` : ''}${fuHtml(l)}${chipsHtml(l)}${actsHtml(l)}</div><div class="slab"><b>${esc(l.Importance ?? '–')}</b><span>importance out of 5</span></div></article>`;
+  $('stories').innerHTML = rest.map(s => `<li class="item${yes(s.Read) ? ' read' : ''}" data-surl="${esc(s.url)}">${metaHtml(s)}<h3><button class="hl" type="button" data-openr="${esc(s.url)}">${esc(s.Headline)}</button> <span class="dots" aria-label="Importance ${esc(s.Importance)} of 5">${'●'.repeat(s.Importance || 0)}${'○'.repeat(Math.max(0, 5 - (s.Importance || 0)))}</span></h3><p>${esc(s.TLDR)}</p>${fuHtml(s)}${chipsHtml(s)}${actsHtml(s)}</li>`).join('');
+  markSel();
+}
+
+/* ---------- Digests ---------- */
+function mdToHtml(md) {
+  const lines = String(md).replace(/<[^>]+>/g, '').split('\n');
+  let out = '', inList = false;
+  const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, (m, a, h) => `<a href="${h}" target="_blank" rel="noopener">${a}</a>`);
+  for (const raw of lines) {
+    const l = raw.trim();
+    if (/^[-*] /.test(l)) { if (!inList) { out += '<ul>'; inList = true; } out += `<li>${inline(l.slice(2))}</li>`; continue; }
+    if (inList) { out += '</ul>'; inList = false; }
+    if (!l || l === '---') continue;
+    const h = l.match(/^(#{1,4}) (.+)/);
+    out += h ? `<h4>${inline(h[2])}</h4>` : `<p>${inline(l)}</p>`;
+  }
+  return out + (inList ? '</ul>' : '');
+}
+function renderDigests() {
+  const types = ['All', 'Daily', 'Weekly', 'Talking Points'];
+  $('dtype').innerHTML = types.map(t => `<button class="btn" type="button" data-dtype="${t}" aria-pressed="${t === dtype}">${t}</button>`).join('');
+  const list = data.digests.filter(d => dtype === 'All' || d.Type === dtype);
+  $('digests').innerHTML = list.length ? list.map(d => {
+    const b = bodies.get(d.url);
+    return `<article class="digest"><div class="meta"><span class="cat">${esc(d.Type || '')}</span><span>${esc(fmtDate(d['date:Date:start']))}</span>${d['Stories Covered'] ? `<span>${esc(d['Stories Covered'])} stories</span>` : ''}</div><h3>${esc(d.Title)}</h3>${d.Throughline ? `<p style="margin:0;max-width:72ch">${esc(d.Throughline)}</p>` : ''}<div class="acts"><button class="btn" type="button" data-digest="${esc(d.url)}">${b ? 'Hide full digest' : 'Read full digest'}</button></div>${b ? `<div class="body">${b === 'loading' ? 'Loading…' : b}</div>` : ''}</article>`;
+  }).join('') : (loaded.has('digests') ? '<p class="empty">No digests of this type yet.</p>' : `<ul class="list" style="display:block">${skel('list', 4)}</ul>`);
+}
+
+/* ---------- Watchlist ---------- */
+function renderWatch() {
+  const byId = new Map([...data.news.values()].map(s => [pid(s.url), s]));
+  $('watch').innerHTML = data.watch.length ? data.watch.map(w => {
+    const hits = arr(w['Matching Stories']).map(u => byId.get(pid(u))).filter(Boolean).slice(0, 4);
+    const total = arr(w['Matching Stories']).length;
+    return `<article class="card${yes(w.Active) ? '' : ' done'}"><div class="tags"><span class="tag">${esc(w['Alert Level'] || 'Flag only')}</span><span class="tag">${total} ${total === 1 ? 'story' : 'stories'}</span></div><h3>${esc(w.Topic)}</h3>${w['Why I Care'] ? `<p>${esc(w['Why I Care'])}</p>` : ''}${w.Keywords ? `<p style="color:var(--mute)"><b>Keywords:</b> ${esc(w.Keywords)}</p>` : ''}${hits.length ? `<ul style="margin:0;padding-left:18px;font-size:14px">${hits.map(s => `<li>${esc(s.Headline)}</li>`).join('')}</ul>` : ''}<div class="acts"><button class="btn" type="button" data-active="${esc(w.url)}" aria-pressed="${yes(w.Active)}">${yes(w.Active) ? 'Active' : 'Paused'}</button></div></article>`;
+  }).join('') : (loaded.has('watch') ? '<p class="empty">No watchlist topics yet.</p>' : skel('cards', 4));
+}
+
+/* ---------- Models ---------- */
+function renderModels() {
+  fill('mprov', uniq(data.models, 'Provider')); fill('mtype', uniq(data.models, 'Type'));
+  fill('mchange', uniq(data.models, 'Change')); fill('mweights', uniq(data.models, 'Weights'));
+  const q = $('mq').value.trim().toLowerCase();
+  const f = {Provider: $('mprov').value, Type: $('mtype').value, Change: $('mchange').value, Weights: $('mweights').value};
+  const list = data.models.filter(m => Object.entries(f).every(([k, v]) => !v || m[k] === v) && matches(q, m.Model, m['Best For'], m.Notes, m.Provider));
+  $('models').innerHTML = list.length ? list.map(m => {
+    const link = safeUrl(m.Link);
+    const kv = [['Released', fmtDate(m['date:Released:start'])], ['Access', m.Access], ['Context', m['Context Window']], ['Pricing', m.Pricing]].filter(x => x[1]);
+    return `<article class="card"><div class="tags">${[m.Change, m.Provider, m.Type, m.Weights].filter(Boolean).map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div><h3>${esc(m.Model)}</h3>${m['Best For'] ? `<p><b>Best for:</b> ${esc(m['Best For'])}</p>` : ''}<dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${m.Notes ? `<p style="color:var(--mute)">${esc(m.Notes)}</p>` : ''}${link ? `<div class="acts"><a class="link" href="${esc(link)}" target="_blank" rel="noopener">Details ↗</a></div>` : ''}</article>`;
+  }).join('') : (loaded.has('models') ? '<p class="empty">No models match.</p>' : skel('cards', 6));
+}
+
+/* ---------- Research ---------- */
+function renderResearch() {
+  fill('rarea', uniq(data.research, 'Area')); fill('rprac', ['Use it now', 'Coming soon', 'Research only']);
+  const q = $('rq').value.trim().toLowerCase(), a = $('rarea').value, p = $('rprac').value, r = $('rread').value;
+  const list = data.research.filter(x => (!a || x.Area === a) && (!p || x['Practical Yet?'] === p) && (!r || (r === 'Read') === yes(x.Read)) && matches(q, x.Paper, x['Key Idea'], x['Plain-English Summary'], x['Authors / Lab']));
+  $('research').innerHTML = list.length ? list.map(x => {
+    const link = safeUrl(x.Link);
+    return `<article class="card${yes(x.Read) ? ' done' : ''}"><div class="tags">${[x.Area, x['Practical Yet?']].filter(Boolean).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div><h3>${esc(x.Paper)}</h3><div class="meta">${x['Authors / Lab'] ? `<span>${esc(x['Authors / Lab'])}</span>` : ''}<span>${esc(fmtDate(x['date:Published:start']))}</span></div>${x['Key Idea'] ? `<p><b>Key idea:</b> ${esc(x['Key Idea'])}</p>` : ''}${x['Plain-English Summary'] ? `<p>${esc(x['Plain-English Summary'])}</p>` : ''}<div class="acts"><button class="btn" type="button" data-pread="${esc(x.url)}" aria-pressed="${yes(x.Read)}">${yes(x.Read) ? 'Read' : 'Mark read'}</button>${link ? `<a class="link" href="${esc(link)}" target="_blank" rel="noopener">Paper ↗</a>` : ''}</div></article>`;
+  }).join('') : (loaded.has('research') ? '<p class="empty">No papers match.</p>' : skel('cards', 6));
+}
+
+/* ---------- Terms ---------- */
+function renderTerms() {
+  fill('tarea', uniq(data.terms, 'Area')); fill('tlevel', ['Beginner', 'Intermediate', 'Advanced']);
+  const q = $('tq').value.trim().toLowerCase(), a = $('tarea').value, l = $('tlevel').value, k = $('tknow').value;
+  const list = data.terms.filter(t => (!a || t.Area === a) && (!l || t.Level === l) && (!k || (k === 'Know it') === yes(t['Know It'])) && matches(q, t.Term, t['Also Known As'], t['Plain English']))
+    .sort((x, y) => String(x.Term).localeCompare(String(y.Term)));
+  $('terms').innerHTML = list.length ? list.map(t => {
+    const link = safeUrl(t['Learn More']);
+    return `<article class="card${yes(t['Know It']) ? ' done' : ''}"><div class="tags">${[t.Area, t.Level].filter(Boolean).map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div><h3>${esc(t.Term)}</h3>${t['Also Known As'] ? `<p style="color:var(--mute)">Also: ${esc(t['Also Known As'])}</p>` : ''}${t['Plain English'] ? `<p>${esc(t['Plain English'])}</p>` : ''}${t['Technical Definition'] ? `<p><b>Technical:</b> ${esc(t['Technical Definition'])}</p>` : ''}${t.Example ? `<p><b>Example:</b> ${esc(t.Example)}</p>` : ''}<div class="acts"><button class="btn" type="button" data-know="${esc(t.url)}" aria-pressed="${yes(t['Know It'])}">${yes(t['Know It']) ? 'Know it' : 'Mark known'}</button>${link ? `<a class="link" href="${esc(link)}" target="_blank" rel="noopener">Learn more ↗</a>` : ''}</div></article>`;
+  }).join('') : (loaded.has('terms') ? '<p class="empty">No terms match.</p>' : skel('cards', 6));
+}
+
+/* ---------- Discover ---------- */
+function renderTools() {
+  $('addtool').innerHTML = addForm && addForm.ctx === 'discover' ? toolForm() : '';
+  fill('kind', uniq(data.tools, 'Kind')); fill('cost', ['Free', 'Free tier', 'Paid']);
+  fill('effort', ['15 min', '1 hour', 'Weekend project']); fill('status', STATUSES);
+  const q = $('dq').value.trim().toLowerCase();
+  const f = {Kind: $('kind').value, Cost: $('cost').value, Effort: $('effort').value, Status: $('status').value};
+  const list = data.tools.filter(t => Object.entries(f).every(([k, v]) => !v || t[k] === v) && matches(q, t.Name, t['What It Is'], t['Why Try It']));
+  $('tools').innerHTML = list.length ? list.map(t => {
+    const link = safeUrl(t.Link);
+    return `<article class="card"><div class="tags">${[t.Kind, t.Cost, t.Effort].filter(Boolean).map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div><h3>${esc(t.Name)}</h3><p>${esc(t['What It Is'])}</p>${t['Why Try It'] ? `<p><b>Why try it:</b> ${esc(t['Why Try It'])}</p>` : ''}${t['My Verdict'] ? `<p><b>My verdict:</b> ${esc(t['My Verdict'])}</p>` : ''}<div class="acts"><select class="sel" aria-label="Status for ${esc(t.Name)}" data-tool="${esc(t.url)}">${STATUSES.map(s => `<option${s === (t.Status || 'To Try') ? ' selected' : ''}>${s}</option>`).join('')}</select>${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Open ↗</a>` : ''}</div></article>`;
+  }).join('') : (loaded.has('tools') ? '<p class="empty">Nothing matches these filters.</p>' : skel('cards', 6));
+}
+
+/* ---------- Trends ---------- */
+function renderTrends() {
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  const start = now.getTime() - 29 * 864e5;
+  const recent = [...data.news.values()].filter(s => { const t = s['date:Pulled At:start']; return t && new Date(t).getTime() >= start; });
+  if (!recent.length) { $('trends').innerHTML = loaded.has('news') ? '<p class="empty">No stories in the last 30 days yet.</p>' : `<div class="sk" style="height:34px;width:70%;margin:24px 0 16px"></div><div class="sk" style="height:160px"></div>`; return; }
+  const days = Array.from({length: 30}, (_, i) => { const d = new Date(start + i * 864e5); return {key: localDay(d), d, n: 0}; });
+  const dayIdx = new Map(days.map((x, i) => [x.key, i]));
+  const cats = new Map(), cos = new Map();
+  recent.forEach(s => {
+    const i = dayIdx.get(localDay(s['date:Pulled At:start'])); if (i !== undefined) days[i].n++;
+    const c = s.Category || 'Other'; cats.set(c, (cats.get(c) || 0) + 1);
+    arr(s.Companies).filter(x => x !== 'Other').forEach(x => cos.set(x, (cos.get(x) || 0) + 1));
+  });
+  const sorted = m => [...m.entries()].sort((a, b) => b[1] - a[1]);
+  const catList = sorted(cats), coList = sorted(cos).slice(0, 10);
+  const must = recent.filter(s => (s.Importance || 0) >= 4).length;
+  const maxDay = Math.max(1, ...days.map(x => x.n));
+  const share = Math.round(catList[0][1] / recent.length * 100);
+  const bars = (list) => { const mx = list.length ? list[0][1] : 1; return list.map(([k, v], i) => `<div class="hrow"><span>${esc(k)}</span><div class="track"><div class="fill${i === 0 ? ' top' : ''}" style="width:${(v / mx * 100).toFixed(1)}%"></div></div><b>${v}</b></div>`).join(''); };
+  const lab = d => d.toLocaleDateString([], {month: 'short', day: 'numeric'});
+  $('trends').innerHTML = `<h2>${esc(catList[0][0])} led your feed, ${share}% of stories in the last 30 days</h2><div class="figs"><div class="fig1"><b>${recent.length}</b><span>stories, 30 days</span></div><div class="fig1 key"><b>${must}</b><span>must-reads (4–5)</span></div><div class="fig1"><b>${(recent.length / 30).toFixed(1)}</b><span>stories a day</span></div><div class="fig1"><b>${esc(coList[0] ? coList[0][0] : '–')}</b><span>most-mentioned company</span></div></div><h3 style="font-size:17px;margin:8px 0 0">Stories pulled per day</h3><div class="days" role="img" aria-label="Stories pulled per day over the last 30 days">${days.map((x, i) => `<div class="${i === 29 ? 'today' : ''}" style="height:${(x.n / maxDay * 100).toFixed(1)}%" title="${esc(lab(x.d))}: ${x.n}"></div>`).join('')}</div><div class="daylab"><span>${esc(lab(days[0].d))}</span><span>Today</span></div><div class="cols"><div><h3>By category</h3>${bars(catList)}</div><div><h3>Most-mentioned companies</h3>${coList.length ? bars(coList) : '<p class="note">No company tags yet.</p>'}</div></div>`;
+}
+
+const RENDER = {news: renderNews, digests: renderDigests, trends: renderTrends, watch: renderWatch, models: renderModels, research: renderResearch, terms: renderTerms, discover: renderTools};
+function render() { RENDER[tab](); if (reader) renderReader(); refreshChips(); }
+
+/* ---------- Tabs ---------- */
+function setTab(name) {
+  if (!RENDER[name]) name = 'news';
+  tab = name;
+  $('tabs').innerHTML = TABS.map(([k, l]) => `<button class="tab" role="tab" type="button" data-tab="${k}" aria-selected="${k === tab}">${l}</button>`).join('');
+  TABS.forEach(([k]) => $('v-' + k).hidden = k !== tab);
+  if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab);
+  if (tab !== 'news' && reader) closeReader();
+  renderBnav(); ensure(tab); render();
+}
+
+/* ---------- Data ---------- */
+/* Saved Notion views: view-mode queries don't use the workspace's query allowance */
+const VIEWS_URL = {
+  news: ['view://00000000-0000-0000-0000-000000000000', 'view://00000000-0000-0000-0000-000000000000'],
+  digests: ['view://00000000-0000-0000-0000-000000000000'],
+  watch: ['view://00000000-0000-0000-0000-000000000000'],
+  models: ['view://00000000-0000-0000-0000-000000000000'],
+  research: ['view://00000000-0000-0000-0000-000000000000'],
+  terms: ['view://00000000-0000-0000-0000-000000000000'],
+  tools: ['view://00000000-0000-0000-0000-000000000000']
+};
+const SORT = {digests: 'date:Date:start', models: 'date:Released:start', research: 'date:Week Of:start', tools: 'date:Added:start'};
+const NEEDS = {trends: ['news'], news: ['news', 'terms', 'watch', 'digests'], digests: ['digests'], watch: ['watch', 'news'], models: ['models'], research: ['research'], terms: ['terms'], discover: ['tools']};
+const MAX_PAGES = 5;
+
+async function fetchView(viewUrl) {
+  let rows = [], cursor = null;
+  for (let i = 0; i < MAX_PAGES; i++) {
+    const d = {mode: 'view', view_url: viewUrl, page_size: 100};
+    if (cursor) d.start_cursor = cursor;
+    const p = payloadOf(await mcp.callTool(SERVER, 'notion-query-data-sources', {data: d}));
+    rows = rows.concat(p.results || []);
+    if (!p.has_more || !p.next_cursor) break;
+    cursor = p.next_cursor;
+  }
+  return rows;
+}
+async function loadSet(key) {
+  if (!mcp || loaded.has(key + ':w')) return;
+  loaded.add(key + ':w');
+  try {
+    const sets = await Promise.all(VIEWS_URL[key].map(fetchView));
+    if (key === 'news') {
+      data.news.clear();
+      sets.flat().forEach(r => data.news.set(r.url, r));
+    } else {
+      let rows = sets[0];
+      if (SORT[key]) rows = rows.slice().sort((a, b) => String(b[SORT[key]] || '').localeCompare(String(a[SORT[key]] || '')));
+      data[key] = rows;
+    }
+    $('fresh').textContent = 'Updated ' + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+    saveCache();
+    if (key === 'news') deskUpdate();
+  } catch (e) {
+    loaded.delete(key + ':w');
+    $('fresh').textContent = e && e.code === 'consent_required' ? 'Allow Notion access to load' : 'Could not reach Notion';
+  }
+  loaded.add(key); render();
+}
+function ensure(t) { (NEEDS[t] || []).forEach(loadSet); }
+setInterval(() => { if (mcp && (!document.hidden || inApp)) { [...loaded].filter(k => k.endsWith(':w')).forEach(k => loaded.delete(k)); ensure(tab); } }, 15 * 60 * 1000);
+
+async function update(url, properties, revert) {
+  if (!mcp) { toast('Demo: changes aren’t saved.'); return false; }
+  try { await mcp.callTool(SERVER, 'notion-update-page', {page_id: url, command: 'update_properties', properties}); return true; }
+  catch (e) { revert && revert(); render(); toast(e && e.code === 'consent_required' ? 'Allow Notion access to save changes.' : 'Could not save to Notion. Try again.'); return false; }
+}
+const TOGGLE_MSG = {Read: ['Marked read', 'Marked unread'], Saved: ['Saved', 'Removed from saved'], Active: ['Topic active', 'Topic paused'], 'Know It': ['Marked known', 'Back to learning']};
+function toggle(obj, prop, quiet) {
+  const before = obj[prop], next = yes(before) ? '__NO__' : '__YES__';
+  obj[prop] = next; render();
+  if (!quiet) { const m = TOGGLE_MSG[prop] || ['Updated', 'Updated']; toast(yes(next) ? m[0] : m[1], () => toggle(obj, prop, true)); }
+  update(obj.url, {[prop]: next}, () => { obj[prop] = before; }).then(() => { saveCache(); deskUpdate(); });
+}
+async function loadDigest(d) {
+  if (bodies.has(d.url)) { bodies.delete(d.url); render(); return; }
+  if (!mcp) { bodies.set(d.url, d._body || '<p>Full digests load from Notion.</p>'); render(); return; }
+  bodies.set(d.url, 'loading'); render();
+  try {
+    const p = payloadOf(await mcp.callTool(SERVER, 'notion-fetch', {id: d.url}));
+    const text = String(p.text || '');
+    const m = text.match(/<content>([\s\S]*?)<\/content>/);
+    bodies.set(d.url, mdToHtml(m ? m[1] : text) || '<p>This digest has no body text.</p>');
+  } catch { bodies.set(d.url, '<p>Could not load this digest.</p>'); }
+  render();
+}
+
+/* ---------- Cache: instant open ---------- */
+const CACHE = 'aitalk.cache.v1';
+const KEYS = ['digests', 'watch', 'models', 'research', 'terms', 'tools'];
+function saveCache() {
+  try { localStorage.setItem(CACHE, JSON.stringify(Object.assign({at: Date.now(), news: [...data.news.values()]}, Object.fromEntries(KEYS.map(k => [k, data[k]]))))); } catch {}
+}
+let fromCache = false;
+function loadCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE) || 'null');
+    if (!c || !Array.isArray(c.news)) return false;
+    c.news.forEach(s => data.news.set(s.url, s));
+    KEYS.forEach(k => { if (Array.isArray(c[k])) data[k] = c[k]; });
+    ['news'].concat(KEYS).forEach(k => loaded.add(k));
+    $('fresh').textContent = 'Saved copy from ' + new Date(c.at).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) + ' · refreshing…';
+    return fromCache = true;
+  } catch { return false; }
+}
+
+/* ---------- Ask Claude ---------- */
+const ASK_PROMPT = {
+  interview: 'Explain this AI news story so I can discuss it confidently in an interview or meeting. Give a two-sentence summary, why it matters for businesses, and one thoughtful opinion or question I could raise. Under 150 words.',
+  work: 'Suggest two or three concrete ways a company team could use, prepare for, or respond to this development, especially someone who builds internal AI tools and helps colleagues adopt AI. Under 150 words.',
+  watch: 'What should I watch for next on this story? List three signals or upcoming developments, and how I would know each one happened. Under 120 words.'
+};
+let askCtl = null;
+async function ask(s, kind, question) {
+  if (!sampleFn) return;
+  const story = ['Headline: ' + s.Headline, 'Source: ' + (s.Source || ''), 'TLDR: ' + (s.TLDR || ''), 'Plain English: ' + (s['Plain-English Breakdown'] || ''), 'Technical: ' + (s['Technical Breakdown'] || ''), 'Why it matters: ' + (s['Why It Matters'] || ''), 'Builder angle: ' + (s['Builder Angle'] || '')].join('\n');
+  const task = question ? `Answer this question about the story: ${question}\nKeep it under 150 words. Say so plainly if the story text doesn't answer it.` : ASK_PROMPT[kind];
+  const prompt = `${task}\nUse short paragraphs or a short bulleted list in Markdown. No preamble.\n\nStory:\n${story}`;
+  if (askCtl) askCtl.abort();
+  askCtl = new AbortController();
+  const el = () => document.getElementById('ans-' + pid(s.url));
+  const show = t => { answers.set(s.url, t); const e = el(); if (e) e.innerHTML = mdToHtml(t); };
+  show('Thinking…');
+  try {
+    const r = await sampleFn(prompt, {signal: askCtl.signal, onText: ({text}) => show(text)});
+    show(r.text || 'No answer came back.');
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    if (e && e.code === 'not_granted') { sampleFn = null; answers.delete(s.url); render(); toast('Ask Claude needs permission on this page.'); return; }
+    show(e && e.code === 'rate_limited' ? 'Claude is busy right now. Try again in a minute.' : 'Could not get an answer. Try again.');
+  }
+}
+
+/* ---------- Add to Try-It ---------- */
+async function createTool(form) {
+  const f = Object.fromEntries(new FormData(form).entries());
+  if (!String(f.Name || '').trim()) { toast('Give the tool a name.'); return; }
+  if (!mcp) { toast('Demo: changes aren’t saved.'); return; }
+  const props = {Name: f.Name.trim(), Status: 'To Try', 'date:Added:start': todayISO(), 'date:Added:is_datetime': 0};
+  ['What It Is', 'Why Try It', 'Kind', 'Cost', 'Effort'].forEach(k => { if (f[k]) props[k] = f[k]; });
+  if (safeUrl(f.Link)) props.Link = f.Link;
+  const btn = form.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    const p = payloadOf(await mcp.callTool(SERVER, 'notion-create-pages', {parent: {data_source_id: TRY_DS}, pages: [{properties: props}]}));
+    const url = (p.pages && p.pages[0] && p.pages[0].url) || ('new-' + Date.now());
+    data.tools.unshift(Object.assign({url}, props));
+    addForm = null; saveCache(); render(); toast('Added to your Try-It Queue.');
+  } catch (e) {
+    btn.disabled = false; btn.textContent = 'Save to Try-It Queue';
+    toast(e && e.code === 'consent_required' ? 'Allow Notion access to save.' : 'Could not add it to Notion. Try again.');
+  }
+}
+
+/* ---------- Mark all today read ---------- */
+async function markAllToday() {
+  const list = [...data.news.values()].filter(s => isToday(s) && !yes(s.Read) && !yes(s.Archived));
+  if (!list.length) return;
+  if (!mcp) { toast('Demo: changes aren’t saved.'); return; }
+  list.forEach(s => s.Read = '__YES__'); render();
+  let failed = 0;
+  for (const s of list) {
+    try { await mcp.callTool(SERVER, 'notion-update-page', {page_id: s.url, command: 'update_properties', properties: {Read: '__YES__'}}); }
+    catch { s.Read = '__NO__'; failed++; }
+  }
+  saveCache(); render(); deskUpdate();
+  const done = list.filter(s => yes(s.Read));
+  toast(failed ? `Marked ${done.length} read. ${failed} didn't save.` : `Marked ${done.length} stories read.`, done.length ? async () => {
+    done.forEach(s => s.Read = '__NO__'); render();
+    for (const s of done) { try { await mcp.callTool(SERVER, 'notion-update-page', {page_id: s.url, command: 'update_properties', properties: {Read: '__NO__'}}); } catch {} }
+    saveCache(); deskUpdate();
+  } : null);
+}
+
+/* ---------- Desktop app ---------- */
+const SHORTCUT = 'CmdOrCtrl+Shift+Y';
+function drawIcon(template) {
+  const c = document.createElement('canvas'); c.width = c.height = template ? 64 : 256;
+  const g = c.getContext('2d'), s = c.width;
+  if (!template) { g.fillStyle = '#e3120b'; g.fillRect(0, 0, s, s); }
+  g.fillStyle = template ? '#000000' : '#ffffff';
+  g.font = `700 ${Math.round(s * 0.46)}px 'Source Serif 4', Georgia, serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('AI', s / 2, s * 0.47);
+  if (!template) g.fillRect(s * 0.22, s * 0.76, s * 0.56, s * 0.05);
+  return c.toDataURL('image/png');
+}
+function mustUnread() { return [...data.news.values()].filter(s => !yes(s.Archived) && (s.Importance || 0) >= 4 && !yes(s.Read)); }
+async function deskOffer() {
+  const el = $('desk'); el.innerHTML = '';
+  if (!desk || !desk.install) return;
+  let state; try { state = await desk.install.state(); } catch { return; }
+  const open = state === 'installed' && desk.install.open;
+  if (!open && state !== 'available') return;
+  const b = document.createElement('button'); b.className = 'btn'; b.type = 'button';
+  b.textContent = open ? 'Open app' : 'Install as app';
+  b.onclick = async () => { try { const r = await desk.install[open ? 'open' : 'request'](); if (r === 'failed') toast('Could not install the app. Try again from the Claude desktop app.'); else if (r === 'installed') deskOffer(); } catch { toast('Install works from the Claude desktop app.'); } };
+  el.appendChild(b);
+}
+async function deskSetup() {
+  desk.app.dock.setIcon(drawIcon(false)).catch(() => {});
+  let perms = {};
+  try { perms = await desk.permissions.state(); } catch {}
+  const want = ['notifications', 'shortcuts', 'menu-bar'];
+  if (want.some(p => perms[p] === 'prompt')) {
+    const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = 'Turn on alerts';
+    b.onclick = async () => { try { await desk.permissions.request(want); } catch {} b.remove(); deskExtras(); };
+    $('desk').appendChild(b);
+  }
+  if (want.some(p => perms[p] === 'denied')) {
+    const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = 'App permissions';
+    b.onclick = () => desk.permissions.manage().then(deskExtras).catch(() => {});
+    $('desk').appendChild(b);
+  }
+  deskExtras();
+}
+let shortcutOn = false;
+async function deskExtras() {
+  if (!inApp) return;
+  let perms = {};
+  try { perms = await desk.permissions.state(); } catch { return; }
+  if (perms.shortcuts === 'granted' && !shortcutOn) {
+    try { shortcutOn = await desk.globalShortcut.register(SHORTCUT, () => { desk.window.show().catch(() => {}); setTab('news'); }); } catch {}
+  }
+  deskUpdate();
+}
+async function deskUpdate() {
+  if (!inApp) return;
+  const must = mustUnread().length;
+  desk.app.dock.setBadge(must ? String(must) : '').catch(() => {});
+  let perms = {};
+  try { perms = await desk.permissions.state(); } catch {}
+  if (perms['menu-bar'] === 'granted') {
+    const top = mustUnread().sort((a, b) => (b.Importance || 0) - (a.Importance || 0)).slice(0, 5);
+    desk.tray.set({
+      icon: drawIcon(true), title: must ? String(must) : '', toolTip: must ? `${must} must-reads unread` : 'All caught up',
+      menu: [
+        {label: 'Open AI Talk', click: () => { desk.window.show().catch(() => {}); setTab('news'); }},
+        {label: 'Refresh', click: () => $('refresh').click()},
+        {type: 'separator'},
+        ...(top.length ? top.map(s => ({label: String(s.Headline).slice(0, 60), click: () => { desk.window.show().catch(() => {}); setTab('news'); openReader(s.url); }})) : [{label: 'No unread must-reads', enabled: false}])
+      ]
+    }).catch(() => {});
+  }
+  if (perms.notifications === 'granted') {
+    let seen = null;
+    try { seen = JSON.parse(localStorage.getItem('aitalk.seen') || 'null'); } catch {}
+    const watched = new Set(data.watch.filter(w => yes(w.Active) && w['Alert Level'] === 'Push if important').map(w => pid(w.url)));
+    const urls = [...data.news.keys()];
+    if (Array.isArray(seen)) {
+      const old = new Set(seen);
+      const fresh = [...data.news.values()].filter(s => !old.has(s.url) && !yes(s.Read) && ((s.Importance || 0) >= 4 || arr(s.Watchlist).some(u => watched.has(pid(u))))).slice(0, 3);
+      for (const s of fresh) await desk.notification.show({body: `${(s.Importance || 0) >= 4 ? 'Must read' : 'Watchlist'}: ${String(s.Headline).slice(0, 270)}`}).catch(() => {});
+    }
+    try { localStorage.setItem('aitalk.seen', JSON.stringify(urls.slice(-800))); } catch {}
+  }
+}
+
+/* ---------- Sample ---------- */
+function sample() {
+  if (fromCache) { $('fresh').textContent = $('fresh').textContent.replace(' · refreshing…', ' · Notion not connected'); return; }
+  $('sample').hidden = false; $('fresh').textContent = 'Sample data';
+  const now = new Date().toISOString();
+  [{"url": "s1", "Headline": "An open-weight coding model closes the gap with closed models", "TLDR": "A free model you can run yourself now scores within a few points of top paid models on coding tests.", "Category": "Models & Research", "Companies": "[\"Other\"]", "Importance": 5, "Source": "Sample source", "Verification": "Confirmed", "Plain-English Breakdown": "A free model you can download now writes code nearly as well as the paid ones.", "Technical Breakdown": "Mixture-of-experts model; reported pass rates on a public software-engineering benchmark land within a few points of frontier models, sized to fit one high-memory GPU node.", "Why It Matters": "Self-hosting strong coding help becomes realistic for teams with strict data rules.", "Read": "__NO__", "Saved": "__NO__", "Watchlist": "[\"w1\"]", "Builder Angle": "Test it as a low-cost fallback in your coding agent.","date:Pulled At:start":new Date(Date.now()-0*864e5-2*36e5).toISOString()},
+{"url": "s2", "Headline": "Agent frameworks converge on a shared tool protocol", "TLDR": "Major agent frameworks now speak the same protocol for connecting to apps and data.", "Category": "Products & Launches", "Companies": "[\"Other\"]", "Importance": 4, "Source": "Sample source", "Verification": "Confirmed", "Plain-English Breakdown": "AI assistants are starting to plug into apps the same way, like USB for AI.", "Technical Breakdown": "Native client support for a common tool and context protocol replaces per-vendor function-calling adapters.", "Why It Matters": "Build a connector once and every assistant your team uses can use it.", "Read": "__NO__", "Saved": "__NO__", "Watchlist": "[\"w1\"]", "Builder Angle": "Wrap your most-used internal API as a connector.","date:Pulled At:start":new Date(Date.now()-0*864e5-3*36e5).toISOString()},
+{"url": "s3", "Headline": "New guidance asks companies to label AI-written customer messages", "TLDR": "Draft rules would require disclosure when a chatbot, not a person, writes to customers.", "Category": "Policy & Regulation", "Companies": "[\"Other\"]", "Importance": 4, "Source": "Sample source", "Verification": "Reportedly", "Plain-English Breakdown": "Businesses may need to say when a bot is the one writing to you.", "Technical Breakdown": "Disclosure on automated outbound messages, plus retention of the prompts used to generate them.", "Why It Matters": "Support and sales teams using AI drafting will need disclosure flows.", "Read": "__NO__", "Saved": "__NO__", "Watchlist": "[]", "Builder Angle": "Add an “AI-assisted” flag to message templates now.","date:Pulled At:start":new Date(Date.now()-1*864e5-1*36e5).toISOString()},
+{"url": "s4", "Headline": "Smaller models plus good retrieval beat bigger models on company Q&A", "TLDR": "A study finds search quality matters more than model size for internal question answering.", "Category": "Models & Research", "Companies": "[\"Other\"]", "Importance": 3, "Source": "Sample source", "Verification": "Confirmed", "Plain-English Breakdown": "A smaller AI with a good search system answers company questions better than a big AI alone.", "Technical Breakdown": "Hybrid retrieval with re-ranking on a mid-size model outperformed a frontier model with naive retrieval on internal-doc QA benchmarks.", "Why It Matters": "Cheaper, faster internal assistants without losing accuracy.", "Read": "__NO__", "Saved": "__YES__", "Watchlist": "[]", "Builder Angle": "Invest in chunking and re-ranking before upgrading models.","date:Pulled At:start":new Date(Date.now()-1*864e5-2*36e5).toISOString()},
+{"url": "s5", "Headline": "Chipmaker unveils inference-first accelerator", "TLDR": "A new chip is built for running AI models cheaply rather than training them.", "Category": "Hardware & Chips", "Companies": "[\"Other\"]", "Importance": 3, "Source": "Sample source", "Verification": "Reportedly", "Plain-English Breakdown": "A new kind of chip makes using AI cheaper, not building it.", "Technical Breakdown": "Optimized for low-precision inference with large on-chip memory to cut token costs.", "Why It Matters": "Lower serving costs could make always-on assistants affordable.", "Read": "__NO__", "Saved": "__NO__", "Watchlist": "[]","date:Pulled At:start":new Date(Date.now()-2*864e5-3*36e5).toISOString()},
+{"url": "s6", "Headline": "AI startup raises a big round to build agent infrastructure", "TLDR": "Investors keep betting on the plumbing that lets agents act safely inside companies.", "Category": "Business & Funding", "Companies": "[\"Other\"]", "Importance": 2, "Source": "Sample source", "Verification": "Confirmed", "Plain-English Breakdown": "Money is flowing to tools that help AI agents work safely at companies.", "Technical Breakdown": "Funding targets sandboxed execution, permissions and audit logs for agent actions.", "Why It Matters": "Agent governance is becoming its own product category.", "Read": "__NO__", "Saved": "__NO__", "Watchlist": "[]","date:Pulled At:start":new Date(Date.now()-3*864e5-1*36e5).toISOString()},
+{"url": "s7", "Headline": "Researchers show prompt injection through shared documents", "TLDR": "Agents that read outside content can be tricked by hidden instructions inside it.", "Category": "Safety & Ethics", "Companies": "[\"Other\"]", "Importance": 5, "Source": "Sample source", "Verification": "Confirmed", "Plain-English Breakdown": "An AI reading a document can be fooled by sneaky instructions hidden inside it.", "Technical Breakdown": "Indirect prompt injection via retrieved content; mitigations include content isolation and confirmation before actions.", "Why It Matters": "Any agent that reads email or docs needs guardrails before acting.", "Read": "__YES__", "Saved": "__YES__", "Watchlist": "[\"w2\"]", "Builder Angle": "Require a human confirm step for agent actions that send or delete.","date:Pulled At:start":new Date(Date.now()-4*864e5-2*36e5).toISOString()},
+{"url": "s8", "Headline": "Voice assistants get faster turn-taking", "TLDR": "New speech models respond in under half a second and handle interruptions.", "Category": "Products & Launches", "Companies": "[\"Other\"]", "Importance": 2, "Source": "Sample source", "Verification": "Reportedly", "Plain-English Breakdown": "Talking to AI is starting to feel like a normal conversation.", "Technical Breakdown": "Streaming speech-to-speech models with sub-500ms latency and barge-in support.", "Why It Matters": "Voice becomes practical for hands-free work tools.", "Read": "__YES__", "Saved": "__NO__", "Watchlist": "[]","date:Pulled At:start":new Date(Date.now()-5*864e5-3*36e5).toISOString()},
+{"url": "s9", "Headline": "Long-context models get cheaper per token", "TLDR": "Price cuts make it practical to send whole codebases or long reports to a model.", "Category": "Business & Funding", "Companies": "[\"Other\"]", "Importance": 3, "Source": "Sample source", "Verification": "Confirmed", "Plain-English Breakdown": "Feeding an AI a huge document now costs a lot less.", "Technical Breakdown": "Context caching and tiered pricing cut long-context costs substantially.", "Why It Matters": "Whole-repo and whole-handbook prompts become affordable.", "Read": "__YES__", "Saved": "__NO__", "Watchlist": "[]", "Builder Angle": "Try caching your system prompt and reference docs.","date:Pulled At:start":new Date(Date.now()-7*864e5-1*36e5).toISOString()},
+{"url": "s10", "Headline": "Open benchmark tracks how often agents finish real tasks", "TLDR": "A new leaderboard measures end-to-end success on everyday computer tasks.", "Category": "Models & Research", "Companies": "[\"Other\"]", "Importance": 3, "Source": "Sample source", "Verification": "Confirmed", "Plain-English Breakdown": "A new scoreboard checks whether AI helpers actually finish real chores.", "Technical Breakdown": "Task success measured on multi-step browser and desktop workflows with strict grading.", "Why It Matters": "Better signal than chat benchmarks for picking agent models.", "Read": "__YES__", "Saved": "__NO__", "Watchlist": "[\"w1\"]","date:Pulled At:start":new Date(Date.now()-10*864e5-2*36e5).toISOString()}].forEach(s => data.news.set(s.url, s));
+  data.terms = [{url:'t1',Term:'Mixture of experts',Area:'Models & Training',Level:'Intermediate','Plain English':'A model made of many specialist parts where only a few work on each request.','Know It':'__NO__'},{url:'t2',Term:'Prompt injection',Area:'Safety',Level:'Beginner','Plain English':'Hidden instructions in content that trick an AI into doing something it should not.','Know It':'__YES__'},{url:'t3',Term:'Retrieval-augmented generation',Also:'RAG',Area:'Apps & Agents',Level:'Beginner','Plain English':'Letting an AI look things up in your documents before it answers.','Know It':'__YES__'},{url:'t4',Term:'Context caching',Area:'Infrastructure',Level:'Intermediate','Plain English':'Reusing the parts of a prompt you send every time, so they cost less.','Know It':'__NO__'}];
+  data.digests = [{url:'d1',Title:'Daily digest',Type:'Daily','date:Date:start':new Date().toISOString().slice(0,10),Throughline:'Open models keep closing the gap, and agents are standardizing how they connect.','Stories Covered':5,_body:'<p><b>Top story:</b> an open coding model lands within a few points of closed leaders.</p><p><b>Also:</b> agent frameworks agree on a shared tool protocol, and draft rules ask companies to label AI-written messages.</p><p><b>Try today:</b> wrap one internal API as a connector.</p>'},{url:'d2',Title:'Weekly digest',Type:'Weekly','date:Date:start':new Date(Date.now()-2*864e5).toISOString().slice(0,10),Throughline:'Cheaper inference and safer agents were the week’s themes.','Stories Covered':14,_body:'<p><b>Talking points:</b></p><ul><li>Retrieval quality beats model size for internal Q&amp;A.</li><li>Agents that read outside content need a confirm step.</li><li>A shared tool protocol means building connectors once.</li></ul>'}];
+  data.watch = [{url:'w1','Matching Stories':'["s1","s2","s10"]',Topic:'AI agents',Active:'__YES__','Alert Level':'Push if important',Keywords:'agents, tool use','Why I Care':'I build agents and want to know what changes.'},{url:'w2','Matching Stories':'["s7"]',Topic:'AI safety in products',Active:'__YES__','Alert Level':'Flag only',Keywords:'prompt injection, guardrails','Why I Care':'Anything I ship needs to be safe to use.'},{url:'w3',Topic:'Voice AI',Active:'__NO__','Alert Level':'Flag only',Keywords:'speech, voice','Why I Care':'Curious for later.'}];
+  data.models = [{url:'m1',Model:'Open coding model',Provider:'Other',Type:'Open-weight LLM',Change:'New Release',Weights:'Open',Access:'GA','Best For':'Coding agents','Context Window':'256K'},{url:'m2',Model:'Frontier model A',Provider:'Other',Type:'LLM',Change:'Update',Weights:'Closed',Access:'GA','Best For':'Long agent tasks','Context Window':'1M'},{url:'m3',Model:'Small fast model',Provider:'Other',Type:'LLM',Change:'Price Change',Weights:'Closed',Access:'GA','Best For':'Routing and classification','Context Window':'128K'},{url:'m4',Model:'Speech model',Provider:'Other',Type:'Speech',Change:'New Release',Weights:'Closed',Access:'Preview','Best For':'Real-time voice'}];
+  data.research = [{url:'r1',Paper:'Structured notes improve agent memory',Area:'Agents','Practical Yet?':'Coming soon','Key Idea':'Agents remember better with structured notes than raw transcripts.',Read:'__NO__'},{url:'r2',Paper:'Re-ranking matters more than model size for RAG',Area:'Retrieval','Practical Yet?':'Use it now','Key Idea':'A good re-ranker lifts answer accuracy more than a bigger model.',Read:'__YES__'},{url:'r3',Paper:'Isolating untrusted content in agent prompts',Area:'Safety','Practical Yet?':'Use it now','Key Idea':'Mark and fence outside content so instructions inside it are ignored.',Read:'__NO__'}];
+  data.tools = [{url:'x1',Name:'Open-source agent framework',Kind:'Open-source Repo',Cost:'Free',Effort:'1 hour',Status:'To Try','What It Is':'A library for building multi-step agents.','Why Try It':'Reference design for your own agents.'},{url:'x2',Name:'Prompt testing tool',Kind:'Tool',Cost:'Free tier',Effort:'15 min',Status:'Tried','What It Is':'Runs the same prompt across models and compares results.','Why Try It':'Pick models with evidence, not vibes.'},{url:'x3',Name:'Local model runner',Kind:'Tool',Cost:'Free',Effort:'30 min',Status:'To Try','What It Is':'Runs open models on your laptop.','Why Try It':'Private experiments without an API key.'}];
+  Object.keys(VIEWS_URL).forEach(k => loaded.add(k));
+  render();
+}
+
+
+/* ---------- Filters: one button + removable chips ---------- */
+function setupFilters() {
+  document.querySelectorAll('main .bar').forEach(bar => {
+    const sels = [...bar.querySelectorAll(':scope > select')];
+    if (!sels.length) return;
+    const panel = document.createElement('div'); panel.className = 'fpanel'; panel.hidden = true;
+    sels.forEach(x => panel.appendChild(x));
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn fbtn';
+    btn.innerHTML = 'Filters<span class="n" hidden></span>'; btn.setAttribute('aria-expanded', 'false');
+    btn.onclick = () => { panel.hidden = !panel.hidden; btn.setAttribute('aria-expanded', String(!panel.hidden)); };
+    const chips = document.createElement('div'); chips.className = 'fchips';
+    bar.append(btn, panel, chips);
+    bar._f = {sels, btn, chips};
+  });
+}
+function refreshChips() {
+  document.querySelectorAll('main .bar').forEach(bar => {
+    if (!bar._f) return;
+    const on = bar._f.sels.filter(x => x.value);
+    const n = bar._f.btn.querySelector('.n'); n.hidden = !on.length; n.textContent = on.length;
+    bar._f.chips.innerHTML = on.map(x => `<button class="fchip" type="button" data-clear="${esc(x.id)}">${esc(x.getAttribute('aria-label'))}: ${esc(x.value)} ×</button>`).join('');
+  });
+}
+
+/* ---------- Cmd+K: search everything ---------- */
+let palItems = [], palOn = 0;
+function openPal() {
+  Object.keys(VIEWS_URL).forEach(k => loadSet(k));
+  $('pal').hidden = false; $('palq').value = ''; renderPal(); $('palq').focus();
+}
+function closePal() { $('pal').hidden = true; }
+function renderPal() {
+  const q = $('palq').value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
+  const hit = label => words.every(w => String(label).toLowerCase().includes(w));
+  const out = [];
+  const add = (type, list, label, go, max) => { let n = 0; for (const x of list) { if (n >= max) break; const l = label(x); if (l && hit(l)) { out.push({type, label: l, go: () => go(x)}); n++; } } };
+  const m = q ? 8 : 0;
+  if (!q) {
+    TABS.forEach(([k, l]) => out.push({type: 'Go to', label: l, go: () => setTab(k)}));
+    mustUnread().slice(0, 6).forEach(x => out.push({type: 'Must read', label: x.Headline, go: () => { setTab('news'); openReader(x.url); }}));
+  } else {
+    add('Go to', TABS, t => t[1], t => setTab(t[0]), 3);
+    add('Story', [...data.news.values()], x => x.Headline, x => { setTab('news'); openReader(x.url); }, m);
+    add('Term', data.terms, x => x.Term, x => { $('tq').value = x.Term; setTab('terms'); }, m);
+    add('Model', data.models, x => x.Model, x => { $('mq').value = x.Model; setTab('models'); }, m);
+    add('Paper', data.research, x => x.Paper, x => { $('rq').value = x.Paper; setTab('research'); }, m);
+    add('Tool', data.tools, x => x.Name, x => { $('dq').value = x.Name; setTab('discover'); }, m);
+    add('Digest', data.digests, x => x.Title, x => { setTab('digests'); if (!bodies.has(x.url)) loadDigest(x); }, m);
+    add('Watchlist', data.watch, x => x.Topic, () => setTab('watch'), m);
+  }
+  palItems = out; palOn = 0;
+  $('palres').innerHTML = out.length ? out.map((x, i) => `<li role="option" data-pi="${i}" class="${i === 0 ? 'on' : ''}"><span>${esc(x.type)}</span><b>${esc(x.label)}</b></li>`).join('') : '<li style="display:block;color:var(--mute)">No matches</li>';
+}
+function palMove(d) {
+  if (!palItems.length) return;
+  palOn = (palOn + d + palItems.length) % palItems.length;
+  $('palres').querySelectorAll('li').forEach((li, i) => li.classList.toggle('on', i === palOn));
+  const li = $('palres').querySelector('li.on'); if (li) li.scrollIntoView({block: 'nearest'});
+}
+function palGo(i) { const it = palItems[i]; if (!it) return; closePal(); it.go(); }
+$('palq').addEventListener('input', renderPal);
+$('palres').addEventListener('click', e => { const li = e.target.closest('[data-pi]'); if (li) palGo(+li.dataset.pi); });
+$('pal').addEventListener('click', e => { if (e.target === $('pal')) closePal(); });
+$('palbtn').addEventListener('click', openPal);
+
+/* ---------- Keyboard ---------- */
+const SEARCH_INPUT = {news: 'q', models: 'mq', research: 'rq', terms: 'tq', discover: 'dq'};
+function storyFor() { return reader ? data.news.get(reader) : currentList()[selIdx]; }
+function stepStory(d) {
+  const list = currentList(); if (!list.length) return;
+  selIdx = Math.max(0, Math.min(list.length - 1, selIdx + d));
+  markSel();
+  if (reader) openReader(list[selIdx].url);
+}
+document.addEventListener('keydown', e => {
+  const k = e.key;
+  if ((e.metaKey || e.ctrlKey) && k.toLowerCase() === 'k') { e.preventDefault(); $('pal').hidden ? openPal() : closePal(); return; }
+  if (!$('pal').hidden) {
+    if (k === 'Escape') { e.preventDefault(); closePal(); }
+    else if (k === 'ArrowDown') { e.preventDefault(); palMove(1); }
+    else if (k === 'ArrowUp') { e.preventDefault(); palMove(-1); }
+    else if (k === 'Enter') { e.preventDefault(); palGo(palOn); }
+    return;
+  }
+  if (k === 'Escape') { if (!$('sheet').hidden) closeSheet(); else if (reader) closeReader(); else if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); return; }
+  if (e.target.closest('input,textarea,select,[contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (k === '/') { e.preventDefault(); const id = SEARCH_INPUT[tab]; id ? $(id).focus() : openPal(); return; }
+  if (k === '?') { toast('J/K move · O open · R read · S save · / search · ⌘K everything · Esc close'); return; }
+  if (tab !== 'news') return;
+  if (k === 'j' || k === 'ArrowDown' && reader) { e.preventDefault(); stepStory(1); }
+  else if (k === 'k' || k === 'ArrowUp' && reader) { e.preventDefault(); stepStory(-1); }
+  else if (k === 'o' || k === 'Enter' && !e.target.closest('button,a')) { const s = storyFor(); if (s) { e.preventDefault(); openReader(s.url); } }
+  else if (k === 'r') { const s = storyFor(); if (s) toggle(s, 'Read'); }
+  else if (k === 's') { const s = storyFor(); if (s) toggle(s, 'Saved'); }
+});
+
+/* ---------- Swipe on phones ---------- */
+let sw = null;
+const storiesEl = $('stories');
+storiesEl.addEventListener('touchstart', e => {
+  const it = e.target.closest('.item'); if (!it || e.target.closest('button,a,input,textarea,select')) return;
+  const t = e.touches[0]; sw = {it, x: t.clientX, y: t.clientY, dx: 0, lock: null};
+}, {passive: true});
+storiesEl.addEventListener('touchmove', e => {
+  if (!sw) return;
+  const t = e.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+  if (!sw.lock) { if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3) sw.lock = 'x'; else if (Math.abs(dy) > 12) { sw = null; return; } else return; }
+  sw.dx = dx; sw.it.classList.add('swiping');
+  sw.it.style.transform = `translateX(${Math.max(-140, Math.min(140, dx))}px)`;
+  sw.it.classList.toggle('sw-r', dx > 50); sw.it.classList.toggle('sw-l', dx < -50);
+}, {passive: true});
+storiesEl.addEventListener('touchend', () => {
+  if (!sw) return;
+  const {it, dx, lock} = sw; sw = null;
+  it.classList.remove('swiping', 'sw-r', 'sw-l'); it.style.transform = '';
+  if (lock !== 'x') return;
+  const s = data.news.get(it.dataset.surl); if (!s) return;
+  if (dx > 90) toggle(s, 'Read'); else if (dx < -90) toggle(s, 'Saved');
+});
+
+/* ---------- Mobile bottom nav ---------- */
+const BNAV = [['news', 'News'], ['digests', 'Digests'], ['trends', 'Trends'], ['discover', 'Discover'], ['more', 'More']];
+function renderBnav() {
+  const inMore = !BNAV.some(([k]) => k === tab);
+  $('bnav').innerHTML = BNAV.map(([k, l]) => `<button type="button" data-bn="${k}" aria-current="${k === tab || (k === 'more' && inMore)}"><i></i>${l}</button>`).join('');
+}
+function openSheet() {
+  $('sheet').innerHTML = [['watch', 'Watchlist'], ['models', 'Models'], ['research', 'Research'], ['terms', 'Terms']].map(([k, l]) => `<button type="button" data-sheet="${k}">${l}</button>`).join('') + '<button type="button" data-sheet="search">Search everything</button>';
+  $('sheet').hidden = false; $('sheetscrim').hidden = false; $('sheetscrim').classList.add('on');
+}
+function closeSheet() { $('sheet').hidden = true; $('sheetscrim').hidden = true; }
+$('bnav').addEventListener('click', e => { const b = e.target.closest('[data-bn]'); if (!b) return; if (b.dataset.bn === 'more') openSheet(); else { setTab(b.dataset.bn); scrollTo({top: 0}); } });
+$('sheet').addEventListener('click', e => { const b = e.target.closest('[data-sheet]'); if (!b) return; closeSheet(); if (b.dataset.sheet === 'search') openPal(); else { setTab(b.dataset.sheet); scrollTo({top: 0}); } });
+$('sheetscrim').addEventListener('click', closeSheet);
+
+/* ---------- Sticky header ---------- */
+let headCompact = false;
+window.addEventListener('scroll', () => { const c = scrollY > 60; if (c !== headCompact) { headCompact = c; $('head').classList.toggle('compact', c); } }, {passive: true});
+
+/* ---------- Reader events ---------- */
+$('scrim').addEventListener('click', closeReader);
+$('reader').addEventListener('input', e => { const ta = e.target.closest('[data-notes]'); if (ta) drafts.set(ta.dataset.notes, ta.value); });
+
+/* ---------- Events ---------- */
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
+$('views').addEventListener('click', e => { if (e.target.closest('[data-markall]')) { markAllToday(); return; } const b = e.target.closest('[data-view]'); if (!b) return; view = b.dataset.view; selIdx = -1; try { localStorage.setItem('aitalk.view', view); } catch {} renderNews(); });
+$('dtype').addEventListener('click', e => { const b = e.target.closest('[data-dtype]'); if (b) { dtype = b.dataset.dtype; renderDigests(); } });
+['q','cat','co'].forEach(id => $(id).addEventListener('input', renderNews));
+['mq','mprov','mtype','mchange','mweights'].forEach(id => $(id).addEventListener('input', renderModels));
+['rq','rarea','rprac','rread'].forEach(id => $(id).addEventListener('input', renderResearch));
+['tq','tarea','tlevel','tknow'].forEach(id => $(id).addEventListener('input', renderTerms));
+['dq','kind','cost','effort','status'].forEach(id => $(id).addEventListener('input', renderTools));
+document.addEventListener('submit', e => {
+  const af = e.target.closest('[data-askform]');
+  if (af) { e.preventDefault(); const s = data.news.get(af.dataset.askform); const q = af.q.value.trim(); if (s && q) ask(s, null, q); return; }
+  const tf = e.target.closest('[data-toolform]');
+  if (tf) { e.preventDefault(); createTool(tf); }
+});
+$('addtoolbtn').addEventListener('click', () => { addForm = addForm && addForm.ctx === 'discover' ? null : {ctx: 'discover', prefill: {}}; renderTools(); });
+document.addEventListener('click', e => {
+  const t = e.target;
+  const orr = t.closest('[data-openr]'); if (orr) { openReader(orr.dataset.openr); return; }
+  if (t.closest('[data-closer]')) { closeReader(); return; }
+  const rn = t.closest('[data-rnav]'); if (rn) { stepStory(+rn.dataset.rnav); return; }
+  const gt = t.closest('[data-gotab]'); if (gt) { setTab(gt.dataset.gotab); return; }
+  const cl = t.closest('[data-clear]'); if (cl) { const x = $(cl.dataset.clear); if (x) { x.value = ''; x.dispatchEvent(new Event('input', {bubbles: true})); } return; }
+  const gv = t.closest('[data-gview]');
+  if (gv) { view = gv.dataset.gview; selIdx = -1; try { localStorage.setItem('aitalk.view', view); } catch {} if (tab !== 'news') setTab('news'); else renderNews(); return; }
+  const at = t.closest('[data-addtry]');
+  if (at) { const s = data.news.get(at.dataset.addtry); if (!s) return; addForm = addForm && addForm.ctx === s.url ? null : {ctx: s.url, prefill: {'What It Is': s.TLDR, 'Why Try It': s['Builder Angle'], Link: s.Link}}; render(); return; }
+  if (t.closest('[data-cancelform]')) { addForm = null; render(); return; }
+  const ak = t.closest('[data-ask]');
+  if (ak) { const s = data.news.get(ak.dataset.url); if (s) ask(s, ak.dataset.ask); return; }
+  const act = t.closest('[data-act]');
+  if (act) {
+    const s = data.news.get(act.dataset.url); if (!s) return;
+    const a = act.dataset.act;
+    if (a === 'notes') {
+      const ta = document.querySelector(`textarea[data-notes="${CSS.escape(s.url)}"]`); if (!ta) return;
+      const before = s['My Notes']; s['My Notes'] = ta.value;
+      update(s.url, {'My Notes': ta.value}, () => { s['My Notes'] = before; }).then(ok => { if (ok) { drafts.delete(s.url); saveCache(); toast('Notes saved to Notion.'); } });
+    } else toggle(s, a === 'read' ? 'Read' : 'Saved');
+    return;
+  }
+  const term = t.closest('[data-term]');
+  if (term) { $('tq').value = term.dataset.term; $('tarea').value = ''; $('tlevel').value = ''; $('tknow').value = ''; setTab('terms'); return; }
+  const dg = t.closest('[data-digest]'); if (dg) { const d = data.digests.find(x => x.url === dg.dataset.digest); if (d) loadDigest(d); return; }
+  const ac = t.closest('[data-active]'); if (ac) { const w = data.watch.find(x => x.url === ac.dataset.active); if (w) toggle(w, 'Active'); return; }
+  const pr = t.closest('[data-pread]'); if (pr) { const x = data.research.find(y => y.url === pr.dataset.pread); if (x) toggle(x, 'Read'); return; }
+  const kn = t.closest('[data-know]'); if (kn) { const x = data.terms.find(y => y.url === kn.dataset.know); if (x) toggle(x, 'Know It'); }
+});
+$('tools').addEventListener('change', e => {
+  const sel = e.target.closest('[data-tool]'); if (!sel) return;
+  const x = data.tools.find(y => y.url === sel.dataset.tool); if (!x) return;
+  const before = x.Status; x.Status = sel.value;
+  update(x.url, {Status: sel.value}, () => { x.Status = before; });
+  toast(`Moved to ${sel.value}`, () => { const now = x.Status; x.Status = before; renderTools(); update(x.url, {Status: before}, () => { x.Status = now; }); });
+});
+window.addEventListener('hashchange', () => setTab(location.hash.slice(1)));
+$('refresh').addEventListener('click', () => {
+  if (!mcp) return;
+  [...loaded].filter(k => k.endsWith(':w')).forEach(k => loaded.delete(k));
+  $('fresh').textContent = 'Refreshing…'; ensure(tab);
+});
+
+$('dateline').textContent = new Date().toLocaleDateString([], {weekday:'long', month:'long', day:'numeric', year:'numeric'}) + ' · your AI briefing';
+setupFilters();
+loadCache();
+setTab(location.hash.slice(1) || 'news');
+if (false) window.claude.use('desktop').then(d => {
+  desk = d;
+  if (d && d.notification && d.window) { inApp = true; deskSetup(); } else deskOffer();
+}).catch(() => {});
+if (false) window.claude.use('sample').then(f => { if (f) { sampleFn = f; render(); } }).catch(() => {});
+const fallback = setTimeout(() => { if (!mcp) sample(); }, 20000);
+if (false) {
+  window.claude.use('mcp').then(m => {
+    clearTimeout(fallback);
+    if (!m) { sample(); return; }
+    mcp = m;
+    if (!$('sample').hidden) { data.news.clear(); Object.keys(VIEWS_URL).forEach(k => { loaded.delete(k); if (k !== 'news') data[k] = []; }); $('sample').hidden = true; }
+    ensure(tab); render();
+  }).catch(() => { clearTimeout(fallback); sample(); });
+} else { clearTimeout(fallback); sample(); }
+}
+</script>
+</body>
+</html>
