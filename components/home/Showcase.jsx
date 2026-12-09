@@ -2,9 +2,9 @@
 import { useState } from 'react';
 
 const APPS = [
-  { id: 'news', name: 'AI Talk', note: 'My AI news feed, filled 3 times a day', src: '/news-demo/index.html', page: '/news', color: 'var(--sky)', bg: '#fff' },
-  { id: 'command', name: 'jnnyswrld', note: 'The planner I run my life from', src: '/command-demo/index.html', page: '/command', color: 'var(--pink)', bg: '#F4ECDD' },
-  { id: 'prep', name: 'Interview Coach', note: 'Rehearse answers until they sound like you', src: '/prep-demo/index.html', page: '/prep', color: 'var(--harbor)', bg: '#173a33' }
+  { id: 'news', name: 'AI Talk', note: 'My AI news feed, filled 3 times a day', label: 'daily 0.98', src: '/news-demo/index.html', page: '/news', color: 'var(--sky)', bg: '#fff' },
+  { id: 'command', name: 'jnnyswrld', note: 'The planner I run my life from', label: 'daily 0.97', src: '/command-demo/index.html', page: '/command', color: 'var(--pink)', bg: '#F4ECDD' },
+  { id: 'prep', name: 'Interview Coach', note: 'Rehearse answers until they sound like you', label: 'daily 0.96', src: '/prep-demo/index.html', page: '/prep', color: 'var(--harbor)', bg: '#173a33' }
 ];
 
 export default function Showcase() {
@@ -14,7 +14,7 @@ export default function Showcase() {
     <div className="show">
       <div className="showtabs" role="tablist" aria-label="Apps">
         {APPS.map((a) => (
-          <button key={a.id} role="tab" aria-selected={a.id === on} aria-controls="showpanel" onClick={() => setOn(a.id)} style={{ '--c': a.color }}>
+          <button key={a.id} data-label={a.label} className="lab" role="tab" aria-selected={a.id === on} aria-controls="showpanel" onClick={() => setOn(a.id)} style={{ '--c': a.color }}>
             <i aria-hidden="true" />
             <b>{a.name}</b>
             <span>{a.note}</span>

@@ -3,19 +3,20 @@ import { about, summary, experience, projects } from '@/lib/portfolio';
 import { EMAIL } from '@/lib/chatbot';
 import Hero from '@/components/home/Hero';
 import Showcase from '@/components/home/Showcase';
-import Experience from '@/components/home/Experience';
+import Releases from '@/components/home/Releases';
 
 const STATS = [
-  ['5', 'AI teams I’ve worked with, from Tesla to Meta'],
-  ['25', 'people on the vendor team I coordinated at Adept'],
-  ['3×', 'a day my news feed fills itself with AI news']
+  ['5', 'AI teams worked with', 'teams'],
+  ['25', 'people on a team I coordinated', 'team_size'],
+  ['3×', 'a day my news feed fills itself', 'pulls_per_day']
 ];
+const LABEL = { Work: 'work', 'Side project': 'side_project' };
 
 export default function Home() {
   const more = projects.filter((p) => p.tag === 'Work' || p.tag === 'Side project');
   return (
     <>
-      <Hero name={about.name} title={about.title} />
+      <Hero name={about.name} />
       <main className="wrap">
         <section aria-labelledby="apps">
           <h2 className="sec2" id="apps">Try my apps, right here</h2>
@@ -24,36 +25,44 @@ export default function Home() {
         </section>
 
         <section aria-labelledby="about">
-          <h2 className="sec2" id="about">A quick look at me</h2>
-          <div className="bento">
-            <div className="tile big spot"><p>{about.blurb}</p></div>
-            {STATS.map(([n, t]) => (
-              <div className="tile stat spot" key={t}><b>{n}</b><span>{t}</span></div>
-            ))}
-            {summary.map((f) => (
-              <div className="tile fact spot" key={f.label}><h3>{f.label}</h3><p>{f.text}</p></div>
-            ))}
+          <h2 className="sec2" id="about">Dataset card: me</h2>
+          <div className="dcard">
+            <div className="dmain">
+              <p className="dk">Description</p>
+              <p className="dblurb">{about.blurb}</p>
+            </div>
+            <div className="dside">
+              <div className="stats">
+                {STATS.map(([n, t, k]) => (
+                  <div className="stat lab" data-label={k} key={k}><b>{n}</b><span>{t}</span></div>
+                ))}
+              </div>
+              <dl className="dfields">
+                {summary.map((f) => (
+                  <div key={f.label} className="lab" data-label={f.label.toLowerCase().replace(' ', '_')}><dt>{f.label}</dt><dd>{f.text}</dd></div>
+                ))}
+              </dl>
+            </div>
           </div>
         </section>
 
         <section aria-labelledby="xp">
-          <h2 className="sec2" id="xp">Where I&apos;ve worked</h2>
-          <Experience items={experience} />
+          <h2 className="sec2" id="xp">jenny / releases</h2>
+          <p className="secsub">Every role shipped a new version of me. Tap a release to read its notes.</p>
+          <Releases items={experience} />
         </section>
 
         <section aria-labelledby="more">
           <h2 className="sec2" id="more">More I&apos;ve built</h2>
-          <div className="moregrid">
+          <div className="samples">
             {more.map((p) => (
-              <div className="tile spot" key={p.name}>
-                <span className="kind2">{p.tag === 'Work' ? 'At work' : 'Side project'}</span>
+              <div className="sample lab" data-label={`${LABEL[p.tag]} 0.9${p.name.length % 9}`} key={p.name}>
                 <h3>{p.name}</h3>
                 <p>{p.summary}</p>
                 <div className="chips">{p.stack.map((s) => <span key={s}>{s}</span>)}</div>
               </div>
             ))}
-            <Link href="/events" className="tile spot evt">
-              <span className="kind2">Public</span>
+            <Link href="/events" className="sample lab" data-label="public 0.99">
               <h3>Events Journal</h3>
               <p>Notes from AI meetups that become public write-ups when I flip one switch in Notion.</p>
               <span className="go2">Read the posts</span>
@@ -61,8 +70,9 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="cta spot" aria-labelledby="hello">
-          <h2 id="hello">Let&apos;s build something useful.</h2>
+        <section className="cta" aria-labelledby="hello">
+          <p className="meta"><span>next_release.md</span></p>
+          <h2 id="hello">Your team could ship <span className="bbox still"><span className="blab">v6.0</span>the next version</span> of me.</h2>
           <p>I love turning messy, repetitive work into AI tools people actually want to use.</p>
           <div className="row">
             <a className="btn primary" href={`mailto:${EMAIL}`}>Email me</a>

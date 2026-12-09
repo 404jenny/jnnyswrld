@@ -3,24 +3,16 @@ import { useEffect, useRef, useState } from 'react';
 import { starters, EMAIL } from '@/lib/chatbot';
 import { answer } from '@/lib/match';
 
-const WORDS = ['AI agents', 'news feeds', 'life planners', 'interview coaches', 'knowledge hubs'];
+const SKILLS = [['AI tools', 'skill 0.97'], ['agents', 'skill 0.96'], ['news feeds', 'project 0.98'], ['life planners', 'project 0.95'], ['interview coaches', 'project 0.94']];
 
-function useTyped(words) {
-  const [text, setText] = useState(words[0]);
+function useCycle(n, ms) {
+  const [i, setI] = useState(0);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let w = 0, i = words[0].length, del = true, t;
-    const tick = () => {
-      const word = words[w];
-      if (del) { i--; if (i <= 0) { del = false; w = (w + 1) % words.length; } }
-      else { i++; if (i >= words[w].length) { del = true; setText(words[w]); t = setTimeout(tick, 1800); return; } }
-      setText(words[w].slice(0, Math.max(i, 0)) || ' ');
-      t = setTimeout(tick, del ? 45 : 85);
-    };
-    t = setTimeout(tick, 2200);
-    return () => clearTimeout(t);
-  }, [words]);
-  return text;
+    const t = setInterval(() => setI((x) => (x + 1) % n), ms);
+    return () => clearInterval(t);
+  }, [n, ms]);
+  return i;
 }
 
 function withEmail(text) {
@@ -29,10 +21,15 @@ function withEmail(text) {
   return parts.flatMap((p, i) => (i ? [<a key={i} href={`mailto:${EMAIL}`}>{EMAIL}</a>, p] : [p]));
 }
 
-export default function Hero({ name, title }) {
-  const typed = useTyped(WORDS);
+function Box({ label, tone = '', children, delay = 0 }) {
+  return <span className={`bbox ${tone}`} style={{ animationDelay: `${delay}s` }}><span className="blab">{label}</span>{children}</span>;
+}
+
+export default function Hero({ name }) {
+  const k = useCycle(SKILLS.length, 2600);
   const [q, setQ] = useState('');
   const [chat, setChat] = useState(null);
+  const [pos, setPos] = useState(null);
   const ref = useRef(null);
 
   const ask = (text) => {
@@ -43,27 +40,35 @@ export default function Hero({ name, title }) {
     setQ('');
   };
   const move = (e) => {
+    if (e.pointerType !== 'mouse') return;
     const r = ref.current.getBoundingClientRect();
-    ref.current.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    ref.current.style.setProperty('--my', `${e.clientY - r.top}px`);
+    setPos({ x: Math.round(e.clientX - r.left), y: Math.round(e.clientY - r.top) });
   };
 
   return (
-    <header className="h3" ref={ref} onPointerMove={move}>
-      <div className="wrap h3in">
-        <p className="pill"><i aria-hidden="true" />Hi, I&apos;m {name}, a self-taught {title}</p>
+    <header className="hl" ref={ref} onPointerMove={move} onPointerLeave={() => setPos(null)}>
+      {pos && (
+        <div className="xhair" aria-hidden="true">
+          <i className="xv" style={{ left: pos.x }} />
+          <i className="xh" style={{ top: pos.y }} />
+          <b style={{ left: pos.x + 10, top: pos.y + 10 }}>x {pos.x} y {pos.y}</b>
+        </div>
+      )}
+      <div className="wrap hlin">
+        <div className="meta"><span>jnnyswrld.jpg</span><span>3 objects found</span></div>
         <h1>
-          I build <span className="typed" aria-hidden="true">{typed}</span>
-          <span className="sr">AI tools</span>
-          <br />that people actually use.
+          <Box label="person 0.99" delay={0.2}>{name}</Box> builds{' '}
+          <Box label={SKILLS[k][1]} delay={0.45}><span key={k} className="swap">{SKILLS[k][0]}</span></Box>{' '}
+          people actually <Box label="verb 0.94" tone="sky" delay={0.7}>use</Box>
         </h1>
-        <p className="h3sub">Ask me anything below, try my apps live, or scroll for the story.</p>
+        <p className="hlsub">Self-taught AI engineer. I started out labeling data for AI models, and now I build the AI. Hover anything to see its label.</p>
 
-        <div className="askhero">
+        <div className="query">
+          <p className="qlab">ask_jenny( )</p>
           <form onSubmit={(e) => { e.preventDefault(); ask(q); }}>
             <label htmlFor="heroask" className="sr">Ask about Jenny</label>
             <input id="heroask" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask about my experience, projects or skills" maxLength={300} autoComplete="off" />
-            <button type="submit" disabled={!q.trim()}>Ask</button>
+            <button type="submit">Ask</button>
           </form>
           {chat && (
             <div className="answer" aria-live="polite">
