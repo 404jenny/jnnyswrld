@@ -6,7 +6,7 @@ import { answer } from '@/lib/match';
 
 const HELLO = {
   from: 'bot',
-  text: 'Hi! I can answer questions about Jenny’s experience, projects and skills. What would you like to know?',
+  text: 'Hi, I’m Jenny! Ask me anything about my work, projects or experience. What do you want to know?',
   next: starters
 };
 
@@ -50,7 +50,7 @@ export default function AskJenny() {
       {open && (
         <section className="askbox" role="dialog" aria-label="Ask about Jenny">
           <header>
-            <div><b>Ask about Jenny</b><span>Answers come only from info Jenny wrote</span></div>
+            <div><b>Ask about Jenny</b><span>Scripted answers, in my own words</span></div>
             <button className="x" aria-label="Close chat" onClick={() => setOpen(false)}>×</button>
           </header>
           <div className="log" ref={logRef} aria-live="polite">
