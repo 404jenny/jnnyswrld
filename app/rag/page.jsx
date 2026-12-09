@@ -12,6 +12,7 @@ const BUILT = [
   ['Site audit and tiers', 'I went through every SharePoint site one by one. Approved content goes to everyone, restricted content only to listed roles, and off-limits content like payroll and IT credentials is never indexed.'],
   ['Role-based access (RBAC)', 'The access grid is the RBAC setting. Change it and the answers change. Getting this right was most of the real work.'],
   ['Learned on the job', 'I’d used ChatGPT, but never in an enterprise setting. I ramped up through research and OpenAI Academy tutorials while building it.'],
+  ['Layers of protection', 'Near the end of the two-month project, Microsoft Copilot released a security feature that recognizes each user’s role and filters out data they shouldn’t see. I added it as another layer as soon as it launched.'],
   ['Tested before launch', 'Every layer was tested before company-wide rollout. Here, leak tests ask questions as each role and fail if restricted content leaks or the right content gets over-blocked.']
 ];
 
