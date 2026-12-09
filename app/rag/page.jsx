@@ -34,7 +34,7 @@ export default function Rag() {
         ))}
       </div>
       <h2 className="sec">What it shows</h2>
-      <div className="parts three">
+      <div className="parts">
         {BUILT.map(([t, d]) => (
           <section className="panel" key={t}><h3>{t}</h3><p>{d}</p></section>
         ))}
