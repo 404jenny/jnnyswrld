@@ -35,8 +35,8 @@ export default function Cover({ event, wide = false }) {
       <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <rect width="800" height="450" fill={color} fillOpacity="0.12" />
         {shapes}
-        <text x="44" y="300" fontFamily="Inter, sans-serif" fontWeight="700" fontSize="22" fill={color} letterSpacing="2">{(event.type || 'Event').toUpperCase()}</text>
-        {d && <text x="40" y="392" fontFamily="'Plus Jakarta Sans', Inter, sans-serif" fontWeight="800" fontSize="76" fill={color}>{`${MON[d.getMonth()]} ${d.getDate()}`}</text>}
+        <text x="44" y="300" fontFamily="Figtree, sans-serif" fontWeight="700" fontSize="22" fill={color} letterSpacing="2">{(event.type || 'Event').toUpperCase()}</text>
+        {d && <text x="40" y="392" fontFamily="Unbounded, Figtree, sans-serif" fontWeight="800" fontSize="76" fill={color}>{`${MON[d.getMonth()]} ${d.getDate()}`}</text>}
       </svg>
     </div>
   );

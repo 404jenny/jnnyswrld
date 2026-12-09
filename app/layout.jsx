@@ -13,14 +13,14 @@ export default function RootLayout({ children }) {
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body>
         <nav className="nav">
           <div className="wrap navin">
             <Link href="/" className="logo"><i />JNNYSWRLD</Link>
             <div className="navlinks">
-              <Link href="/#experience">Work</Link>
+              <Link href="/#work">Work</Link>
               <Link href="/news">News</Link>
               <Link href="/events">Events</Link>
               <Link href="/command">Command</Link>
@@ -30,7 +30,10 @@ export default function RootLayout({ children }) {
         </nav>
         {children}
         <footer className="foot">
-          <div className="wrap">Built with Notion, Claude and Next.js · <a href="https://github.com/404jenny">GitHub</a></div>
+          <div className="wrap">
+            <p className="fbig">Thanks for visiting my world.</p>
+            <p>Built with Notion, Claude and Next.js. Code on <a href="https://github.com/404jenny">GitHub</a>.</p>
+          </div>
         </footer>
         <AskJenny />
       </body>
