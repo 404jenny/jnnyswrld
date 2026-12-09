@@ -20,8 +20,14 @@ export default function Home() {
       <main className="wrap">
         <section aria-labelledby="portals">
           <h2 className="sec2" id="portals">Step into my projects</h2>
-          <p className="secsub">Each one opens its own page with the story behind it and a live demo you can click around in.</p>
+          <p className="secsub">Tap one to step inside: the story behind it, plus a live demo.</p>
           <Portals />
+        </section>
+
+        <section aria-labelledby="xp">
+          <h2 className="sec2" id="xp">jenny / releases</h2>
+          <p className="secsub">Every role shipped a new version of me. Tap a release to read its notes.</p>
+          <Releases items={experience} />
         </section>
 
         <section aria-labelledby="about">
@@ -46,31 +52,13 @@ export default function Home() {
           </div>
         </section>
 
-        <section aria-labelledby="xp">
-          <h2 className="sec2" id="xp">jenny / releases</h2>
-          <p className="secsub">Every role shipped a new version of me. Tap a release to read its notes.</p>
-          <Releases items={experience} />
-        </section>
-
-        <section aria-labelledby="more">
-          <h2 className="sec2" id="more">More I&apos;ve built</h2>
-          <div className="samples">
-            {more.map((p) => {
-              const body = (
-                <>
-                  <h3>{p.name}</h3>
-                  <p>{p.summary}</p>
-                  <div className="chips">{p.stack.map((s) => <span key={s}>{s}</span>)}</div>
-                  {p.href && <span className="go2">Try the demo</span>}
-                </>
-              );
-              const lab = `${LABEL[p.tag]} 0.9${p.name.length % 9}`;
-              return p.href
-                ? <Link href={p.href} className="sample lab" data-label={lab} key={p.name}>{body}</Link>
-                : <div className="sample lab" data-label={lab} key={p.name}>{body}</div>;
-            })}
-
-          </div>
+        <section className="morestrip" aria-labelledby="more">
+          <h2 id="more">Also built</h2>
+          <ul>
+            {more.map((p) => (
+              <li key={p.name}><b>{p.name}</b><span>{p.summary}</span></li>
+            ))}
+          </ul>
         </section>
 
         <section className="cta" aria-labelledby="hello">
