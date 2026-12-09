@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { starters } from '@/lib/chatbot';
+import { starters, EMAIL } from '@/lib/chatbot';
 import { answer } from '@/lib/match';
 
 const HELLO = {
@@ -8,6 +8,13 @@ const HELLO = {
   text: 'Hi! I can answer questions about Jenny’s experience, projects and skills. What would you like to know?',
   next: starters
 };
+
+// Turns the email address in an answer into a tappable link.
+function withEmail(text) {
+  const parts = text.split(EMAIL);
+  if (parts.length === 1) return text;
+  return parts.flatMap((p, i) => (i ? [<a key={i} href={`mailto:${EMAIL}`}>{EMAIL}</a>, p] : [p]));
+}
 
 export default function AskJenny() {
   const [open, setOpen] = useState(false);
@@ -44,7 +51,7 @@ export default function AskJenny() {
             <button className="x" aria-label="Close chat" onClick={() => setOpen(false)}>×</button>
           </header>
           <div className="log" ref={logRef} aria-live="polite">
-            {msgs.map((m, i) => <p key={i} className={m.from}>{m.text}</p>)}
+            {msgs.map((m, i) => <p key={i} className={m.from}>{withEmail(m.text)}</p>)}
           </div>
           {last.next && (
             <div className="sugs">
