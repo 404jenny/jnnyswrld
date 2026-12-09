@@ -1,30 +1,47 @@
 import Link from 'next/link';
-
-const SECTIONS = [
-  { href: '/work', n: '01', title: 'Work', text: 'Portfolio: the AI systems I build at work and on my own.' },
-  { href: '/news', n: '02', title: 'AI News Feed', text: 'How I keep up with AI: automated pulls, explained plainly and technically.', demo: true },
-  { href: '/events', n: '03', title: "What I've learned at AI events", text: 'Write-ups from the meetups, demo nights and panels I attend.' },
-  { href: '/command', n: '04', title: 'Command Center', text: 'Goals, tasks, habits and weekly reviews in one system.', demo: true },
-  { href: '/prep', n: '05', title: 'Interview Prep', text: 'Question bank, STAR outlines and timed practice.', demo: true }
-];
+import { about, experience, projects } from '@/lib/portfolio';
 
 export default function Home() {
   return (
     <main className="wrap">
       <header className="intro hero">
-        <h1>JNNYSWRLD: my AI operating system</h1>
-        <p>How I use AI every day and at work. One Notion workspace is the source of truth, and each project here is a window into it.</p>
+        <span className="tag">JNNYSWRLD</span>
+        <h1>Hi, I'm {about.name}. I build AI systems that people use every day.</h1>
+        <p>{about.blurb}</p>
+        <div className="row">
+          <a className="btn primary" href="#projects">See my work</a>
+          {about.links.map((l) => <a key={l.href} className="btn" href={l.href}>{l.label}</a>)}
+        </div>
       </header>
-      <div className="pgrid home">
-        {SECTIONS.map((s) => (
-          <Link key={s.href} href={s.href} className="panel link">
-            <span className="num">{s.n}</span>
-            <h3>{s.title}</h3>
-            <p>{s.text}</p>
-            <span className="go">{s.demo ? 'Try the demo →' : 'Open →'}</span>
-          </Link>
-        ))}
+
+      <h2 className="sec" id="projects">Projects</h2>
+      <div className="pgrid">
+        {projects.map((p) => {
+          const body = (
+            <>
+              <span className="tag">{p.tag}</span>
+              <h3>{p.name}</h3>
+              <p>{p.summary}</p>
+              <div className="chips">{p.stack.map((s) => <span key={s}>{s}</span>)}</div>
+              {p.href && <span className="go">{p.href === '/events' ? 'Read the posts →' : 'Try the demo →'}</span>}
+            </>
+          );
+          return p.href
+            ? <Link key={p.name} href={p.href} className="panel link">{body}</Link>
+            : <div key={p.name} className="panel">{body}</div>;
+        })}
       </div>
+
+      <h2 className="sec" id="experience">Experience</h2>
+      <ol className="timeline">
+        {experience.map((e) => (
+          <li key={e.org}>
+            <h3>{e.org}</h3>
+            <div className="by">{e.role}</div>
+            <p>{e.summary}</p>
+          </li>
+        ))}
+      </ol>
     </main>
   );
 }
