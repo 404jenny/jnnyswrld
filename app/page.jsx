@@ -7,7 +7,7 @@ import Releases from '@/components/home/Releases';
 const STATS = [
   ['300+', 'of 2,000+ SharePoint sites audited before shipping company-wide', 'sites_audited'],
   ['25', 'annotators I led at Adept', 'team_size'],
-  ['5', 'AI teams I’ve worked on, from Tesla to Meta', 'teams']
+  ['5', 'companies where I’ve worked on AI, from Tesla to ATS', 'teams']
 ];
 const LABEL = { Work: 'work', 'Side project': 'side_project' };
 
@@ -76,7 +76,7 @@ export default function Home() {
 
         <section className="cta" aria-labelledby="hello">
           <p className="meta"><span>epoch_6.yaml</span><span>status: awaiting data</span></p>
-          <h2 id="hello">Your team could ship <span className="bbox still"><span className="blab">epoch 6</span>the next version</span> of me.</h2>
+          <h2 id="hello">Your team could train <span className="bbox still"><span className="blab">epoch 6</span>the next version</span> of me.</h2>
           <p>I love finding new ways to use AI and helping people get more done with it.</p>
           <p className="ctanote">Want my resume? Email me or send me a message on LinkedIn and I’ll share it.</p>
           <div className="row">
