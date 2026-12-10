@@ -87,8 +87,16 @@ export async function GET(req) {
   if (limited(ip)) return Response.json({ configured: true, limited: true });
   const q = new URL(req.url).searchParams.get('q');
   if (q) {
-    const answer = await reply(key, [{ role: 'user', content: q.slice(0, MAX_CHARS) }]);
-    return Response.json({ q, answer, fallback: !answer });
+    // Optional ?prev= runs a two-question conversation, to check follow-ups.
+    const prev = new URL(req.url).searchParams.get('prev');
+    const convo = [];
+    if (prev) {
+      const first = await reply(key, [{ role: 'user', content: prev.slice(0, MAX_CHARS) }]);
+      convo.push({ role: 'user', content: prev.slice(0, MAX_CHARS) }, { role: 'assistant', content: first || '' });
+    }
+    convo.push({ role: 'user', content: q.slice(0, MAX_CHARS) });
+    const answer = await reply(key, convo);
+    return Response.json({ conversation: [...convo, { role: 'assistant', content: answer }], fallback: !answer });
   }
   const auth = { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
   let available = null;
