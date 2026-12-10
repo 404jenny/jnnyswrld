@@ -6,7 +6,7 @@ import { buildSystem } from '@/lib/knowledge';
 export const runtime = 'nodejs';
 
 // Each model has its own free quota, so busy models hand off to the next one.
-const MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant'];
+const MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
 const MAX_TURNS = 6; // recent messages sent for context
 const MAX_CHARS = 400; // per message
 const PER_VISITOR = 15; // questions per visitor per hour
@@ -23,6 +23,35 @@ function limited(ip) {
 }
 
 // Logs only the outcome (never the visitor's words) so the setup can be checked in Vercel's logs.
+
+async function reply(key, clean) {
+  const users = clean.filter((m) => m.role === 'user').map((m) => m.content);
+  const system = buildSystem(users[users.length - 1], users[users.length - 2]);
+  for (const model of MODELS) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 15000);
+    try {
+      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model, messages: [{ role: 'system', content: system }, ...clean], temperature: 0.5, max_tokens: 700, reasoning_effort: 'low' }),
+        signal: ctrl.signal
+      });
+      clearTimeout(t);
+      if (!r.ok) { console.log(JSON.stringify({ chat: r.status === 429 ? 'busy' : 'error', model, status: r.status })); continue; }
+      const data = await r.json();
+      const answer = data?.choices?.[0]?.message?.content?.trim();
+      if (!answer) { console.log(JSON.stringify({ chat: 'empty', model })); continue; }
+      console.log(JSON.stringify({ chat: 'ok', model }));
+      return answer;
+    } catch {
+      clearTimeout(t);
+      console.log(JSON.stringify({ chat: 'timeout', model }));
+    }
+  }
+  return null;
+}
+
 const fallback = (status, reason) => {
   console.log(JSON.stringify({ chat: 'fallback', reason }));
   return Response.json({ fallback: true, reason }, { status });
@@ -44,38 +73,9 @@ export async function POST(req) {
     .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_CHARS) }));
   if (!clean.length || clean[clean.length - 1].role !== 'user') return fallback(400, 'bad_request');
 
-  const users = clean.filter((m) => m.role === 'user').map((m) => m.content);
-  const system = buildSystem(users[users.length - 1], users[users.length - 2]);
-
-  for (const model of MODELS) {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 12000);
-    try {
-      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model,
-          messages: [{ role: 'system', content: system }, ...clean],
-          temperature: 0.4,
-          max_tokens: 280,
-          ...(model.startsWith('openai/') ? { reasoning_effort: 'low', max_tokens: 600 } : {})
-        }),
-        signal: ctrl.signal
-      });
-      clearTimeout(t);
-      if (r.status === 429 || r.status >= 500) { console.log(JSON.stringify({ chat: 'busy', model, status: r.status })); continue; } // try the next model
-      if (!r.ok) { console.log(JSON.stringify({ chat: 'error', model, status: r.status })); continue; } // try the next model
-      const data = await r.json();
-      const answer = data?.choices?.[0]?.message?.content?.trim();
-      if (!answer) { console.log(JSON.stringify({ chat: 'empty', model })); continue; }
-      console.log(JSON.stringify({ chat: 'ok', model }));
-      return Response.json({ answer });
-    } catch {
-      clearTimeout(t);
-    }
-  }
-  return fallback(503, 'unavailable');
+  const answer = await reply(key, clean);
+  if (!answer) return fallback(503, 'unavailable');
+  return Response.json({ answer });
 }
 
 // Health check: which models this key can use, and whether each one answers.
@@ -85,6 +85,11 @@ export async function GET(req) {
   if (!key) return Response.json({ configured: false });
   const ip = (req.headers.get('x-forwarded-for') || 'local').split(',')[0].trim();
   if (limited(ip)) return Response.json({ configured: true, limited: true });
+  const q = new URL(req.url).searchParams.get('q');
+  if (q) {
+    const answer = await reply(key, [{ role: 'user', content: q.slice(0, MAX_CHARS) }]);
+    return Response.json({ q, answer, fallback: !answer });
+  }
   const auth = { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
   let available = null;
   try {
