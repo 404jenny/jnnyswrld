@@ -1,27 +1,36 @@
-# JNNYSWRLD
+# JNNYTRNG
 
-My personal AI operating system: how I use AI every day and at work.
+My portfolio as an AI builder focused on AI solutions and enablement. Live at **[jnnytrng.vercel.app](https://jnnytrng.vercel.app)**.
 
-Notion is the single source of truth. Private tools run as Claude artifacts on live Notion data; this Next.js site is the public window.
+## What's on the site
 
-## Sections
+- **Project pages with live demos**, each rebuilt with fictional data so nothing confidential leaves work:
+  - `/rag`: a role-aware SharePoint agent, the one I shipped company-wide at work. Switch who's signed in to see the answers change, edit access settings, and run the leak tests.
+  - `/bids`: the Bid Opportunity Reviewer. It reads a sample inbox, filters out the noise, and ranks bids with advice for the sales manager. Includes a scoring rubric and a 10-bid eval.
+  - `/news`: AI Talk, my AI news feed.
+  - `/command`: jnnyswrld, the planner I run my life from.
+  - `/prep`: Interview Coach, a rehearsal app for STAR stories.
+- **Work history** written as release notes, plus skills and a short "why I do this".
+- **A chatbot** that answers questions about my work in my own words. It's scripted keyword matching, not an AI model, so its answers are always accurate.
+- **Events** (`/events`): write-ups from AI meetups, published from Notion.
 
-- **Events** (`/events`): write-ups from AI meetups, demo nights and panels.
+## How it's built
 
-## How privacy works
+- Next.js on Vercel. Each demo is a standalone HTML page in `public/*-demo/` that runs entirely in the browser.
+- Site content lives in `lib/portfolio.js`; the chatbot's answers live in `lib/chatbot.js`.
+- I build with Claude and learn by working through the code until I understand it.
 
-- The site reads Notion with an integration that can see only the Events database.
-- It queries only rows with **Public** checked, and only public fields: event, date, type, host, topics, key takeaways and the "Write-up draft" section of the page.
-- Private fields (my own take, full notes, the LinkedIn draft) are never requested.
+## Privacy
+
+- The Events page reads Notion through an integration that can see only the Events database, and only rows marked **Public**. Private fields are never requested.
 - The Notion token lives in the `NOTION_TOKEN` environment variable on Vercel, never in this repo.
-
-## Stack
-
-Notion · Claude · Next.js · Vercel · GitHub
+- Demos use fictional companies, people and data.
 
 ## Run locally
 
 ```bash
 npm install
-NOTION_TOKEN=your-integration-secret npm run dev
+npm run dev
 ```
+
+Add `NOTION_TOKEN=your-integration-secret` to load event write-ups locally.
