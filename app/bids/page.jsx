@@ -23,10 +23,10 @@ export default function Bids() {
         <h1>Bid Opportunity Reviewer, my bid-screening agent</h1>
         <p>An agent I built at work for a building automation company. It finds the bids worth chasing in a busy inbox and tells sales why, so nobody wastes time on the wrong ones.</p>
       </header>
-      <DemoNote>Live demo with a fictional company and fictional bids. Press Run agent, open a score to see its evidence, tune the rubric, and check the eval. Nothing is saved.</DemoNote>
+      <DemoNote>Live demo with a fictional company and fictional bids. Ask it to review the inbox, tap a score to see its evidence, then tune the rubric and check the eval in the sidebar. Nothing is saved.</DemoNote>
       <div className="demoframe">
         <div className="demobar"><i /><i /><i /><span>Bid Opportunity Reviewer</span><a href="/bids-demo/index.html" target="_blank" rel="noopener">Open full screen ↗</a></div>
-        <iframe src="/bids-demo/index.html" title="Bid Opportunity Reviewer demo with fictional bids" loading="lazy" style={{ background: '#f4f7fb' }} />
+        <iframe src="/bids-demo/index.html" title="Bid Opportunity Reviewer demo with fictional bids" loading="lazy" style={{ background: '#ffffff' }} />
       </div>
       <h2 className="sec">What it does</h2>
       <div className="parts">

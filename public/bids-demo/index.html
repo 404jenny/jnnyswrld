@@ -1,118 +1,175 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bid Opportunity Reviewer, demo</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#f4f7fb;--grid:rgba(31,95,174,.07);--ink:#10243f;--mute:#506279;--line:#c9d6e6;--blue:#1f5fae;--card:#fff;--bid:#1f7a4d;--con:#a86400;--no:#8a4a3f;--scam:#b3261e;--mono:"IBM Plex Mono",ui-monospace,monospace}
+:root{--bg:#fff;--side:#f7f7f8;--ink:#1f2328;--mute:#5d6470;--faint:#6b7280;--line:#e5e7eb;--bubble:#f1f2f4;--acc:#1f5fae;--bid:#1f7a4d;--con:#a86400;--no:#7a5249;--scam:#b3261e;--focus:#2563eb}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
-button,input{font:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.wrap{max-width:1100px;margin:0 auto;padding:22px max(3vw,14px) 60px}
-.note{font-size:13px;color:var(--mute);border:1px dashed var(--line);background:#fff;padding:8px 12px;margin:0 0 18px}
-header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:14px}
-.top h1{margin:0;font-size:clamp(24px,3.4vw,34px);line-height:1.15;letter-spacing:-.01em}
-.top p{margin:4px 0 0;color:var(--mute)}
-.co{font:600 12px var(--mono);color:var(--blue);margin:0 0 6px}
-.run{display:flex;gap:8px;flex-wrap:wrap}
-.btn{border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:600;padding:10px 18px;min-height:44px}
-.btn.ghost{background:#fff;color:var(--ink)}
-.btn:disabled{opacity:.5;cursor:default}
-.status{font:500 13px var(--mono);color:var(--blue);margin:14px 0 0;min-height:20px}
-.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 0}
-.stages div{border:1px solid var(--line);background:#fff;padding:8px 10px;font-size:13px;color:var(--mute)}
-.stages b{display:block;font:600 12px var(--mono);color:var(--mute)}
-.stages .on{border-color:var(--blue);color:var(--ink)}.stages .on b{color:var(--blue)}
-.stages .done{border-color:var(--bid);color:var(--ink)}.stages .done b{color:var(--bid)}
-.tabs{display:flex;gap:4px;margin:22px 0 0;border-bottom:1px solid var(--line)}
-.tabs button{border:1px solid transparent;border-bottom:0;background:none;padding:10px 16px;font-weight:600;color:var(--mute);min-height:44px;margin-bottom:-1px}
-.tabs button[aria-selected=true]{background:#fff;border-color:var(--line);color:var(--ink)}
-.tabs small{font:500 12px var(--mono);margin-left:6px;color:var(--blue)}
-.panel{background:#fff;border:1px solid var(--line);border-top:0;padding:16px}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;left:-9999px}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);height:100vh}
+.side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:12px 10px;gap:4px;overflow:auto}
+.ws{display:flex;align-items:center;gap:9px;padding:6px 8px 12px;font-weight:600;font-size:14px}
+.ws i{width:26px;height:26px;border-radius:7px;background:#1f2328;color:#fff;display:grid;place-items:center;font:700 13px/1 system-ui;font-style:normal}
+.ws small{display:block;font-weight:400;color:var(--faint);font-size:12px}
+.newchat{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font-weight:500;margin-bottom:10px}
+.grp{font-size:12px;color:var(--faint);padding:10px 8px 4px;font-weight:500}
+.nav{display:flex;align-items:center;gap:9px;border:0;background:none;border-radius:8px;padding:8px;text-align:left;width:100%;color:var(--ink)}
+.nav:hover{background:#ececee}
+.nav[aria-current=page]{background:#e6e7ea;font-weight:600}
+.nav .ic{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:12px;flex:none;background:#e1eaf6;color:var(--acc);font-weight:700}
+.nav .ic.g{background:#e6e7ea;color:var(--mute)}
+.nav small{margin-left:auto;font-size:12px;color:var(--mute);font-weight:500}
+.me{margin-top:auto;border-top:1px solid var(--line);padding:12px 6px 2px}
+.who{display:flex;align-items:center;gap:9px;font-weight:500}
+.who small{display:block;font-weight:400;color:var(--faint);font-size:12px}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;flex:none;background:#3f5f86}
+.conn{margin:10px 0 0;font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.conn i{width:7px;height:7px;border-radius:50%;background:var(--bid)}
+.main{display:flex;flex-direction:column;height:100vh;min-height:0}
+.top{display:flex;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid var(--line);min-height:52px}
+.top b{font-size:16px}
+.pill{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.pill i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--bid);margin-right:6px}
+.top .demo{margin-left:auto;font-size:12px;color:var(--faint);white-space:nowrap}
+.view{flex:1;overflow:auto;min-height:0}
+.col{max-width:800px;margin:0 auto;padding:22px 18px 30px}
+.hello{text-align:center;padding:36px 0 10px}
+.bot{width:48px;height:48px;border-radius:14px;background:#e1eaf6;color:var(--acc);display:grid;place-items:center;margin:0 auto 12px;font-size:22px;font-weight:700}
+.hello h1{font-size:24px;margin:0 0 6px}
+.hello p{margin:0 auto;color:var(--mute);max-width:54ch}
+.starters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:24px 0 0}
+.starters button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;text-align:left;min-height:58px;line-height:1.35}
+.starters button:hover{background:var(--side)}
+.msg{margin:0 0 22px}
+.msg.u{display:flex;justify-content:flex-end}
+.msg.u div{background:var(--bubble);border-radius:18px;padding:10px 16px;max-width:75%}
+.msg.a{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px}
+.msg.a .bot{width:30px;height:30px;border-radius:9px;font-size:14px;margin:0}
+.msg.a > div > p{margin:0 0 10px}
+/* tool call */
+.tool{border:1px solid var(--line);border-radius:12px;margin:0 0 14px;overflow:hidden}
+.tool summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:13px;color:var(--mute);font-weight:500;background:#fcfcfd}
+.tool summary::-webkit-details-marker{display:none}
+.tool summary::before{content:"▸";transition:transform .15s}
+.tool[open] summary::before{transform:rotate(90deg)}
+.tool summary b{color:var(--ink);font-weight:600}
+.spin{width:12px;height:12px;border:2px solid #c9d6e6;border-top-color:var(--acc);border-radius:50%;animation:sp .8s linear infinite}
+.tick{color:var(--bid);font-weight:700}
+@keyframes sp{to{transform:rotate(360deg)}}
+.stages{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--faint)}
+.stages span{padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.stages .on{color:var(--acc);border-color:var(--acc)}.stages .done{color:var(--bid);border-color:#bfe0cc;background:#f1f9f4}
+.inbox{border-top:1px solid var(--line);max-height:250px;overflow:auto}
+.ibar{display:flex;justify-content:space-between;padding:6px 12px;font-size:12px;color:var(--faint);background:#f4f7fb;border-bottom:1px solid var(--line)}
 .mail{list-style:none;margin:0;padding:0}
-.mail li{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 8px;border-bottom:1px solid #e6edf5;font-size:15px;transition:background .15s,opacity .3s}
+.mail li{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 12px;border-bottom:1px solid #f0f2f5;font-size:13px;transition:background .15s,opacity .3s}
 .mail .fr{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mail .sj{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
-.mail .tg{font:600 11px var(--mono);padding:3px 7px;white-space:nowrap}
+.mail .tg{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;white-space:nowrap}
 .mail li.skim{background:#e8f0fb}
-.mail li.noise{opacity:.42}.mail li.noise .sj,.mail li.noise .fr{text-decoration:line-through}
+.mail li.noise{opacity:.45}.mail li.noise .sj,.mail li.noise .fr{text-decoration:line-through}
 .mail li.noise .tg{border:1px solid var(--line);color:var(--mute)}
-.mail li.opp{background:#eef7f1}.mail li.opp .tg{background:var(--bid);color:#fff}
-.sum{display:flex;flex-wrap:wrap;gap:8px 18px;font:500 13px var(--mono);color:var(--mute);margin:0 0 14px}
-.sum b{color:var(--ink)}
-.layout{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:18px;align-items:start}
-.rubric{border:1px solid var(--line);padding:14px;position:sticky;top:12px;background:#fbfcfe}
-.rubric h2{font-size:16px;margin:0 0 4px}
-.rubric p{font-size:13px;color:var(--mute);margin:0 0 12px}
-.rubric label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:14px;font-weight:500;margin:0 0 12px}
-.rubric input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--blue)}
-.rubric output{font:600 13px var(--mono);color:var(--blue)}
-.rubric .chk{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:14px}
-.rubric .chk input{margin-top:4px;accent-color:var(--blue);width:18px;height:18px}
-.reset{border:0;background:none;color:var(--blue);font-weight:600;padding:4px 0;font-size:14px}
-.cards{display:grid;gap:14px}
-.card{border:1px solid var(--line);background:#fff;padding:16px 16px 14px;position:relative}
-.card.scam{border-color:#e7b9b5;background:#fffafa}
-.chead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start}
-.rank{font:600 13px var(--mono);color:var(--mute);padding-top:4px}
-.card h3{margin:0;font-size:18px;line-height:1.3}
-.card .ms{margin:2px 0 0;font-size:14px;color:var(--mute)}
-.stamp{font:700 13px var(--mono);letter-spacing:.04em;text-transform:uppercase;border:2.5px solid currentColor;padding:4px 9px;transform:rotate(-4deg);white-space:nowrap}
-.stamp.bid{color:var(--bid)}.stamp.consider{color:var(--con)}.stamp.nobid{color:var(--no)}.stamp.scam{color:var(--scam);border-style:dashed}
-.facts{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 13px var(--mono);color:var(--mute);margin:10px 0 0}
+.mail li.opp{background:#f1f9f4}.mail li.opp .tg{background:var(--bid);color:#fff}
+.status{padding:7px 12px;font-size:12px;color:var(--acc);border-top:1px solid var(--line)}
+/* report */
+.sum{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.sum span{font-size:13px;border-radius:999px;padding:2px 10px;border:1px solid var(--line)}
+.cards{display:grid;gap:10px}
+.card{border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px}
+.card.scam{border-color:#f0cfcb;background:#fffafa}
+.chead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+.card h3{margin:0;font-size:16px;line-height:1.3}
+.card .ms{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.badge.bid{background:#e3f3ea;color:var(--bid)}.badge.consider{background:#fdf1dd;color:var(--con)}.badge.nobid{background:#f1ece9;color:var(--no)}.badge.scam{background:#fbe5e3;color:var(--scam)}
+.facts{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:8px 0 0}
 .facts b{color:var(--ink)}
-.flags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.flags span{font:600 11px var(--mono);border:1px solid var(--scam);color:var(--scam);padding:2px 6px}
-.crit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0 0}
-.crit button{border:1px solid var(--line);background:#fbfcfe;text-align:left;padding:7px 8px;font-size:12px;color:var(--mute);min-height:44px}
-.crit button b{display:block;font:600 15px var(--mono);color:var(--ink)}
-.crit button i{display:block;height:4px;background:#e3eaf3;margin-top:5px}
-.crit button i::after{content:"";display:block;height:100%;width:var(--w);background:var(--blue)}
-.crit button[aria-pressed=true]{border-color:var(--blue);background:#e8f0fb}
-.ev{margin:10px 0 0;border-left:3px solid var(--blue);background:#f6f9fd;padding:10px 12px;font-size:14px}
+.flags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.flags span{font-size:11px;font-weight:600;border:1px solid var(--scam);color:var(--scam);padding:1px 7px;border-radius:999px}
+.crit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 0}
+.crit button{border:1px solid var(--line);background:#fafbfc;border-radius:8px;text-align:left;padding:6px 8px;font-size:12px;color:var(--mute);min-height:44px}
+.crit button b{display:block;font-size:14px;color:var(--ink)}
+.crit button i{display:block;height:3px;border-radius:2px;background:#e3eaf3;margin-top:4px}
+.crit button i::after{content:"";display:block;height:100%;border-radius:2px;width:var(--w);background:var(--acc)}
+.crit button[aria-pressed=true]{border-color:var(--acc);background:#eef4fc}
+.ev{margin:8px 0 0;border-left:3px solid var(--acc);background:#f6f9fd;border-radius:0 8px 8px 0;padding:8px 12px;font-size:13px}
 .ev p{margin:0 0 4px;color:var(--mute)}
 .ev mark{background:#fff1b8;color:var(--ink);padding:1px 2px}
-.ev .evl{font:600 12px var(--mono);color:var(--blue);margin-bottom:6px}
-.adv{margin:12px 0 0;padding:10px 12px;background:#f2f5f9;font-size:14px}
-.adv b{display:block;font:600 12px var(--mono);color:var(--blue);margin-bottom:2px}
-.evalt{width:100%;border-collapse:collapse;font-size:14px}
-.evalt th,.evalt td{text-align:left;padding:9px 8px;border-bottom:1px solid #e6edf5}
-.evalt th{font:600 12px var(--mono);color:var(--mute)}
+.ev .evl{font-size:12px;font-weight:600;color:var(--acc)}
+.adv{margin:10px 0 0;padding:9px 12px;background:#f4f6f9;border-radius:10px;font-size:14px}
+.adv b{display:block;font-size:12px;color:var(--acc);margin-bottom:2px}
+.after{margin:12px 0 0;color:var(--mute);font-size:14px}
+/* settings / eval */
+.adm h1{font-size:20px;margin:0 0 4px}
+.adm .lead{color:var(--mute);margin:0 0 16px;max-width:64ch}
+.rubric{border:1px solid var(--line);border-radius:14px;padding:16px;max-width:520px}
+.rubric label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:14px;font-weight:500;margin:0 0 14px}
+.rubric input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc)}
+.rubric output{font-weight:700;color:var(--acc)}
+.rubric .chk{display:flex;gap:8px;align-items:flex-start;font-weight:400}
+.rubric .chk input{margin-top:4px;accent-color:var(--acc);width:18px;height:18px}
+.reset{border:0;background:none;color:var(--acc);font-weight:600;padding:4px 0;font-size:14px}
+.live{margin:14px 0 0;font-size:14px;color:var(--mute)}
+.evalt{width:100%;border-collapse:collapse;font-size:14px;border:1px solid var(--line)}
+.evalt th,.evalt td{text-align:left;padding:9px 10px;border-bottom:1px solid #eef0f2}
+.evalt th{font-size:12px;color:var(--mute);background:var(--side)}
 .ok{color:var(--bid);font-weight:700}.miss{color:var(--scam);font-weight:700}
 .acc{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 12px}
-.acc b{font:600 40px var(--mono);color:var(--ink)}
+.acc b{font-size:40px;font-weight:700}
 .acc span{color:var(--mute)}
-.hide{display:none}
-@media(max-width:760px){.layout{grid-template-columns:1fr}.rubric{position:static}.mail li{grid-template-columns:minmax(0,1fr) auto}.mail .sj{grid-column:1/-1;grid-row:2}.crit{grid-template-columns:repeat(3,minmax(0,1fr))}.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.tabs button{padding:8px 10px;line-height:1.2}.tabs small{display:block;margin:2px 0 0}}
-@media(max-width:420px){.evalt .hm{display:none}.chead{grid-template-columns:minmax(0,1fr) auto}.rank{display:none}}
+.compose{padding:10px 18px 14px}
+.compose form{max-width:800px;margin:0 auto;display:flex;gap:8px;align-items:center;border:1px solid #d6d9de;border-radius:24px;padding:6px 6px 6px 16px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.compose input{flex:1;border:0;outline:0;padding:8px 0;background:none}
+.send{width:36px;height:36px;border-radius:50%;border:0;background:#1f2328;color:#fff;display:grid;place-items:center;flex:none}
+.send:disabled{background:#c9ccd1;cursor:default}
+.compose p{max-width:800px;margin:6px auto 0;text-align:center;font-size:12px;color:var(--faint)}
+.hide{display:none!important}
+@media(max-width:760px){
+ .app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+ .side{flex-direction:row;flex-wrap:wrap;align-items:center;padding:8px 10px;gap:6px;border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+ .ws{padding:0 6px 0 0}.ws small,.newchat,.grp,.me{display:none}
+ .nav{width:auto;padding:6px 8px}.nav .ic,.nav small{display:none}
+ .main{height:auto;min-height:0}.top{display:none}
+ .col{padding:16px 12px 20px}.hello{padding:16px 0 4px}
+ .starters{grid-template-columns:1fr}
+ .msg.a{grid-template-columns:26px minmax(0,1fr);gap:8px}.msg.a .bot{width:26px;height:26px}
+ .mail li{grid-template-columns:minmax(0,1fr) auto}.mail .sj{grid-column:1/-1;grid-row:2}
+ .crit{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .compose{padding:8px 10px 10px}.compose p{font-size:11px;margin-top:4px}
+ .evalt .hm{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head>
-<body><div class="wrap">
-<p class="note">Demo with fictional emails and bids. The real agent runs on ChatGPT Enterprise and reads a shared Outlook inbox; this page replays its screening logic in your browser. It recommends; the sales manager makes every bid/no-bid call. Nothing is sent anywhere.</p>
-<header class="top">
-  <div><p class="co">Northwind Controls, building automation</p><h1>Bid Opportunity Reviewer</h1><p>Reads the inbox, filters out the noise, and ranks the bids worth chasing.</p></div>
-  <div class="run"><button class="btn" id="go">Run agent</button><button class="btn ghost hide" id="skip">Skip to report</button></div>
-</header>
-<div class="stages" id="stages">
-  <div data-s="0"><b>1 Skim</b>Read every email</div>
-  <div data-s="1"><b>2 Filter</b>Drop the noise</div>
-  <div data-s="2"><b>3 Screen</b>Check each bid</div>
-  <div data-s="3"><b>4 Report</b>Rank and advise</div>
-</div>
-<p class="status" id="status" aria-live="polite">24 unread emails. Press Run agent.</p>
-<div class="tabs" role="tablist">
-  <button role="tab" id="t-inbox" aria-selected="true">Inbox<small id="c-inbox">24</small></button>
-  <button role="tab" id="t-report" aria-selected="false">Report<small id="c-report">-</small></button>
-  <button role="tab" id="t-eval" aria-selected="false">Eval<small id="c-eval">-</small></button>
-</div>
-<section class="panel" id="p-inbox"><ul class="mail" id="mail"></ul></section>
-<section class="panel hide" id="p-report"></section>
-<section class="panel hide" id="p-eval"></section>
+<body>
+<div class="app">
+ <aside class="side" aria-label="Workspace">
+  <div class="ws"><i aria-hidden="true">N</i><div>Northwind Controls<small>Enterprise workspace</small></div></div>
+  <button class="newchat" id="newchat" type="button"><span aria-hidden="true">＋</span> New chat</button>
+  <p class="grp">Agents</p>
+  <button class="nav" type="button" data-v="chat" aria-current="page"><span class="ic" aria-hidden="true">B</span>Bid Opportunity Reviewer</button>
+  <p class="grp">Agent settings</p>
+  <button class="nav" type="button" data-v="rub"><span class="ic g" aria-hidden="true">⚖</span>Scoring rubric</button>
+  <button class="nav" type="button" data-v="eval"><span class="ic g" aria-hidden="true">✓</span>Eval<small id="c-eval">-</small></button>
+  <div class="me">
+   <div class="who"><span class="av" aria-hidden="true">SM</span><div>Sales manager<small>Signed in</small></div></div>
+   <p class="conn"><i aria-hidden="true"></i>Outlook: shared bids inbox (read-only)</p>
+  </div>
+ </aside>
+ <main class="main">
+  <div class="top"><b id="title">Bid Opportunity Reviewer</b><span class="pill" id="pill"><i aria-hidden="true"></i>Outlook connected</span><span class="demo">Concept demo · fictional bids</span></div>
+  <div class="view" id="v-chat" tabindex="0" aria-label="Chat"><div class="col" id="thread"></div></div>
+  <div class="view hide" id="v-rub" tabindex="0" aria-label="Scoring rubric"><div class="col adm" id="p-rub"></div></div>
+  <div class="view hide" id="v-eval" tabindex="0" aria-label="Eval"><div class="col adm" id="p-eval"></div></div>
+  <div class="compose" id="compose">
+   <form id="ask"><label for="q" class="sr">Message Bid Opportunity Reviewer</label><input id="q" placeholder="Ask the reviewer to check the inbox" maxlength="200" autocomplete="off"><button class="send" id="send" aria-label="Send" disabled>↑</button></form>
+   <p>Fictional emails and bids. It recommends; the sales manager makes every bid/no-bid call. Nothing is sent anywhere.</p>
+  </div>
+ </main>
 </div>
 <script>
-const CO="Northwind Controls";
 const NOISE=[
 {id:"n1",from:"Valve and Damper Supply",subj:"Winter promo: 15% off actuators",why:"Vendor promo"},
 {id:"n2",from:"Accounts payable",subj:"Invoice #4471 for November service calls",why:"Invoice"},
@@ -167,73 +224,87 @@ const BIDS=[
  advice:"New client with a warm referral and a strong scope fit. Call the mechanical engineer who referred us, and price validation documentation separately so it's clear."}
 ];
 const EXTRA=[
-{id:"t9",client:"Northgate Mall",subj:"Fire alarm panel replacement",s:[15,50,70,70,80],key:"nobid",flags:["Out of scope"]},
-{id:"t10",client:"Evergreen University",subj:"Campus energy management system",s:[90,85,70,90,85],key:"bid",flags:[]}
+{id:"t9",client:"Northgate Mall",subj:"Fire alarm panel replacement",s:[15,50,70,70,80],key:"nobid",flags:["Out of scope"],value:300000},
+{id:"t10",client:"Evergreen University",subj:"Campus energy management system",s:[90,85,70,90,85],key:"bid",flags:[],value:1500000}
 ];
 const KEY={b1:"bid",b2:"bid",b3:"consider",b4:"nobid",b5:"scam",b6:"consider",b7:"nobid",b8:"bid"};
-
 const $=id=>document.getElementById(id);
 const CRIT=[["scope","Scope fit"],["client","Client fit"],["timing","Deadline"],["value","Value"],["risk","Risk check"]];
 const DEF=[5,3,3,3,4];
-let W=DEF.slice(),minVal=true,ran=false,timer=null,open={};
+let W=DEF.slice(),minVal=true,timer=null,open={};
 const LABEL={bid:"Bid",consider:"Consider",nobid:"No bid",scam:"Scam"};
 const money=v=>v>=1e6?"$"+(v/1e6).toFixed(1)+"M":"$"+Math.round(v/1000)+"k";
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const score=b=>{const t=W.reduce((a,w)=>a+w,0)||1;return Math.round(b.s.reduce((a,v,i)=>a+v*W[i],0)/t)};
-function call(b){const sc=score(b);
- if(b.s[4]<20)return"scam";
- if(b.s[0]<30)return"nobid";
- if(minVal&&(b.value||0)<50000)return"nobid";
- return sc>=75?"bid":sc>=55?"consider":"nobid"}
-EXTRA[0].value=300000;EXTRA[1].value=1500000;
+function call(b){const sc=score(b);if(b.s[4]<20)return"scam";if(b.s[0]<30)return"nobid";if(minVal&&(b.value||0)<50000)return"nobid";return sc>=75?"bid":sc>=55?"consider":"nobid"}
 const ORDER=["n1","b1","n2","n3","b2","n4","n5","b5","n6","b3","n7","n8","b4","n9","n10","b6","n11","b7","n12","n13","b8","n14","n15","n16"];
 const ALL=Object.fromEntries([...NOISE.map(n=>[n.id,{...n,kind:"noise"}]),...BIDS.map(b=>[b.id,{...b,kind:"bid"}])]);
-function drawMail(){$("mail").innerHTML=ORDER.map(id=>{const m=ALL[id];return`<li id="m-${id}"><span class="fr">${esc(m.from)}</span><span class="sj">${esc(m.subj)}</span><span class="tg"></span></li>`}).join("")}
-drawMail();
-function tab(t){["inbox","report","eval"].forEach(x=>{$("t-"+x).setAttribute("aria-selected",x===t);$("p-"+x).classList.toggle("hide",x!==t)})}
-["inbox","report","eval"].forEach(x=>$("t-"+x).onclick=()=>tab(x));
-function stage(i){document.querySelectorAll("#stages div").forEach(d=>{const s=+d.dataset.s;d.className=s<i?"done":s===i?"on":""})}
-function markAll(){ORDER.forEach(id=>{const li=$("m-"+id),m=ALL[id];li.classList.remove("skim");li.classList.add(m.kind==="noise"?"noise":"opp");li.querySelector(".tg").textContent=m.kind==="noise"?m.why:"Bid opportunity"})}
-function finish(){clearTimeout(timer);markAll();stage(4);ran=true;$("skip").classList.add("hide");$("go").disabled=false;$("go").textContent="Run again";
- $("status").textContent=`Done. ${ORDER.length} emails read, ${NOISE.length} filtered as noise, ${BIDS.length} bid opportunities ranked.`;
- $("c-inbox").textContent=BIDS.length+" bids";renderReport();renderEval();tab("report")}
-function run(){if(matchMedia("(prefers-reduced-motion: reduce)").matches){finish();return}
- drawMail();$("go").disabled=true;$("skip").classList.remove("hide");tab("inbox");let i=0;stage(0);
- const skim=()=>{if(i>0)$("m-"+ORDER[i-1]).classList.remove("skim");if(i<ORDER.length){const li=$("m-"+ORDER[i]);li.classList.add("skim");li.scrollIntoView({block:"nearest"});$("status").textContent=`Skimming ${i+1} of ${ORDER.length}: ${ALL[ORDER[i]].subj}`;i++;timer=setTimeout(skim,70)}else{i=0;stage(1);filt()}};
- const filt=()=>{if(i<ORDER.length){const id=ORDER[i],m=ALL[id],li=$("m-"+id);li.classList.add(m.kind==="noise"?"noise":"opp");li.querySelector(".tg").textContent=m.kind==="noise"?m.why:"Bid opportunity";$("status").textContent=m.kind==="noise"?`Filtered: ${m.why.toLowerCase()}`:`Kept: ${m.subj}`;i++;timer=setTimeout(filt,90)}else{i=0;stage(2);screen()}};
- const screen=()=>{if(i<BIDS.length){const b=BIDS[i];$("status").textContent=`Screening ${b.client}: scope, client, deadline, value, scam check`;i++;timer=setTimeout(screen,420)}else{stage(3);$("status").textContent="Writing the report…";timer=setTimeout(finish,500)}};
- skim()}
-$("go").onclick=run;$("skip").onclick=finish;
-function renderReport(){
- const rows=BIDS.map(b=>({b,sc:score(b),c:call(b)})).sort((x,y)=>(x.c==="scam")-(y.c==="scam")||y.sc-x.sc);
- const n=k=>rows.filter(r=>r.c===k).length;
- $("c-report").textContent=n("bid")+" to bid";
- $("p-report").innerHTML=`<p class="sum"><span>Recommendations for the sales manager:</span><span><b>${n("bid")}</b> bid</span><span><b>${n("consider")}</b> consider</span><span><b>${n("nobid")}</b> no bid</span><span><b>${n("scam")}</b> scam</span></p>
- <div class="layout"><aside class="rubric" aria-label="Scoring rubric"><h2>Tune the rubric</h2><p>How much each criterion counts. The ranking and the eval update live.</p>
- ${CRIT.map(([k,l],i)=>`<label>${l}<output id="o-${k}">${W[i]}</output><input type="range" min="0" max="5" step="1" value="${W[i]}" data-i="${i}" aria-label="${l} weight"></label>`).join("")}
- <label class="chk"><input type="checkbox" id="minv" ${minVal?"checked":""}><span>Skip bids under $50k (send them to the service team)</span></label>
- <button class="reset" id="reset">Reset to my settings</button></aside>
- <div class="cards">${rows.map((r,k)=>card(r,k)).join("")}</div></div>`;
- document.querySelectorAll(".rubric input[type=range]").forEach(inp=>inp.oninput=()=>{W[+inp.dataset.i]=+inp.value;renderReport();renderEval();const el=document.querySelector(`.rubric input[data-i="${inp.dataset.i}"]`);el&&el.focus()});
- $("minv").onchange=e=>{minVal=e.target.checked;renderReport();renderEval();$("minv").focus()};
- $("reset").onclick=()=>{W=DEF.slice();minVal=true;renderReport();renderEval()};
- document.querySelectorAll(".crit button").forEach(bt=>bt.onclick=()=>{const id=bt.dataset.b,ci=+bt.dataset.c;open[id]=open[id]===ci?undefined:ci;renderReport();const nb=document.querySelector(`.crit button[data-b="${id}"][data-c="${ci}"]`);nb&&nb.focus()})}
-function card({b,sc,c},k){const oc=open[b.id];
- return`<article class="card${c==="scam"?" scam":""}"><div class="chead"><span class="rank">#${k+1}</span><div><h3>${esc(b.client)}</h3><p class="ms">${esc(b.subj)}</p></div><span class="stamp ${c}">${LABEL[c]}</span></div>
+const STAGES=["Skim every email","Filter the noise","Screen each bid","Rank and advise"];
+const RUN_RE=/bid|inbox|review|report|opportunit|email|rfp|chase|worth/i;
+
+/* thread: items {t:"u",q} {t:"run",state:"running"|"done"} {t:"a",text} */
+let thread=[],running=false;
+function mailHTML(){return`<ul class="mail" id="mail">${ORDER.map(id=>{const m=ALL[id];return`<li id="m-${id}"><span class="fr">${esc(m.from)}</span><span class="sj">${esc(m.subj)}</span><span class="tg"></span></li>`}).join("")}</ul>`}
+function toolHTML(done){return`<details class="tool" ${done?"":"open"}><summary>${done?`<span class="tick" aria-hidden="true">✓</span>`:`<span class="spin" aria-hidden="true"></span>`}<span><b>Read Outlook</b> · shared bids inbox · ${ORDER.length} emails</span></summary>
+ <div class="stages" id="stages">${STAGES.map((s,i)=>`<span data-s="${i}" class="${done?"done":""}">${i+1}. ${s}</span>`).join("")}</div>
+ <div class="inbox"><div class="ibar"><span>Inbox · Bids</span><span>${ORDER.length} unread</span></div>${mailHTML()}</div>
+ <div class="status" id="status" aria-live="polite">${done?`Done. ${ORDER.length} emails read, ${NOISE.length} filtered as noise, ${BIDS.length} bid opportunities ranked.`:"Starting…"}</div></details>`}
+function reportHTML(){const rows=BIDS.map(b=>({b,sc:score(b),c:call(b)})).sort((x,y)=>(x.c==="scam")-(y.c==="scam")||y.sc-x.sc);const n=k=>rows.filter(r=>r.c===k).length;
+ return`<p>I read ${ORDER.length} emails, filtered out ${NOISE.length} that weren't bids, and screened ${BIDS.length} opportunities on scope, client, deadline, value and a scam check. Here's my recommendation for each. Tap a score to see the evidence from the email.</p>
+ <div class="sum" aria-label="Summary"><span><b>${n("bid")}</b> bid</span><span><b>${n("consider")}</b> consider</span><span><b>${n("nobid")}</b> no bid</span><span><b>${n("scam")}</b> scam</span></div>
+ <div class="cards">${rows.map(card).join("")}</div>
+ <p class="after">These are recommendations only. You make the final bid/no-bid call. Want different priorities? Adjust the scoring rubric in the sidebar and I'll re-rank.</p>`}
+function card({b,sc,c}){const oc=open[b.id];
+ return`<article class="card${c==="scam"?" scam":""}"><div class="chead"><div><h3>${esc(b.client)}</h3><p class="ms">${esc(b.subj)}</p></div><span class="badge ${c}">${LABEL[c]}</span></div>
  <p class="facts"><span>Score <b>${sc}</b></span><span>Value <b>${money(b.value)}</b></span><span>Due in <b>${b.due} day${b.due>1?"s":""}</b></span></p>
  ${b.flags.length?`<div class="flags">${b.flags.map(f=>`<span>${esc(f)}</span>`).join("")}</div>`:""}
  <div class="crit">${CRIT.map(([key,l],i)=>`<button data-b="${b.id}" data-c="${i}" aria-pressed="${oc===i}" aria-label="${l} ${b.s[i]}, show evidence">${l}<b>${b.s[i]}</b><i style="--w:${b.s[i]}%"></i></button>`).join("")}</div>
  ${oc!==undefined?`<div class="ev"><p class="evl">Evidence for ${CRIT[oc][1].toLowerCase()}, from the email</p>${b.body.map((t,j)=>`<p>${j===b.e[oc]?`<mark>${esc(t)}</mark>`:esc(t)}</p>`).join("")}</div>`:""}
  <div class="adv"><b>Advice for the sales manager</b>${esc(b.advice)}</div></article>`}
+function drawThread(){
+ if(!thread.length){$("thread").innerHTML=`<div class="hello"><div class="bot" aria-hidden="true">B</div><h1>Bid Opportunity Reviewer</h1><p>I read the shared bids inbox, filter out the noise, and rank the bid opportunities worth chasing, with advice for each. I recommend; you decide.</p></div><div class="starters"><button type="button">Review today's inbox for bid opportunities</button><button type="button">Which bids are worth chasing this week?</button></div>`;
+  $("thread").querySelectorAll(".starters button").forEach(b=>b.onclick=()=>send(b.textContent));return}
+ $("thread").innerHTML=thread.map((m,i)=>m.t==="u"?`<div class="msg u"><div>${esc(m.q)}</div></div>`:`<div class="msg a"><div class="bot" aria-hidden="true">B</div><div>${m.t==="run"?(m.state==="done"?toolHTML(true)+reportHTML():toolHTML(false)):`<p>${esc(m.text)}</p>`}</div></div>`).join("");
+ if(thread.some(m=>m.t==="run"&&m.state==="done"))markAll();
+ document.querySelectorAll(".crit button").forEach(bt=>bt.onclick=()=>{const id=bt.dataset.b,ci=+bt.dataset.c;open[id]=open[id]===ci?undefined:ci;const y=$("v-chat").scrollTop;drawThread();$("v-chat").scrollTop=y;const nb=document.querySelector(`.crit button[data-b="${id}"][data-c="${ci}"]`);nb&&nb.focus()})}
+function markAll(){ORDER.forEach(id=>{document.querySelectorAll("#m-"+id).forEach(li=>{const m=ALL[id];li.classList.remove("skim");li.classList.add(m.kind==="noise"?"noise":"opp");li.querySelector(".tg").textContent=m.kind==="noise"?m.why:"Bid"})})}
+function scrollEnd(){const v=$("v-chat");v.scrollTop=v.scrollHeight}
+function send(q){if(running)return;$("q").value="";$("send").disabled=true;thread.push({t:"u",q});
+ if(!RUN_RE.test(q)){thread.push({t:"a",text:"I'm set up to review the shared bids inbox. Try “Review today's inbox for bid opportunities.”"});drawThread();scrollEnd();return}
+ thread.forEach(m=>{if(m.t==="run"){const r=BIDS.map(call);const n=k=>r.filter(x=>x===k).length;m.t="a";m.text=`Earlier review: ${n("bid")} bid, ${n("consider")} consider, ${n("nobid")} no bid, ${n("scam")} scam. The full report is below.`}});
+ const item={t:"run",state:"running"};thread.push(item);drawThread();scrollEnd();run(item)}
+function stage(i){document.querySelectorAll("#stages span").forEach(d=>{const s=+d.dataset.s;d.className=s<i?"done":s===i?"on":""})}
+function run(item){running=true;
+ const finish=()=>{clearTimeout(timer);item.state="done";running=false;drawThread();renderEval();const v=$("v-chat");const last=v.querySelectorAll(".msg.a");last.length&&last[last.length-1].scrollIntoView({block:"start"})};
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches){finish();return}
+ let i=0;stage(0);
+ const box=document.querySelector(".inbox");
+ const skim=()=>{if(i>0)$("m-"+ORDER[i-1]).classList.remove("skim");if(i<ORDER.length){const li=$("m-"+ORDER[i]);li.classList.add("skim");box.scrollTop=li.offsetTop-box.offsetTop-60;$("status").textContent=`Skimming ${i+1} of ${ORDER.length}: ${ALL[ORDER[i]].subj}`;i++;timer=setTimeout(skim,60)}else{i=0;stage(1);box.scrollTop=0;filt()}};
+ const filt=()=>{if(i<ORDER.length){const id=ORDER[i],m=ALL[id],li=$("m-"+id);li.classList.add(m.kind==="noise"?"noise":"opp");li.querySelector(".tg").textContent=m.kind==="noise"?m.why:"Bid";box.scrollTop=li.offsetTop-box.offsetTop-60;$("status").textContent=m.kind==="noise"?`Filtered: ${m.why.toLowerCase()}`:`Kept: ${m.subj}`;i++;timer=setTimeout(filt,80)}else{i=0;stage(2);screen()}};
+ const screen=()=>{if(i<BIDS.length){$("status").textContent=`Screening ${BIDS[i].client}: scope, client, deadline, value, scam check`;i++;timer=setTimeout(screen,380)}else{stage(3);$("status").textContent="Writing the report…";timer=setTimeout(finish,500)}};
+ skim()}
+$("ask").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(q)send(q)};
+$("q").oninput=()=>{$("send").disabled=!$("q").value.trim()};
+$("newchat").onclick=()=>{if(running){clearTimeout(timer);running=false}thread=[];go("chat");drawThread();$("q").focus()};
+/* views */
+function go(v){document.querySelectorAll(".nav").forEach(n=>{if(n.dataset.v===v)n.setAttribute("aria-current","page");else n.removeAttribute("aria-current")});
+ ["chat","rub","eval"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));$("compose").classList.toggle("hide",v!=="chat");
+ $("title").textContent=v==="chat"?"Bid Opportunity Reviewer":v==="rub"?"Agent settings · Scoring rubric":"Agent settings · Eval";$("pill").classList.toggle("hide",v!=="chat")}
+document.querySelectorAll(".nav").forEach(n=>n.onclick=()=>go(n.dataset.v));
+function liveCalls(){const rows=BIDS.map(call);const n=k=>rows.filter(r=>r===k).length;return`With these settings: <b>${n("bid")}</b> bid, <b>${n("consider")}</b> consider, <b>${n("nobid")}</b> no bid, <b>${n("scam")}</b> scam.`}
+function renderRubric(){$("p-rub").innerHTML=`<h1>Scoring rubric</h1><p class="lead">How much each criterion counts when the agent ranks bids. Changes re-rank the report in the chat and update the eval.</p>
+ <div class="rubric">${CRIT.map(([k,l],i)=>`<label>${l}<output>${W[i]}</output><input type="range" min="0" max="5" step="1" value="${W[i]}" data-i="${i}" aria-label="${l} weight"></label>`).join("")}
+ <label class="chk"><input type="checkbox" id="minv" ${minVal?"checked":""}><span>Skip bids under $50k (send them to the service team)</span></label>
+ <button class="reset" id="reset" type="button">Reset to my settings</button></div><p class="live" id="live">${liveCalls()}</p>`;
+ document.querySelectorAll(".rubric input[type=range]").forEach(inp=>inp.oninput=()=>{W[+inp.dataset.i]=+inp.value;inp.previousElementSibling.textContent=inp.value;$("live").innerHTML=liveCalls();drawThread();renderEval()});
+ $("minv").onchange=e=>{minVal=e.target.checked;$("live").innerHTML=liveCalls();drawThread();renderEval()};
+ $("reset").onclick=()=>{W=DEF.slice();minVal=true;renderRubric();drawThread();renderEval()}}
 function renderEval(){
- const set=[...BIDS.map(b=>({id:b.id,client:b.client,subj:b.subj,key:KEY[b.id],got:call(b)})),...EXTRA.map(t=>({id:t.id,client:t.client,subj:t.subj,key:t.key,got:call(t)}))];
- const ok=set.filter(r=>r.key===r.got).length;
- $("c-eval").textContent=ok+"/10";
- const miss=set.filter(r=>r.key!==r.got);
- $("p-eval").innerHTML=`<div class="acc"><b>${ok}/10</b><span>calls match the answer key on a 10-bid test set I wrote by hand. Change the rubric on the Report tab and watch this move.</span></div>
+ const set=[...BIDS.map(b=>({client:b.client,subj:b.subj,key:KEY[b.id],got:call(b)})),...EXTRA.map(t=>({client:t.client,subj:t.subj,key:t.key,got:call(t)}))];
+ const ok=set.filter(r=>r.key===r.got).length;$("c-eval").textContent=ok+"/10";const miss=set.filter(r=>r.key!==r.got);
+ $("p-eval").innerHTML=`<h1>Eval</h1><p class="lead">A 10-bid test set with an answer key I wrote by hand. I ran it before trusting the agent. Change the rubric and watch this move.</p><div class="acc"><b>${ok}/10</b><span>calls match the answer key</span></div>
  <table class="evalt"><thead><tr><th>Bid</th><th class="hm">Project</th><th>Answer key</th><th>Agent</th><th></th></tr></thead><tbody>
  ${set.map(r=>`<tr><td>${esc(r.client)}</td><td class="hm">${esc(r.subj)}</td><td>${LABEL[r.key]}</td><td>${LABEL[r.got]}</td><td class="${r.key===r.got?"ok":"miss"}">${r.key===r.got?"✓ match":"✗ miss"}</td></tr>`).join("")}
- </tbody></table>
- <p style="color:var(--mute);font-size:14px;margin:14px 0 0">${miss.length?`Misses: ${miss.map(r=>esc(r.client)).join(", ")}. On my first run the small hotel thermostat job was a miss too, which is why I added the under-$50k rule.`:"Every call matches. My first version missed the small hotel thermostat job, which is why I added the under-$50k rule."}</p>`}
-renderReport();renderEval();$("c-report").textContent="-";$("c-eval").textContent="-";
+ </tbody></table><p class="live">${miss.length?`Misses: ${miss.map(r=>esc(r.client)).join(", ")}. On my first run the small hotel thermostat job was a miss too, which is why I added the under-$50k rule.`:"Every call matches. My first version missed the small hotel thermostat job, which is why I added the under-$50k rule."}</p>`}
+drawThread();renderRubric();renderEval();
 </script></body></html>

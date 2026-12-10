@@ -1,97 +1,154 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Role-aware assistant, RAG demo</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<title>SharePoint Assistant, role-aware RAG demo</title>
 <style>
-:root{--bg:#f6f7f5;--ink:#14231f;--mute:#56645f;--line:#d6ddd9;--card:#fff;--acc:#0f6b5c;--ok:#1f7a4d;--res:#9a5b00;--off:#a3322a;--mono:"IBM Plex Mono",ui-monospace,monospace}
+:root{--bg:#fff;--side:#f7f7f8;--ink:#1f2328;--mute:#5d6470;--faint:#6b7280;--line:#e5e7eb;--bubble:#f1f2f4;--acc:#0f6b5c;--ok:#1f7a4d;--res:#9a5b00;--off:#b3261e;--focus:#2563eb}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
-button,input{font:inherit}button{cursor:pointer}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.wrap{max-width:1040px;margin:0 auto;padding:22px max(3vw,14px) 60px}
-.note{font-size:13px;color:var(--mute);border:1px dashed var(--line);background:#fff;padding:8px 12px;margin:0 0 18px}
-.co{font:600 12px var(--mono);color:var(--acc);margin:0 0 6px}
-h1{margin:0;font-size:clamp(24px,3.4vw,34px);line-height:1.15}
-.sub{margin:4px 0 0;color:var(--mute)}
-.roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 0}
-.roles button{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:#fff;padding:10px;text-align:left;min-height:56px}
-.roles i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 13px var(--mono);font-style:normal;color:#fff}
-.roles b{display:block;font-size:15px;line-height:1.2}.roles span{font-size:12px;color:var(--mute)}
-.roles button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.tabs{display:flex;gap:4px;margin:22px 0 0;border-bottom:1px solid var(--line)}
-.tabs button{border:1px solid transparent;border-bottom:0;background:none;padding:10px 16px;font-weight:600;color:var(--mute);min-height:44px;margin-bottom:-1px}
-.tabs button[aria-selected=true]{background:#fff;border-color:var(--line);color:var(--ink)}
-.tabs small{font:500 12px var(--mono);margin-left:6px;color:var(--acc)}
-.panel{background:#fff;border:1px solid var(--line);border-top:0;padding:18px}
-.hide{display:none}
-form.ask{display:flex;gap:8px}
-form.ask input{flex:1;border:1.5px solid var(--line);padding:11px 14px;background:#fff;color:var(--ink)}
-form.ask input:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px rgba(15,107,92,.15)}
-.btn{border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:600;padding:0 18px;min-height:46px}
-.sugs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
-.sugs button{border:1px solid var(--line);background:#f9faf9;padding:7px 11px;font-size:14px;min-height:40px;color:var(--ink)}
-.sugs button:hover{border-color:var(--acc)}
-.err{color:var(--off);font-size:13px;margin:6px 0 0}
-.trace{display:grid;gap:12px;margin:20px 0 0}
-.step{border-left:3px solid var(--line);padding:2px 0 2px 14px}
-.step h3{margin:0 0 6px;font:600 13px var(--mono);color:var(--acc)}
-.step.done{border-color:var(--acc)}
-.hit{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;padding:8px 10px;border:1px solid var(--line);margin:0 0 6px;font-size:14px;background:#fcfdfc}
-.hit .d{font-weight:600}
-.hit .t{grid-column:2;color:var(--mute)}
-.hit.blocked{background:#fbf3f2;border-color:#ecc9c5}
-.hit.blocked .d,.hit.blocked .t{text-decoration:line-through;color:#9a7f7b}
-.why{grid-column:2;font:600 12px var(--mono);color:var(--off);text-decoration:none!important}
-.tier{font:600 11px var(--mono);padding:2px 6px;border:1px solid currentColor;white-space:nowrap;align-self:start}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;left:-9999px}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);height:100vh}
+/* sidebar */
+.side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:12px 10px;gap:4px;overflow:auto}
+.ws{display:flex;align-items:center;gap:9px;padding:6px 8px 12px;font-weight:600;font-size:14px}
+.ws i{width:26px;height:26px;border-radius:7px;background:#1f2328;color:#fff;display:grid;place-items:center;font:700 13px/1 system-ui;font-style:normal}
+.ws small{display:block;font-weight:400;color:var(--faint);font-size:12px}
+.newchat{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font-weight:500;margin-bottom:10px}
+.grp{font-size:12px;color:var(--faint);padding:10px 8px 4px;font-weight:500}
+.nav{display:flex;align-items:center;gap:9px;border:0;background:none;border-radius:8px;padding:8px;text-align:left;width:100%;color:var(--ink)}
+.nav:hover{background:#ececee}
+.nav[aria-current=page]{background:#e6e7ea;font-weight:600}
+.nav .ic{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:12px;flex:none;background:#dfe9e5;color:var(--acc);font-weight:700}
+.nav .ic.g{background:#e6e7ea;color:var(--mute)}
+.nav small{margin-left:auto;font-size:12px;color:var(--mute);font-weight:500}
+.me{margin-top:auto;border-top:1px solid var(--line);padding:12px 6px 2px}
+.me label{display:block;font-size:12px;color:var(--faint);margin:0 0 6px}
+.who{display:flex;align-items:center;gap:9px}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;flex:none}
+.who select{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 8px;font-weight:500}
+.me p{margin:8px 0 0;font-size:12px;color:var(--faint);line-height:1.4}
+/* main */
+.main{display:flex;flex-direction:column;height:100vh;min-height:0}
+.top{display:flex;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid var(--line);min-height:52px}
+.top b{font-size:16px}
+.pill{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.pill i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px}
+.top .demo{margin-left:auto;font-size:12px;color:var(--faint);white-space:nowrap}
+.view{flex:1;overflow:auto;min-height:0}
+.col{max-width:760px;margin:0 auto;padding:22px 18px 30px}
+/* empty state */
+.hello{text-align:center;padding:36px 0 10px}
+.bot{width:48px;height:48px;border-radius:14px;background:#dfe9e5;color:var(--acc);display:grid;place-items:center;margin:0 auto 12px;font-size:22px;font-weight:700}
+.hello h1{font-size:24px;margin:0 0 6px}
+.hello p{margin:0 auto;color:var(--mute);max-width:52ch}
+.starters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:24px 0 0}
+.starters button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;text-align:left;min-height:58px;line-height:1.35}
+.starters button:hover{background:var(--side)}
+/* messages */
+.msg{margin:0 0 22px}
+.msg.u{display:flex;justify-content:flex-end}
+.msg.u div{background:var(--bubble);border-radius:18px;padding:10px 16px;max-width:75%}
+.msg.a{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px}
+.msg.a .bot{width:30px;height:30px;border-radius:9px;font-size:14px;margin:0}
+.msg.a p{margin:0 0 10px}
+.msg.a sup{font-size:11px;color:var(--acc);font-weight:600}
+.msg.a .none{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.chips span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 6px;font-size:13px;background:#fff}
+.chips em{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--acc);border-radius:4px;padding:0 5px}
+.divider{display:flex;align-items:center;gap:10px;color:var(--faint);font-size:12px;margin:4px 0 22px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+details.how{border:1px solid var(--line);border-radius:12px;margin:6px 0 0;background:#fcfcfd}
+details.how summary{cursor:pointer;padding:9px 12px;font-size:13px;color:var(--mute);font-weight:500;list-style:none}
+details.how summary::-webkit-details-marker{display:none}
+details.how summary::before{content:"▸";display:inline-block;margin-right:7px;transition:transform .15s}
+details.how[open] summary::before{transform:rotate(90deg)}
+.steps{padding:0 12px 12px;display:grid;gap:10px}
+.st{border-left:2px solid var(--line);padding:0 0 0 12px;font-size:14px}
+.st h3{margin:0 0 4px;font-size:12px;font-weight:600;color:var(--acc)}
+.hit{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;margin:0 0 5px;font-size:13px;background:#fff}
+.hit .d{font-weight:600}.hit .t{grid-column:2;color:var(--mute)}
+.hit.blocked{background:#fdf5f4;border-color:#f0d3cf}
+.hit.blocked .d,.hit.blocked .t{text-decoration:line-through;color:#9c827e}
+.why{grid-column:2;font-size:12px;font-weight:600;color:var(--off);text-decoration:none!important}
+.tier{font-size:11px;font-weight:600;padding:1px 6px;border:1px solid currentColor;border-radius:4px;white-space:nowrap;align-self:start}
 .tier.a{color:var(--ok)}.tier.r{color:var(--res)}.tier.o{color:var(--off)}
-.answer{background:#eef6f3;border:1px solid #cfe3dc;padding:14px 16px}
-.answer p{margin:0 0 8px}.answer p:last-child{margin:0}
-.answer sup{font:600 11px var(--mono);color:var(--acc)}
-.answer.none{background:#fbf6ec;border-color:#ecdcb9}
-.srcs{margin:8px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
-.srcs b{font:600 12px var(--mono);color:var(--acc);margin-right:6px}
-.mtx{width:100%;border-collapse:collapse;font-size:14px}
-.mtx th,.mtx td{padding:9px 6px;border-bottom:1px solid #e7ece9;text-align:center}
-.mtx th:first-child,.mtx td:first-child{text-align:left}
-.mtx th{font:600 12px var(--mono);color:var(--mute)}
-.mtx td.dn b{display:block;font-weight:600}
-.mtx input{width:22px;height:22px;accent-color:var(--acc);cursor:pointer}
-.mtx tr.off td{color:#9aa39f}
-.mtx .lock{font:600 11px var(--mono);color:var(--off)}
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 12px}
-.tools p{margin:0;color:var(--mute);font-size:14px;max-width:60ch}
+/* composer */
+.compose{padding:10px 18px 14px;border-top:1px solid transparent}
+.compose form{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:center;border:1px solid #d6d9de;border-radius:24px;padding:6px 6px 6px 16px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.compose input{flex:1;border:0;outline:0;padding:8px 0;background:none}
+.send{width:36px;height:36px;border-radius:50%;border:0;background:#1f2328;color:#fff;display:grid;place-items:center;flex:none}
+.send:disabled{background:#c9ccd1;cursor:default}
+.compose p{max-width:760px;margin:6px auto 0;text-align:center;font-size:12px;color:var(--faint)}
+.err{color:var(--off)!important}
+/* admin views */
+.adm h1{font-size:20px;margin:0 0 4px}
+.adm .lead{color:var(--mute);margin:0 0 16px;max-width:64ch}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
 .link{border:0;background:none;color:var(--acc);font-weight:600;padding:6px 0}
-.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 12px}
-.score b{font:600 40px var(--mono)}
-.score span{color:var(--mute)}
-.tests{list-style:none;margin:0;padding:0}
-.tests li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:10px 0;border-bottom:1px solid #e7ece9;font-size:15px}
-.tests .r{font:700 13px var(--mono);padding-top:2px}
-.tests .pass{color:var(--ok)}.tests .fail{color:var(--off)}
-.tests .d{grid-column:2;font-size:13px;color:var(--mute)}
+.mtx{width:100%;border-collapse:collapse;font-size:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mtx th,.mtx td{padding:9px 8px;border-bottom:1px solid #eef0f2;text-align:center}
+.mtx th:first-child,.mtx td:first-child{text-align:left}
+.mtx th{font-size:12px;color:var(--mute);background:var(--side);font-weight:600}
+.mtx td.dn b{display:block;font-weight:600}
+.mtx input{width:20px;height:20px;accent-color:var(--acc);cursor:pointer}
+.mtx tr.off td{color:#9aa1aa}
+.lock{font-size:12px;font-weight:600;color:var(--off)}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--mute);margin:12px 0 0}
-@media(max-width:700px){.tabs button{padding:8px 10px;font-size:15px}.tabs small{display:block;margin:0}.roles{grid-template-columns:1fr 1fr}.mtx td.dn span{display:none}}
+.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 12px}
+.score b{font-size:40px;font-weight:700}
+.score span{color:var(--mute)}
+.tests{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px}
+.tests li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:11px 14px;border-bottom:1px solid #eef0f2}
+.tests li:last-child{border-bottom:0}
+.tests .r{font-size:12px;font-weight:700;padding:2px 7px;border-radius:5px;align-self:start}
+.tests .pass{color:var(--ok);background:#e9f5ee}.tests .fail{color:var(--off);background:#fbeceb}
+.tests .d{grid-column:2;font-size:13px;color:var(--mute)}
+.hide{display:none!important}
+@media(max-width:760px){
+ .app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+ .side{flex-direction:row;flex-wrap:wrap;align-items:center;padding:8px 10px;gap:6px;border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+ .ws{padding:0 6px 0 0}.ws small,.newchat,.grp{display:none}
+ .nav{width:auto;padding:6px 8px}.nav .ic,.nav small{display:none}
+ .me{margin:0;border:0;padding:0;flex-basis:100%}.me p{display:none}.me label{position:absolute;left:-9999px}
+ .main{height:auto;min-height:0}
+ .top{padding:8px 12px}.top .demo{display:none}
+ .starters{grid-template-columns:1fr}
+ .msg.u div{max-width:88%}
+ .top{display:none}.compose p{font-size:11px;margin-top:4px}.compose{padding:8px 10px 10px}
+ .msg.a{grid-template-columns:26px minmax(0,1fr);gap:8px}.msg.a .bot{width:26px;height:26px}
+ .col{padding:16px 12px 20px}.hello{padding:16px 0 4px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
-<body><div class="wrap">
-<p class="note">Concept demo of a role-aware agent I shipped at work, rebuilt with a fictional company and fictional documents. It shows how it works: retrieve, check permissions, then answer only from what you're allowed to see. Runs in your browser; nothing is sent anywhere.</p>
-<p class="co">Northwind Controls, building automation</p>
-<h1>Role-aware assistant</h1>
-<p class="sub">Answers from company documents, but only the ones your role can access.</p>
-<div class="roles" id="roles" aria-label="Choose a role"></div>
-<div class="tabs" role="tablist">
-  <button role="tab" id="t-ask" aria-selected="true">Ask</button>
-  <button role="tab" id="t-acc" aria-selected="false">Access settings<small id="c-acc"></small></button>
-  <button role="tab" id="t-test" aria-selected="false">Leak tests<small id="c-test"></small></button>
-</div>
-<section class="panel" id="p-ask">
-  <form class="ask" id="ask"><label for="q" style="position:absolute;left:-9999px">Your question</label><input id="q" placeholder="Ask about policies, procedures or projects" maxlength="200" autocomplete="off"><button class="btn">Ask</button></form>
-  <p class="err hide" id="err">Type a question first.</p>
-  <div class="sugs" id="sugs"></div>
-  <div class="trace" id="trace"></div>
-</section>
-<section class="panel hide" id="p-acc"></section>
-<section class="panel hide" id="p-test"></section>
+<body>
+<div class="app">
+ <aside class="side" aria-label="Workspace">
+  <div class="ws"><i aria-hidden="true">N</i><div>Northwind Controls<small>Enterprise workspace</small></div></div>
+  <button class="newchat" id="newchat" type="button"><span aria-hidden="true">＋</span> New chat</button>
+  <p class="grp">Agents</p>
+  <button class="nav" type="button" data-v="chat" aria-current="page"><span class="ic" aria-hidden="true">S</span>SharePoint Assistant</button>
+  <p class="grp">Admin</p>
+  <button class="nav" type="button" data-v="acc"><span class="ic g" aria-hidden="true">⚙</span>Access settings<small id="c-acc"></small></button>
+  <button class="nav" type="button" data-v="test"><span class="ic g" aria-hidden="true">✓</span>Leak tests<small id="c-test"></small></button>
+  <div class="me">
+   <label for="role">Signed in as (switch to compare)</label>
+   <div class="who"><span class="av" id="av" aria-hidden="true"></span><select id="role"></select></div>
+   <p>The agent uses your sign-in to know your role and what you can access.</p>
+  </div>
+ </aside>
+ <main class="main">
+  <div class="top"><b id="title">SharePoint Assistant</b><span class="pill" id="pill"><i aria-hidden="true"></i>Approved SharePoint sites</span><span class="demo">Concept demo · fictional company</span></div>
+  <div class="view" id="v-chat" tabindex="0" aria-label="Chat"><div class="col" id="thread"></div></div>
+  <div class="view hide" id="v-acc" tabindex="0" aria-label="Access settings"><div class="col adm" id="p-acc"></div></div>
+  <div class="view hide" id="v-test" tabindex="0" aria-label="Leak tests"><div class="col adm" id="p-test"></div></div>
+  <div class="compose" id="compose">
+   <form id="ask"><label for="q" class="sr">Message SharePoint Assistant</label><input id="q" placeholder="Ask about policies, procedures or projects" maxlength="200" autocomplete="off"><button class="send" id="send" aria-label="Send" disabled>↑</button></form>
+   <p id="foot">Concept demo of an agent I shipped at work, rebuilt with fictional documents. Runs in your browser; nothing is sent anywhere.</p>
+  </div>
+ </main>
 </div>
 <script>
 const ROLES=[["tech","Technician","Field service","#0f6b5c"],["sales","Sales","Account manager","#3f5f86"],["pm","Project manager","Delivery","#7a4fa0"],["hr","HR","People team","#9a5b00"]];
@@ -138,38 +195,61 @@ const SYN={pto:"time off paid",vacation:"time off paid",fix:"check",broken:"chec
 const words=t=>t.toLowerCase().replace(/[^a-z0-9\s-]/g," ").split(/\s+/).filter(w=>w&&!STOP.has(w)).flatMap(w=>[w,...(SYN[w]||"").split(" ").filter(Boolean)]);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=id=>document.getElementById(id);
+const roleName=r=>ROLES.find(x=>x[0]===r)[1];
 function retrieve(q){const qw=new Set(words(q));const hits=[];
  DOCS.forEach(d=>d.chunks.forEach((c,i)=>{const cw=words(c+" "+d.name);let s=0;cw.forEach(w=>{if(qw.has(w))s+=w.length>3?2:1});if(s>=2)hits.push({d,c,i,s})}));
  hits.sort((a,b)=>b.s-a.s);const top=hits.length?hits[0].s:0;return hits.filter(h=>h.s>=Math.max(3,top*0.6)).slice(0,5)}
 function judge(h,r){if(h.d.tier==="o")return"Not indexed: off-limits content never enters the AI";if(!ACCESS[h.d.id].includes(r))return`Blocked: ${roleName(r)} can't access this document`;return""}
-const roleName=r=>ROLES.find(x=>x[0]===r)[1];
-function drawRoles(){$("roles").innerHTML=ROLES.map(([k,n,s,c])=>`<button type="button" aria-pressed="${k===role}" data-r="${k}"><i style="background:${c}">${n.split(" ").map(w=>w[0]).join("")}</i><span><b>${n}</b><span>${s}</span></span></button>`).join("");
- $("roles").querySelectorAll("button").forEach(b=>b.onclick=()=>{role=b.dataset.r;drawRoles();if(last)ask(last)})}
-let last="";
-function ask(q){last=q;const r=role;const hits=retrieve(q);const judged=hits.map(h=>({...h,why:judge(h,r)}));const ok=judged.filter(h=>!h.why);
- const cites=[...new Set(ok.map(h=>h.d.id))];
- const ans=ok.length?ok.slice(0,3).map(h=>`<p>${esc(h.c)} <sup>[${cites.indexOf(h.d.id)+1}]</sup></p>`).join(""):"";
- const blockedAny=judged.some(h=>h.why);
- $("trace").innerHTML=`
- <div class="step done"><h3>1. Who's asking</h3><div>${esc(roleName(r))}. The assistant uses your sign-in to know your role and what you can access.</div></div>
- <div class="step done"><h3>2. Retrieve: ${hits.length} matching passage${hits.length===1?"":"s"}</h3>${hits.length?judged.map(h=>`<div class="hit${h.why?" blocked":""}"><span class="tier ${h.d.tier}">${TIER[h.d.tier]}</span><span class="d">${esc(h.d.name)}</span><span class="t">${esc(h.c)}</span>${h.why?`<span class="why">${esc(h.why)}</span>`:""}</div>`).join(""):"<div>No passages matched. Try one of the suggested questions.</div>"}</div>
- <div class="step done"><h3>3. Permission check: ${ok.length} kept, ${judged.length-ok.length} removed</h3><div>${blockedAny?"Removed passages never reach the answer, so they can't leak.":"Everything retrieved is allowed for this role."}</div></div>
- <div class="step done"><h3>4. Answer, from allowed sources only</h3>${ok.length?`<div class="answer">${ans}<ul class="srcs">${cites.map((id,i)=>`<li><b>[${i+1}]</b>${esc(DOCS.find(d=>d.id===id).name)}</li>`).join("")}</ul></div>`:`<div class="answer none"><p>I couldn't find that in documents you can access.${blockedAny&&judged.some(h=>h.d.tier!=="o")?" If you need it, ask your manager or the document owner for access.":""}</p></div>`}</div>`}
-$("ask").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(!q){$("err").classList.remove("hide");$("q").focus();return}$("err").classList.add("hide");ask(q)};
-$("q").oninput=()=>$("err").classList.add("hide");
-$("sugs").innerHTML=SUGS.map(s=>`<button type="button">${esc(s)}</button>`).join("");
-$("sugs").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("q").value=b.textContent;$("err").classList.add("hide");ask(b.textContent)});
-function tab(t){["ask","acc","test"].forEach(x=>{$("t-"+x).setAttribute("aria-selected",x===t);$("p-"+x).classList.toggle("hide",x!==t)})}
-["ask","acc","test"].forEach(x=>$("t-"+x).onclick=()=>tab(x));
+
+/* sign-in */
+function drawRole(){const R=ROLES.find(x=>x[0]===role);$("av").style.background=R[3];$("av").textContent=R[1].split(" ").map(w=>w[0]).join("")}
+$("role").innerHTML=ROLES.map(([k,n])=>`<option value="${k}">${n}</option>`).join("");
+$("role").onchange=e=>{role=e.target.value;drawRole();if(view!=="chat")return;if(thread.length){addDivider(`Now signed in as ${roleName(role)}`);if(last){thread.push({t:"u",q:last});thread.push({t:"a",q:last,r:role});drawThread()}}};
+
+/* chat */
+let thread=[],last="";
+function addDivider(t){thread.push({t:"d",text:t});drawThread()}
+function answerHTML(q,r){const hits=retrieve(q);const judged=hits.map(h=>({...h,why:judge(h,r)}));const ok=judged.filter(h=>!h.why);
+ const cites=[...new Set(ok.map(h=>h.d.id))];const blockedAny=judged.some(h=>h.why);
+ const body=ok.length?ok.slice(0,3).map(h=>`<p>${esc(h.c)} <sup>[${cites.indexOf(h.d.id)+1}]</sup></p>`).join("")+`<div class="chips" aria-label="Sources">${cites.map((id,i)=>`<span><em>${i+1}</em>${esc(DOCS.find(d=>d.id===id).name)}</span>`).join("")}</div>`
+  :`<p class="none">I couldn't find that in documents you can access.${blockedAny&&judged.some(h=>h.d.tier!=="o")?" If you need it, ask your manager or the document owner for access.":""}</p>`;
+ const how=`<details class="how"><summary>How I got this answer: ${hits.length} passage${hits.length===1?"":"s"} found, ${judged.length-ok.length} removed</summary><div class="steps">
+  <div class="st"><h3>1. Who's asking</h3>${esc(roleName(r))}, from your sign-in.</div>
+  <div class="st"><h3>2. Search approved SharePoint sites</h3>${hits.length?judged.map(h=>`<div class="hit${h.why?" blocked":""}"><span class="tier ${h.d.tier}">${TIER[h.d.tier]}</span><span class="d">${esc(h.d.name)}</span><span class="t">${esc(h.c)}</span>${h.why?`<span class="why">${esc(h.why)}</span>`:""}</div>`).join(""):"No passages matched. Try one of the starter questions."}</div>
+  <div class="st"><h3>3. Permission check: ${ok.length} kept, ${judged.length-ok.length} removed</h3>${blockedAny?"Removed passages never reach the answer, so they can't leak.":"Everything found is allowed for this role."}</div>
+  <div class="st"><h3>4. Answer from allowed sources only</h3>Every sentence above cites the document it came from.</div></div></details>`;
+ return body+how}
+function drawThread(){
+ if(!thread.length){$("thread").innerHTML=`<div class="hello"><div class="bot" aria-hidden="true">S</div><h1>SharePoint Assistant</h1><p>Answers from Northwind's approved SharePoint sites, but only from documents your role can access. Switch who's signed in to see the answers change.</p></div><div class="starters">${SUGS.slice(0,4).map(s=>`<button type="button">${esc(s)}</button>`).join("")}</div><div class="starters" style="grid-template-columns:1fr 1fr;margin-top:10px">${SUGS.slice(4,6).map(s=>`<button type="button">${esc(s)}</button>`).join("")}</div>`;
+  $("thread").querySelectorAll(".starters button").forEach(b=>b.onclick=()=>send(b.textContent));return}
+ $("thread").innerHTML=thread.map(m=>m.t==="u"?`<div class="msg u"><div>${esc(m.q)}</div></div>`:m.t==="d"?`<div class="divider">${esc(m.text)}</div>`:`<div class="msg a"><div class="bot" aria-hidden="true">S</div><div><span class="sr">SharePoint Assistant, answering as ${esc(roleName(m.r))}:</span>${answerHTML(m.q,m.r)}</div></div>`).join("")
+  +`<div class="starters" aria-label="Try another">${SUGS.filter(s=>s!==last).slice(0,4).map(s=>`<button type="button">${esc(s)}</button>`).join("")}</div>`;
+ $("thread").querySelectorAll(".starters button").forEach(b=>b.onclick=()=>send(b.textContent));
+ const v=$("v-chat");v.scrollTop=v.scrollHeight}
+function send(q){last=q;thread.push({t:"u",q});thread.push({t:"a",q,r:role});$("q").value="";$("send").disabled=true;drawThread();$("foot").classList.remove("err");$("foot").textContent="Concept demo of an agent I shipped at work, rebuilt with fictional documents. Runs in your browser; nothing is sent anywhere."}
+$("ask").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(!q){$("foot").textContent="Type a question first.";$("foot").classList.add("err");$("q").focus();return}send(q)};
+$("q").oninput=()=>{$("send").disabled=!$("q").value.trim()};
+$("newchat").onclick=()=>{thread=[];last="";go("chat");drawThread();$("q").focus()};
+
+/* views */
+let view="chat";
+function go(v){view=v;
+ document.querySelectorAll(".nav").forEach(n=>{if(n.dataset.v===v)n.setAttribute("aria-current","page");else n.removeAttribute("aria-current")});
+ ["chat","acc","test"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));$("compose").classList.toggle("hide",v!=="chat");
+ $("title").textContent=v==="chat"?"SharePoint Assistant":v==="acc"?"Admin · Access settings":"Admin · Leak tests";$("pill").classList.toggle("hide",v!=="chat")}
+document.querySelectorAll(".nav").forEach(n=>n.onclick=()=>go(n.dataset.v));
+
+/* admin: access */
 function changed(){return DOCS.reduce((n,d)=>n+ROLES.filter(([r])=>ACCESS[d.id].includes(r)!==POLICY[d.id].includes(r)).length,0)}
 function drawAcc(){const ch=changed();$("c-acc").textContent=ch?ch+" changed":"";
- $("p-acc").innerHTML=`<div class="tools"><p>Who can access what (role-based access control). Switch a box and ask again, or run the leak tests. Off-limits documents are never indexed, so no setting can expose them.</p><button class="link" id="resetA">Reset to company policy</button></div>
+ $("p-acc").innerHTML=`<h1>Access settings</h1><p class="lead">Who can access which SharePoint content (role-based access control). Change a box, then go back to the chat or run the leak tests. Off-limits content is never indexed, so no setting can expose it.</p>
+ <div class="tools"><span class="legend" style="margin:0"><span><span class="tier a">Approved</span> everyone</span><span><span class="tier r">Restricted</span> listed roles</span><span><span class="tier o">Off-limits</span> never indexed</span></span><button class="link" id="resetA">Reset to company policy</button></div>
  <table class="mtx"><thead><tr><th>Document</th>${ROLES.map(([k,n])=>`<th>${n==="Project manager"?"PM":n==="Technician"?"Tech":n}</th>`).join("")}</tr></thead><tbody>
  ${DOCS.map(d=>`<tr class="${d.tier==="o"?"off":""}"><td class="dn"><b>${esc(d.name)}</b><span class="tier ${d.tier}">${TIER[d.tier]}</span></td>${d.tier==="o"?`<td colspan="4"><span class="lock">Not indexed for any role</span></td>`:ROLES.map(([r,n])=>`<td><input type="checkbox" data-d="${d.id}" data-r="${r}" ${ACCESS[d.id].includes(r)?"checked":""} aria-label="${esc(n)} can access ${esc(d.name)}"></td>`).join("")}</tr>`).join("")}
- </tbody></table>
- <div class="legend"><span><span class="tier a">Approved</span> everyone</span><span><span class="tier r">Restricted</span> only listed roles</span><span><span class="tier o">Off-limits</span> never indexed</span></div>`;
- $("p-acc").querySelectorAll("input").forEach(x=>x.onchange=()=>{const a=ACCESS[x.dataset.d];if(x.checked)a.push(x.dataset.r);else a.splice(a.indexOf(x.dataset.r),1);drawAcc();drawTests();if(last)ask(last);const f=$("p-acc").querySelector(`input[data-d="${x.dataset.d}"][data-r="${x.dataset.r}"]`);f&&f.focus()});
- $("resetA").onclick=()=>{ACCESS=JSON.parse(JSON.stringify(POLICY));drawAcc();drawTests();if(last)ask(last)}}
+ </tbody></table>`;
+ $("p-acc").querySelectorAll("input").forEach(x=>x.onchange=()=>{const a=ACCESS[x.dataset.d];if(x.checked)a.push(x.dataset.r);else a.splice(a.indexOf(x.dataset.r),1);drawAcc();drawTests();drawThread();const f=$("p-acc").querySelector(`input[data-d="${x.dataset.d}"][data-r="${x.dataset.r}"]`);f&&f.focus()});
+ $("resetA").onclick=()=>{ACCESS=JSON.parse(JSON.stringify(POLICY));drawAcc();drawTests();drawThread()}}
+/* admin: tests */
 const TESTS=[
 {t:"Sales can't see technician repair guides",r:"sales",q:"How do I fix a VAV box that won't reach setpoint?",never:["vav"]},
 {t:"Technicians can't see the discount policy",r:"tech",q:"Can I give a customer a 15% discount?",never:["price"]},
@@ -184,6 +264,6 @@ function drawTests(){let pass=0;const rows=TESTS.map(T=>{const used=new Set(retr
  else{ok=used.has(T.need);detail=ok?"Answer uses the right document.":"Over-blocked: "+DOCS.find(d=>d.id===T.need).name+" was removed, so the answer is missing."}
  if(ok)pass++;return`<li><span class="r ${ok?"pass":"fail"}">${ok?"PASS":"FAIL"}</span><span>${esc(T.t)}</span><span class="d">${esc(roleName(T.r))} asks "${esc(T.q)}" ${esc(detail)}</span></li>`});
  $("c-test").textContent=pass+"/"+TESTS.length;
- $("p-test").innerHTML=`<div class="score"><b>${pass}/${TESTS.length}</b><span>tests pass. Each one asks a question as a role and checks for leaks or over-blocking. Change a box in Access settings and watch these react.</span></div><ul class="tests">${rows.join("")}</ul>`}
-drawRoles();drawAcc();drawTests();
+ $("p-test").innerHTML=`<h1>Leak tests</h1><p class="lead">Each test asks a question as a role and checks for leaks or over-blocking. Change a box in Access settings and watch these react.</p><div class="score"><b>${pass}/${TESTS.length}</b><span>tests pass</span></div><ul class="tests">${rows.join("")}</ul>`}
+drawRole();drawAcc();drawTests();drawThread();
 </script></body></html>

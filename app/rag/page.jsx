@@ -25,10 +25,10 @@ export default function Rag() {
         <h1>Role-aware SharePoint agent</h1>
         <p>At work I shipped a ChatGPT Enterprise agent that answers from approved SharePoint sites based on each person’s role, and it went out to the whole company. Before launch I audited 300+ sites, got the approved list signed off by leadership, and closed an access gap with real users testing it. This demo shows how it works, with a fictional company and fictional documents.</p>
       </header>
-      <DemoNote>Pick a role and ask a question, then try the same question as another role. Change access in Access settings and watch the leak tests react. Nothing is saved.</DemoNote>
+      <DemoNote>Ask a question, then switch who's signed in and watch the answer change. Change access in Access settings and watch the leak tests react. Nothing is saved.</DemoNote>
       <div className="demoframe">
         <div className="demobar"><i /><i /><i /><span>Role-aware assistant</span><a href="/rag-demo/index.html" target="_blank" rel="noopener">Open full screen ↗</a></div>
-        <iframe src="/rag-demo/index.html" title="Role-aware RAG demo with fictional documents" loading="lazy" style={{ background: '#f6f7f5' }} />
+        <iframe src="/rag-demo/index.html" title="Role-aware RAG demo with fictional documents" loading="lazy" style={{ background: '#ffffff' }} />
       </div>
       <h2 className="sec">How it works</h2>
       <div className="parts">
