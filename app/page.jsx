@@ -12,7 +12,7 @@ const STATS = [
 const LABEL = { Work: 'work', 'Side project': 'side_project' };
 
 export default function Home() {
-  // Work projects already live in the release notes, so only side projects show here.
+  // Work projects already live in the training log, so only side projects show here.
   const more = projects.filter((p) => !p.href && p.tag === 'Side project');
   return (
     <>
