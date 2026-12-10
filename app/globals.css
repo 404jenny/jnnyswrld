@@ -409,11 +409,6 @@ main:has(> .backhome) .intro{padding-top:26px}
 @media(max-width:700px){.skills{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.skills{grid-template-columns:1fr}}
 .cta .ctanote{font-size:15px;color:var(--mute);margin:14px 0 0}
-/* minimized hero chat */
-.qopen{display:inline-flex;align-items:center;gap:12px;border:1.5px dashed var(--harbor);background:var(--paper);padding:10px 16px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;min-height:46px}
-.qopen .qlab{margin:0}
-.qopen:hover{border-style:solid}
-.hl .qopen{cursor:pointer}
 
 
 
@@ -425,4 +420,3 @@ main:has(> .backhome) .intro{padding-top:26px}
 .askfab svg{flex:none}
 .askfab .fabx{font-size:22px;line-height:1;width:20px;text-align:center}
 @media(max-width:560px){.askfab{width:52px;height:52px;padding:0;justify-content:center;border-radius:50%}.askfab .fablab{display:none}}
-.qopen svg{color:var(--harbor);flex:none}
