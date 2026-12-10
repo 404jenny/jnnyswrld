@@ -26,7 +26,7 @@ export default function Home() {
 
         <section aria-labelledby="xp">
           <h2 className="sec2" id="xp">jenny / training_run.log</h2>
-          <p className="secsub">Every role trained a new version of me. Tap an epoch to read its notes.</p>
+          <p className="secsub">Every role trained a new version of me. In AI, an epoch is one full round of training, so here each job is one. Tap an epoch to read its notes.</p>
           <Releases items={experience} />
         </section>
 
