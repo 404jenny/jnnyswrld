@@ -10,7 +10,7 @@ export const metadata = {
     title: 'Jenny, AI builder',
     description: 'AI solutions and enablement. Shipped AI agents, live demos, and the story from labeling AI data to building with it.',
     url: 'https://jnnytrng.vercel.app',
-    siteName: 'JNNYSWRLD',
+    siteName: 'JNNYTRNG',
     images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Jenny loves turning ideas into AI tools' }],
     type: 'website'
   },
@@ -28,7 +28,7 @@ export default function RootLayout({ children }) {
       <body>
         <nav className="nav">
           <div className="wrap navin">
-            <Link href="/" className="logo"><i />JNNYSWRLD</Link>
+            <Link href="/" className="logo"><i />JNNYTRNG</Link>
 
           </div>
         </nav>

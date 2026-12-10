@@ -77,7 +77,7 @@ export default function Hero({ name }) {
         </div>
       )}
       <div className="wrap hlin">
-        <div className="meta"><span>jnnyswrld.jpg</span><span>3 objects found</span></div>
+        <div className="meta"><span>jnnytrng.jpg</span><span>3 objects found</span></div>
         <h1>
           <Box label="person 0.99" delay={0.2}>{name}</Box>{' '}
           <Box label="verb 0.98" tone="sky" delay={0.45}>loves</Box> turning ideas into{' '}
