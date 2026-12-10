@@ -78,7 +78,7 @@ export default function Home() {
         <section className="cta" aria-labelledby="hello">
           <p className="meta"><span>next_release.md</span></p>
           <h2 id="hello">Your team could ship <span className="bbox still"><span className="blab">v6.0</span>the next version</span> of me.</h2>
-          <p>I love turning messy, repetitive work into AI tools that genuinely help.</p>
+          <p>I love finding new ways to use AI and helping people get more done with it.</p>
           <p className="ctanote">Want my resume? Email me or send me a message on LinkedIn and I’ll share it.</p>
           <div className="row">
             <a className="btn primary" href={`mailto:${EMAIL}`}>Email me</a>
