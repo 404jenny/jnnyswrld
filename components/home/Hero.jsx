@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { EMAIL } from '@/lib/portfolio';
 
 const SKILLS = [
   ['AI tools', 'skill 0.97'],
@@ -68,6 +69,10 @@ export default function Hero({ name }) {
         </h1>
         <p className="avail"><i aria-hidden="true" />Open to AI solutions and enablement roles</p>
         <p className="hlsub">AI builder. I started out labeling data for AI models, and now I build with AI and help teams use it. Hover or tap anything to see its label.</p>
+        <div className="herobtns">
+          <a className="btn primary" href="#portals">See my projects</a>
+          <a className="btn" href={`mailto:${EMAIL}`}>Email me</a>
+        </div>
 
       </div>
     </header>

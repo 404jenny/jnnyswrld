@@ -394,3 +394,7 @@ main:has(> .backhome) .intro{padding-top:26px}
 .query{animation:qin .2s ease-out}
 @keyframes qin{from{opacity:0;transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.query{animation:none}}
+.herobtns{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0;position:relative;z-index:2}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#portals{scroll-margin-top:24px}
