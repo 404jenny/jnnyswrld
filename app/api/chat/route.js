@@ -77,3 +77,36 @@ export async function POST(req) {
   }
   return fallback(503, 'unavailable');
 }
+
+// Health check: which models this key can use, and whether each one answers.
+// Sends a one-word test only; never returns the key. Shares the per-visitor limit.
+export async function GET(req) {
+  const key = process.env.GROQ_API_KEY;
+  if (!key) return Response.json({ configured: false });
+  const ip = (req.headers.get('x-forwarded-for') || 'local').split(',')[0].trim();
+  if (limited(ip)) return Response.json({ configured: true, limited: true });
+  const auth = { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
+  let available = null;
+  try {
+    const m = await fetch('https://api.groq.com/openai/v1/models', { headers: auth });
+    const d = await m.json();
+    available = m.ok ? (d.data || []).map((x) => x.id).sort() : { status: m.status, error: d?.error?.message };
+  } catch (e) {
+    available = { error: 'models list failed' };
+  }
+  const tests = {};
+  for (const model of MODELS) {
+    try {
+      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: auth,
+        body: JSON.stringify({ model, messages: [{ role: 'user', content: 'Reply with the word OK.' }], max_tokens: 200, ...(model.startsWith('openai/') ? { reasoning_effort: 'low' } : {}) })
+      });
+      const d = await r.json();
+      tests[model] = r.ok ? { status: r.status, reply: d?.choices?.[0]?.message?.content?.slice(0, 20) ?? null } : { status: r.status, error: d?.error?.message?.slice(0, 160) };
+    } catch {
+      tests[model] = { error: 'request failed' };
+    }
+  }
+  return Response.json({ configured: true, available, tests });
+}
