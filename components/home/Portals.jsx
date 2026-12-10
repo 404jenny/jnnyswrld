@@ -5,8 +5,7 @@ const PORTALS = [
   { href: '/bids', img: '/portals/bids.jpg', name: 'Bid Opportunity Reviewer', note: 'An agent that finds the bids worth chasing in a noisy inbox.', label: 'work 0.97' },
   { href: '/news', img: '/portals/news.jpg', name: 'AI Talk', note: 'My AI news feed, filled three times a day.', label: 'daily 0.98' },
   { href: '/command', img: '/portals/command.jpg', name: 'jnnyswrld', note: 'The planner I run my life from.', label: 'daily 0.97' },
-  { href: '/prep', img: '/portals/prep.jpg', name: 'Interview Coach', note: 'Rehearse answers until they sound like you.', label: 'daily 0.96' },
-  { href: '/events', img: null, name: 'Events Journal', note: 'What I learn at AI meetups, written up in public.', label: 'public 0.99' }
+  { href: '/prep', img: '/portals/prep.jpg', name: 'Interview Coach', note: 'Rehearse answers until they sound like you.', label: 'daily 0.96' }
 ];
 
 export default function Portals() {

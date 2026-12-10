@@ -3,7 +3,18 @@ import { useEffect, useRef, useState } from 'react';
 import { starters, EMAIL } from '@/lib/chatbot';
 import { answer } from '@/lib/match';
 
-const SKILLS = [['AI tools', 'skill 0.97'], ['agents', 'skill 0.96'], ['news feeds', 'project 0.98'], ['life planners', 'project 0.95'], ['interview coaches', 'project 0.94']];
+const SKILLS = [
+  ['AI tools', 'skill 0.97'],
+  ['productivity tools', 'skill 0.98'],
+  ['agents', 'skill 0.96'],
+  ['smoother workflows', 'skill 0.95'],
+  ['training guides', 'enable 0.97'],
+  ['news feeds', 'project 0.98'],
+  ['life planners', 'project 0.95'],
+  ['interview coaches', 'project 0.94'],
+  ['time saved', 'impact 0.99'],
+  ['meaningful work', 'value 0.99']
+];
 
 function useCycle(n, ms) {
   const [i, setI] = useState(0);
@@ -62,7 +73,7 @@ export default function Hero({ name }) {
           <Box label={SKILLS[k][1]} delay={0.7}><span key={k} className="swap">{SKILLS[k][0]}</span></Box>
         </h1>
         <p className="avail"><i aria-hidden="true" />Open to AI solutions and enablement roles</p>
-        <p className="hlsub">AI builder, focused on AI solutions and enablement. I started out labeling data for AI models, and now I build with AI. Hover anything to see its label.</p>
+        <p className="hlsub">AI builder, focused on AI solutions and enablement. I started out labeling data for AI models, and now I build with AI. Hover or tap anything to see its label.</p>
 
         <div className="query">
           <p className="qlab">ask_jenny( )</p>
