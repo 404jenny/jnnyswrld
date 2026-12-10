@@ -6,7 +6,7 @@ import { buildSystem } from '@/lib/knowledge';
 export const runtime = 'nodejs';
 
 // Each model has its own free quota, so busy models hand off to the next one.
-const MODELS = ['llama-3.3-70b-versatile', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant'];
+const MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant'];
 const MAX_TURNS = 6; // recent messages sent for context
 const MAX_CHARS = 400; // per message
 const PER_VISITOR = 15; // questions per visitor per hour
@@ -65,10 +65,10 @@ export async function POST(req) {
       });
       clearTimeout(t);
       if (r.status === 429 || r.status >= 500) { console.log(JSON.stringify({ chat: 'busy', model, status: r.status })); continue; } // try the next model
-      if (!r.ok) { console.log(JSON.stringify({ chat: 'error', model, status: r.status })); return fallback(502, 'upstream'); }
+      if (!r.ok) { console.log(JSON.stringify({ chat: 'error', model, status: r.status })); continue; } // try the next model
       const data = await r.json();
       const answer = data?.choices?.[0]?.message?.content?.trim();
-      if (!answer) continue;
+      if (!answer) { console.log(JSON.stringify({ chat: 'empty', model })); continue; }
       console.log(JSON.stringify({ chat: 'ok', model }));
       return Response.json({ answer });
     } catch {
