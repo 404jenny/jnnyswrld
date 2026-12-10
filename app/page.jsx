@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { about, summary, experience, projects, skills } from '@/lib/portfolio';
 import { EMAIL } from '@/lib/chatbot';
 import Hero from '@/components/home/Hero';

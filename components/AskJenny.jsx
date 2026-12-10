@@ -23,7 +23,6 @@ const ChatIcon = () => (
     <circle cx="8.5" cy="9.5" r="1.1" fill="currentColor"/><circle cx="12" cy="9.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="9.5" r="1.1" fill="currentColor"/>
   </svg>
 );
-export { ChatIcon };
 
 export default function AskJenny() {
   const path = usePathname();

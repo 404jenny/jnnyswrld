@@ -224,7 +224,7 @@ ul.plain{list-style:none;padding:0;margin:0}
 .hl h1{font-family:var(--disp);font-weight:600;font-size:clamp(38px,6.4vw,82px);line-height:1.22;letter-spacing:-.035em;margin:0;max-width:15ch;color:var(--ink)}
 .hlsub{color:var(--mute);font-size:19px;margin:26px 0 32px;max-width:48ch}
 .query{max-width:680px;border:1.5px solid var(--harbor);background:var(--paper);padding:14px}
-.qlab{margin:0 0 10px;font:500 13px var(--mono);color:var(--harbor)}
+
 .query form{display:flex;gap:8px}
 .query input{flex:1;min-width:0;border:1px solid var(--rule);background:#fff;color:var(--ink);font:17px var(--disp);padding:11px 14px;outline:none;border-radius:0}
 .query input:focus{border-color:var(--harbor);box-shadow:0 0 0 3px rgba(111,159,200,.35)}
