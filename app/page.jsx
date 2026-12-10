@@ -69,7 +69,7 @@ export default function Home() {
           <h2 id="more">Also built</h2>
           <ul>
             {more.map((p) => (
-              <li key={p.name}><b>{p.name}</b><span>{p.summary}</span></li>
+              <li key={p.name}><b>{p.url ? <a href={p.url}>{p.name}<span className="ext">{p.url.replace('https://', '')}</span></a> : p.name}</b><span>{p.summary}</span></li>
             ))}
           </ul>
         </section>

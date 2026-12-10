@@ -426,3 +426,6 @@ html{scroll-behavior:smooth}
 .cur{display:inline-block;width:8px;height:14px;background:var(--harbor);margin-left:6px;vertical-align:-2px;animation:blink 1s steps(2) infinite}
 @media(prefers-reduced-motion:reduce){.live,.cur{animation:none}}
 .rel li.next a{padding-top:4px}
+.morestrip b a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--harbor);text-underline-offset:3px}
+.morestrip b a:hover{text-decoration-thickness:2px}
+.morestrip .ext{font:500 12px var(--mono);color:var(--harbor);margin-left:8px}
