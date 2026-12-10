@@ -420,3 +420,4 @@ main:has(> .backhome) .intro{padding-top:26px}
 .askfab svg{flex:none}
 .askfab .fabx{font-size:22px;line-height:1;width:20px;text-align:center}
 @media(max-width:560px){.askfab{width:52px;height:52px;padding:0;justify-content:center;border-radius:50%}.askfab .fablab{display:none}}
+.askbox .log p.typing{color:var(--mute);font-style:italic}

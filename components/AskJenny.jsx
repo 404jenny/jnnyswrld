@@ -42,12 +42,31 @@ export default function AskJenny() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const ask = (q) => {
+  const [busy, setBusy] = useState(false);
+  const ask = async (q) => {
     const text = q.trim().slice(0, 300);
-    if (!text) return;
-    const a = answer(text);
-    setMsgs((m) => [...m, { from: 'me', text }, { from: 'bot', text: a.answer, next: a.next }]);
+    if (!text || busy) return;
+    const local = answer(text); // scripted answer: used for follow-up chips, and as the fallback
+    const history = [...msgs.slice(1), { from: 'me', text }]
+      .filter((m) => !m.typing)
+      .map((m) => ({ role: m.from === 'me' ? 'user' : 'assistant', content: m.text }));
+    setMsgs((m) => [...m, { from: 'me', text }, { from: 'bot', text: 'Typing…', typing: true }]);
     setDraft('');
+    setBusy(true);
+    let reply = local.answer;
+    try {
+      const r = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: history })
+      });
+      const data = await r.json();
+      if (r.ok && data.answer) reply = data.answer;
+    } catch {
+      // keep the scripted answer
+    }
+    setMsgs((m) => [...m.slice(0, -1), { from: 'bot', text: reply, next: local.next }]);
+    setBusy(false);
   };
   useEffect(() => {
     const h = () => setOpen(true);
@@ -61,20 +80,20 @@ export default function AskJenny() {
       {open && (
         <section className="askbox" role="dialog" aria-label="Ask about Jenny">
           <header>
-            <div><b>Ask about Jenny</b><span>Scripted answers, in my own words</span></div>
+            <div><b>Ask about Jenny</b><span>AI answers from my real work</span></div>
             <button className="x" aria-label="Close chat" onClick={() => setOpen(false)}>×</button>
           </header>
           <div className="log" ref={logRef} aria-live="polite">
-            {msgs.map((m, i) => <p key={i} className={m.from}>{withEmail(m.text)}</p>)}
+            {msgs.map((m, i) => <p key={i} className={`${m.from}${m.typing ? ' typing' : ''}`}>{withEmail(m.text)}</p>)}
           </div>
-          {last.next && (
+          {last.next && !busy && (
             <div className="sugs">
               {last.next.map((s) => <button key={s} onClick={() => ask(s)}>{s}</button>)}
             </div>
           )}
           <form onSubmit={(e) => { e.preventDefault(); ask(draft); }}>
             <input ref={inputRef} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask a question…" aria-label="Your question" maxLength={300} />
-            <button type="submit" aria-label="Send" disabled={!draft.trim()}>↑</button>
+            <button type="submit" aria-label="Send" disabled={!draft.trim() || busy}>↑</button>
           </form>
         </section>
       )}
