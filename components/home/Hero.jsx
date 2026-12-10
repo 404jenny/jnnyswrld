@@ -51,6 +51,9 @@ export default function Hero({ name }) {
   const k = useCycle(SKILLS.length, 2600);
   const [q, setQ] = useState('');
   const [chat, setChat] = useState(null);
+  const [openQ, setOpenQ] = useState(false);
+  const qRef = useRef(null);
+  useEffect(() => { if (openQ) qRef.current?.focus(); }, [openQ]);
   const [pos, setPos] = useState(null);
   const ref = useRef(null);
 
@@ -86,11 +89,16 @@ export default function Hero({ name }) {
         <p className="avail"><i aria-hidden="true" />Open to AI solutions and enablement roles</p>
         <p className="hlsub">AI builder. I started out labeling data for AI models, and now I build with AI and help teams use it. Hover or tap anything to see its label.</p>
 
-        <div className="query">
-          <p className="qlab">ask_jenny( )</p>
+        {!openQ ? (
+          <button type="button" className="qopen" aria-expanded="false" aria-controls="heroquery" onClick={() => setOpenQ(true)}>
+            <span className="qlab">ask_jenny( )</span><span>Have a question about my work? Ask me</span>
+          </button>
+        ) : (
+        <div className="query" id="heroquery">
+          <div className="qhead"><p className="qlab">ask_jenny( )</p><button type="button" className="qclose" aria-label="Close" onClick={() => { setOpenQ(false); }}>×</button></div>
           <form onSubmit={(e) => { e.preventDefault(); ask(q); }}>
             <label htmlFor="heroask" className="sr">Ask about Jenny</label>
-            <input id="heroask" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask about my experience, projects or skills" maxLength={300} autoComplete="off" />
+            <input id="heroask" ref={qRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask about my experience, projects or skills" maxLength={300} autoComplete="off" />
             <button type="submit">Ask</button>
           </form>
           {chat && (
@@ -105,6 +113,7 @@ export default function Hero({ name }) {
             ))}
           </div>
         </div>
+        )}
       </div>
     </header>
   );

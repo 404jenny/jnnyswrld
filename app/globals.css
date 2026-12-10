@@ -414,3 +414,14 @@ main:has(> .backhome) .intro{padding-top:26px}
 @media(max-width:700px){.skills{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.skills{grid-template-columns:1fr}}
 .cta .ctanote{font-size:15px;color:var(--mute);margin:14px 0 0}
+/* minimized hero chat */
+.qopen{display:inline-flex;align-items:center;gap:12px;border:1.5px dashed var(--harbor);background:var(--paper);padding:10px 16px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;min-height:46px}
+.qopen .qlab{margin:0}
+.qopen:hover{border-style:solid}
+.hl .qopen{cursor:pointer}
+.qhead{display:flex;justify-content:space-between;align-items:center}
+.qhead .qlab{margin:0}
+.qclose{border:0;background:none;font-size:22px;line-height:1;color:var(--mute);cursor:pointer;padding:2px 6px;min-width:36px;min-height:36px}
+.query{animation:qin .2s ease-out}
+@keyframes qin{from{opacity:0;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.query{animation:none}}
