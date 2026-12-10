@@ -22,7 +22,11 @@ function limited(ip) {
   return false;
 }
 
-const fallback = (status, reason) => Response.json({ fallback: true, reason }, { status });
+// Logs only the outcome (never the visitor's words) so the setup can be checked in Vercel's logs.
+const fallback = (status, reason) => {
+  console.log(JSON.stringify({ chat: 'fallback', reason }));
+  return Response.json({ fallback: true, reason }, { status });
+};
 
 export async function POST(req) {
   const key = process.env.GROQ_API_KEY;
@@ -60,11 +64,12 @@ export async function POST(req) {
         signal: ctrl.signal
       });
       clearTimeout(t);
-      if (r.status === 429 || r.status >= 500) continue; // try the smaller model
-      if (!r.ok) return fallback(502, 'upstream');
+      if (r.status === 429 || r.status >= 500) { console.log(JSON.stringify({ chat: 'busy', model, status: r.status })); continue; } // try the next model
+      if (!r.ok) { console.log(JSON.stringify({ chat: 'error', model, status: r.status })); return fallback(502, 'upstream'); }
       const data = await r.json();
       const answer = data?.choices?.[0]?.message?.content?.trim();
       if (!answer) continue;
+      console.log(JSON.stringify({ chat: 'ok', model }));
       return Response.json({ answer });
     } catch {
       clearTimeout(t);
