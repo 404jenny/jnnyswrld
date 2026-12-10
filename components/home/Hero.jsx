@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { EMAIL } from '@/lib/portfolio';
 
 const SKILLS = [
@@ -42,36 +42,32 @@ function Box({ label, tone = '', children, delay = 0 }) {
 
 export default function Hero({ name }) {
   const k = useCycle(SKILLS.length, 2600);
-  const [pos, setPos] = useState(null);
-  const ref = useRef(null);
-
-  const move = (e) => {
-    if (e.pointerType !== 'mouse') return;
-    const r = ref.current.getBoundingClientRect();
-    setPos({ x: Math.round(e.clientX - r.left), y: Math.round(e.clientY - r.top) });
-  };
+  // Annotation-tool style shortcuts: P jumps to projects, E opens email.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea|select/i.test(e.target.tagName) || e.target.isContentEditable) return;
+      const key = e.key.toLowerCase();
+      if (key === 'p') document.getElementById('portals')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      if (key === 'e') window.location.href = `mailto:${EMAIL}`;
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   return (
-    <header className="hl" ref={ref} onPointerMove={move} onPointerLeave={() => setPos(null)}>
-      {pos && (
-        <div className="xhair" aria-hidden="true">
-          <i className="xv" style={{ left: pos.x }} />
-          <i className="xh" style={{ top: pos.y }} />
-          <b style={{ left: pos.x + 10, top: pos.y + 10 }}>x {pos.x} y {pos.y}</b>
-        </div>
-      )}
+    <header className="hl">
       <div className="wrap hlin">
-        <div className="meta"><span>jnnytrng.jpg</span><span>3 objects found</span></div>
+        <div className="meta"><span>jnnytrng.jpg</span><span>4 objects found</span></div>
         <h1>
           <Box label="person 0.99" delay={0.2}>{name}</Box>{' '}
           <Box label="verb 0.98" tone="sky" delay={0.45}>loves</Box> turning ideas into{' '}
           <Box label={SKILLS[k][1]} delay={0.7}><span key={k} className="swap">{SKILLS[k][0]}</span></Box>
         </h1>
-        <p className="avail"><i aria-hidden="true" />Open to AI solutions and enablement roles</p>
+        <p className="avail"><span className="atag">status 1.00</span>Open to AI solutions and enablement roles</p>
         <p className="hlsub">AI builder. I started out labeling data for AI models, and now I build with AI and help teams use it. Hover or tap anything to see its label.</p>
         <div className="herobtns">
-          <a className="btn primary" href="#portals">See my projects</a>
-          <a className="btn" href={`mailto:${EMAIL}`}>Email me</a>
+          <a className="act primary" href="#portals" aria-keyshortcuts="p">See my projects<kbd aria-hidden="true">P</kbd></a>
+          <a className="act" href={`mailto:${EMAIL}`} aria-keyshortcuts="e">Email me<kbd aria-hidden="true">E</kbd></a>
         </div>
 
       </div>
