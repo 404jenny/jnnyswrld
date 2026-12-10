@@ -25,8 +25,8 @@ export default function Home() {
         </section>
 
         <section aria-labelledby="xp">
-          <h2 className="sec2" id="xp">jenny / releases</h2>
-          <p className="secsub">Every role shipped a new version of me. Tap a release to read its notes.</p>
+          <h2 className="sec2" id="xp">jenny / training_run.log</h2>
+          <p className="secsub">Every role trained a new version of me. Tap an epoch to read its notes.</p>
           <Releases items={experience} />
         </section>
 
@@ -75,8 +75,8 @@ export default function Home() {
         </section>
 
         <section className="cta" aria-labelledby="hello">
-          <p className="meta"><span>next_release.md</span></p>
-          <h2 id="hello">Your team could ship <span className="bbox still"><span className="blab">v6.0</span>the next version</span> of me.</h2>
+          <p className="meta"><span>epoch_6.yaml</span><span>status: awaiting data</span></p>
+          <h2 id="hello">Your team could ship <span className="bbox still"><span className="blab">epoch 6</span>the next version</span> of me.</h2>
           <p>I love finding new ways to use AI and helping people get more done with it.</p>
           <p className="ctanote">Want my resume? Email me or send me a message on LinkedIn and I’ll share it.</p>
           <div className="row">

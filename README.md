@@ -10,7 +10,7 @@ My portfolio as an AI builder focused on AI solutions and enablement. Live at **
   - `/news`: AI Talk, my AI news feed.
   - `/command`: jnnyswrld, the planner I run my life from.
   - `/prep`: Interview Coach, a rehearsal app for STAR stories.
-- **Work history** written as release notes, plus skills and a short "why I do this".
+- **Work history** written as a training-run log (each job is an epoch), plus skills and a short "why I do this".
 - **Events** (`/events`): write-ups from AI meetups, published from Notion.
 
 ## How it's built

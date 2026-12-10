@@ -261,7 +261,7 @@ ul.plain{list-style:none;padding:0;margin:0}
 .rel li.on::before{background:var(--harbor)}
 .rel button{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;width:100%;text-align:left;background:none;border:0;padding:12px 0;cursor:pointer;color:var(--ink);font:inherit;min-height:48px}
 .rel button:hover .org{text-decoration:underline;text-underline-offset:4px}
-.ver{font:600 15px var(--mono);color:var(--harbor);min-width:3.2em}
+.ver{font:600 15px var(--mono);color:var(--harbor);min-width:5.4em}
 .latest{font:500 11px var(--mono);background:var(--sky);color:#1c2b40;padding:3px 7px}
 .org{font-family:var(--disp);font-weight:600;font-size:21px}
 .rrole{color:var(--mute);font-size:15px}
@@ -408,3 +408,21 @@ html{scroll-behavior:smooth}
 .act:hover{background:#fff}.act.primary:hover{background:#2f4a6b}
 .act:focus-visible{outline:2px solid var(--sky);outline-offset:3px}
 @media(hover:none){.act kbd{display:none}.act{padding:10px 18px}}
+/* inference readout under the hero */
+.hl{padding-bottom:0}
+.hud{margin-top:56px;border-top:1px solid var(--rule);background:var(--paper)}
+.hudin{display:flex;flex-wrap:wrap;gap:6px 22px;padding-top:11px;padding-bottom:11px;font:500 12px var(--mono);color:var(--mute)}
+.hudin b{color:var(--ink);font-weight:500}
+.hudin .last{margin-left:auto}
+.live{display:inline-block;width:7px;height:7px;background:var(--harbor);margin-right:7px;animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+@media(max-width:700px){.hudin .last{margin-left:0;flex-basis:100%}}
+/* training run */
+.rel .done{font:500 12px var(--mono);color:var(--harbor)}
+.rel li.next::before{background:transparent;border-style:dashed}
+.rel li.next a{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:12px 0;min-height:44px;color:var(--mute);text-decoration:none}
+.rel li.next .org{color:var(--harbor)}
+.rel li.next a:hover .org{text-decoration:underline;text-underline-offset:4px}
+.cur{display:inline-block;width:8px;height:14px;background:var(--harbor);margin-left:6px;vertical-align:-2px;animation:blink 1s steps(2) infinite}
+@media(prefers-reduced-motion:reduce){.live,.cur{animation:none}}
+.rel li.next a{padding-top:4px}

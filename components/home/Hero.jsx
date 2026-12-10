@@ -40,8 +40,19 @@ function Box({ label, tone = '', children, delay = 0 }) {
   return <span className={`bbox ${tone}`} style={{ animationDelay: `${delay}s` }}><span className="blab">{label}</span>{children}</span>;
 }
 
+function useHud() {
+  const [h, setH] = useState({ fps: 60, ms: 12 });
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setInterval(() => setH({ fps: 58 + Math.round(Math.random() * 2), ms: 10 + Math.round(Math.random() * 4) }), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return h;
+}
+
 export default function Hero({ name }) {
   const k = useCycle(SKILLS.length, 2600);
+  const hud = useHud();
   // Annotation-tool style shortcuts: P jumps to projects, E opens email.
   useEffect(() => {
     const onKey = (e) => {
@@ -69,7 +80,16 @@ export default function Hero({ name }) {
           <a className="act primary" href="#portals" aria-keyshortcuts="p">See my projects<kbd aria-hidden="true">P</kbd></a>
           <a className="act" href={`mailto:${EMAIL}`} aria-keyshortcuts="e">Email me<kbd aria-hidden="true">E</kbd></a>
         </div>
-
+      </div>
+      <div className="hud" aria-hidden="true">
+        <div className="wrap hlin hudin">
+          <span><i className="live" />live</span>
+          <span>model <b>jenny-v6</b></span>
+          <span>fps <b>{hud.fps}</b></span>
+          <span>latency <b>{hud.ms}ms</b></span>
+          <span>objects <b>4</b></span>
+          <span className="last">last detection <b>{SKILLS[k][1].split(' ')[0]}: “{SKILLS[k][0]}” {SKILLS[k][1].split(' ')[1]}</b></span>
+        </div>
       </div>
     </header>
   );
