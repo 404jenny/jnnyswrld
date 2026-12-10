@@ -377,7 +377,7 @@ main:has(> .backhome) .intro{padding-top:26px}
 
 
 .avail+.hlsub{margin-top:16px}
-.skills{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px 14px;padding-top:14px}
+.skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 14px;padding-top:14px}
 .skg{border:1.5px solid var(--harbor);background:var(--paper);padding:14px 14px 16px}
 .skg h3{margin:0 0 8px;font:600 16px var(--disp)}
 .skg ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}

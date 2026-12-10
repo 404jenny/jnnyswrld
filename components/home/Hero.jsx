@@ -74,8 +74,8 @@ export default function Hero({ name }) {
           <Box label="verb 0.98" tone="sky" delay={0.45}>loves</Box> turning ideas into{' '}
           <Box label={SKILLS[k][1]} delay={0.7}><span key={k} className="swap">{SKILLS[k][0]}</span></Box>
         </h1>
-        <p className="avail"><span className="atag">status 1.00</span>Open to AI solutions and enablement roles</p>
-        <p className="hlsub">AI builder. I started out labeling data for AI models, and now I build with AI and help teams use it. Hover or tap anything to see its label.</p>
+        <p className="avail"><span className="atag">status 1.00</span>Open to AI builder, solutions and enablement roles</p>
+        <p className="hlsub">AI builder. I find where AI can make work better, build the solution, and help teams use it. I started out labeling data for AI models. Hover or tap anything to see its label.</p>
         <div className="herobtns">
           <a className="act primary" href="#portals" aria-keyshortcuts="p">See my projects<kbd aria-hidden="true">P</kbd></a>
           <a className="act" href={`mailto:${EMAIL}`} aria-keyshortcuts="e">Email me<kbd aria-hidden="true">E</kbd></a>
