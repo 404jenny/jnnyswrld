@@ -1,5 +1,5 @@
 import { about, summary, experience, projects, skills } from '@/lib/portfolio';
-import { EMAIL } from '@/lib/chatbot';
+import { EMAIL } from '@/lib/portfolio';
 import Hero from '@/components/home/Hero';
 import Portals from '@/components/home/Portals';
 import Releases from '@/components/home/Releases';

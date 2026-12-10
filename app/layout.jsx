@@ -1,6 +1,5 @@
 import './globals.css';
 import Link from 'next/link';
-import AskJenny from '@/components/AskJenny';
 
 export const metadata = {
   metadataBase: new URL('https://jnnytrng.vercel.app'),
@@ -38,7 +37,6 @@ export default function RootLayout({ children }) {
             <p>Built with Notion, Claude and Next.js. Code on <a href="https://github.com/404jenny">GitHub</a>.</p>
           </div>
         </footer>
-        <AskJenny />
       </body>
     </html>
   );
