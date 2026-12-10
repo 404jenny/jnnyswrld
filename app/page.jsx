@@ -6,7 +6,7 @@ import Portals from '@/components/home/Portals';
 import Releases from '@/components/home/Releases';
 
 const STATS = [
-  ['300+', 'SharePoint sites I audited before shipping a role-aware AI agent company-wide', 'sites_audited'],
+  ['300+', 'SharePoint sites I audited, out of 2,000+ company-wide, before shipping a role-aware AI agent', 'sites_audited'],
   ['25', 'annotators I led at Adept', 'team_size'],
   ['5', 'AI teams I’ve worked on, from Tesla to Meta', 'teams']
 ];

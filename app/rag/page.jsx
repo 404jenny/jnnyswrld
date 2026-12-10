@@ -10,7 +10,7 @@ const PARTS = [
   ['📎', 'Answers with sources', 'Every answer cites the documents it came from. If nothing allowed matches, it says so.']
 ];
 const BUILT = [
-  ['Site audit and tiers', 'I went through 300+ SharePoint sites one by one. Approved content goes to everyone, restricted content only to listed roles, and off-limits content like payroll and IT credentials is never indexed.'],
+  ['Site audit and tiers', 'I went through the 300+ SharePoint sites my account could see, out of 2,000+ company-wide, one by one. Approved content goes to everyone, restricted content only to listed roles, and off-limits content like payroll and IT credentials is never indexed.'],
   ['Role-based access (RBAC)', 'The access grid is the RBAC setting. Change it and the answers change. Getting this right was most of the real work.'],
   ['Learned on the job', 'I’d used ChatGPT, but never in an enterprise setting. I ramped up through research and OpenAI Academy tutorials while building it.'],
   ['Closing the real gap', 'Connecting SharePoint directly inside ChatGPT exposed everything a user could reach, so IT could pull HR data. I fixed it with an agent-owned service account and Microsoft’s Restricted Content Discovery, a new security layer released near the end of the two-month project.'],
