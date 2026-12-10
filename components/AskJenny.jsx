@@ -17,6 +17,14 @@ function withEmail(text) {
   return parts.flatMap((p, i) => (i ? [<a key={i} href={`mailto:${EMAIL}`}>{EMAIL}</a>, p] : [p]));
 }
 
+const ChatIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/>
+    <circle cx="8.5" cy="9.5" r="1.1" fill="currentColor"/><circle cx="12" cy="9.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="9.5" r="1.1" fill="currentColor"/>
+  </svg>
+);
+export { ChatIcon };
+
 export default function AskJenny() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -42,8 +50,12 @@ export default function AskJenny() {
     setMsgs((m) => [...m, { from: 'me', text }, { from: 'bot', text: a.answer, next: a.next }]);
     setDraft('');
   };
+  useEffect(() => {
+    const h = () => setOpen(true);
+    window.addEventListener('open-ask', h);
+    return () => window.removeEventListener('open-ask', h);
+  }, []);
   const last = msgs[msgs.length - 1];
-  if (path === '/') return null;
 
   return (
     <>
@@ -67,8 +79,9 @@ export default function AskJenny() {
           </form>
         </section>
       )}
-      <button className="askfab" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        {open ? 'Close' : 'Ask about Jenny'}
+      <button className={`askfab${open ? ' on' : ''}`} aria-expanded={open} aria-label={open ? 'Close chat' : 'Ask about Jenny'} onClick={() => setOpen((o) => !o)}>
+        {open ? <span aria-hidden="true" className="fabx">×</span> : <ChatIcon />}
+        <span className="fablab" aria-hidden="true">{open ? 'Close' : 'Ask about Jenny'}</span>
       </button>
     </>
   );

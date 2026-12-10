@@ -425,3 +425,9 @@ main:has(> .backhome) .intro{padding-top:26px}
 .query{animation:qin .2s ease-out}
 @keyframes qin{from{opacity:0;transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.query{animation:none}}
+/* chat launcher with icon */
+.askfab{display:inline-flex;align-items:center;gap:9px;padding:12px 16px 12px 14px;min-height:48px}
+.askfab svg{flex:none}
+.askfab .fabx{font-size:22px;line-height:1;width:20px;text-align:center}
+@media(max-width:560px){.askfab{width:52px;height:52px;padding:0;justify-content:center;border-radius:50%}.askfab .fablab{display:none}}
+.qopen svg{color:var(--harbor);flex:none}
