@@ -76,8 +76,8 @@ export default function Home() {
 
         <section className="cta" aria-labelledby="hello">
           <p className="meta"><span>epoch_6.yaml</span><span>status: awaiting data</span></p>
-          <h2 id="hello">Your team could train <span className="bbox still"><span className="blab">epoch 6</span>the next version</span> of me.</h2>
-          <p>I love finding new ways to use AI and helping people get more done with it.</p>
+          <h2 id="hello">Looking for my <span className="nowrap"><span className="bbox still"><span className="blab">epoch 6</span>next team</span>.</span></h2>
+          <p>I love finding new ways to use AI and helping people get more done with it. If your team has a problem AI could help with, let’s build something useful together.</p>
           <p className="ctanote">Want my resume? Email me or send me a message on LinkedIn and I’ll share it.</p>
           <div className="row">
             <a className="btn primary" href={`mailto:${EMAIL}`}>Email me</a>
