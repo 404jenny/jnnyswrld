@@ -18,6 +18,28 @@ export default function Home() {
     <>
       <Hero name={about.name} />
       <main className="wrap">
+        <section aria-labelledby="about">
+          <h2 className="sec2" id="about">About <span className="bbox still"><span className="blab">dataset card</span>me</span></h2>
+          <div className="dcard">
+            <div className="dmain">
+              <p className="dk">Description</p>
+              <p className="dblurb">{about.blurb}</p>
+            </div>
+            <div className="dside">
+              <div className="stats">
+                {STATS.map(([n, t, k]) => (
+                  <div className="stat lab" data-label={k} key={k}><b>{n}</b><span>{t}</span></div>
+                ))}
+              </div>
+              <dl className="dfields">
+                {summary.map((f) => (
+                  <div key={f.label} className="lab" data-label={f.label.toLowerCase().replace(' ', '_')}><dt>{f.label}</dt><dd>{f.text}</dd></div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </section>
+
         <section aria-labelledby="portals">
           <h2 className="sec2" id="portals">Step into my projects</h2>
           <p className="secsub">Tap one to step inside: the story behind it, plus a live demo.</p>
@@ -40,28 +62,6 @@ export default function Home() {
                 <ul>{g.items.map((i) => <li key={i}>{i}</li>)}</ul>
               </div>
             ))}
-          </div>
-        </section>
-
-        <section aria-labelledby="about">
-          <h2 className="sec2" id="about">Dataset card: me</h2>
-          <div className="dcard">
-            <div className="dmain">
-              <p className="dk">Description</p>
-              <p className="dblurb">{about.blurb}</p>
-            </div>
-            <div className="dside">
-              <div className="stats">
-                {STATS.map(([n, t, k]) => (
-                  <div className="stat lab" data-label={k} key={k}><b>{n}</b><span>{t}</span></div>
-                ))}
-              </div>
-              <dl className="dfields">
-                {summary.map((f) => (
-                  <div key={f.label} className="lab" data-label={f.label.toLowerCase().replace(' ', '_')}><dt>{f.label}</dt><dd>{f.text}</dd></div>
-                ))}
-              </dl>
-            </div>
           </div>
         </section>
 
