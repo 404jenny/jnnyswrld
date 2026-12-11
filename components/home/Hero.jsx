@@ -74,7 +74,7 @@ export default function Hero({ name }) {
           <Box label="verb 0.98" tone="sky" delay={0.45}>loves</Box> turning ideas into{' '}
           <Box label={SKILLS[k][1]} delay={0.7}><span key={k} className="swap">{SKILLS[k][0]}</span></Box>
         </h1>
-        <p className="avail"><span className="atag">status 1.00</span>Open to AI builder, solutions and enablement roles</p>
+        <p className="avail"><span className="atag">status 1.00</span>Open to AI solutions and enablement roles</p>
         <p className="hlsub">I’m an AI builder who finds where AI can make work better, builds the solution, and helps teams actually use it. Hover or tap anything to see its label.</p>
         <div className="herobtns">
           <a className="act primary" href="#portals" aria-keyshortcuts="p">See my projects<kbd aria-hidden="true">P</kbd></a>

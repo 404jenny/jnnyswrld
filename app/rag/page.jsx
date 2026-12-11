@@ -23,7 +23,7 @@ export default function Rag() {
       <BackHome />
       <header className="intro">
         <h1>Role-aware SharePoint agent</h1>
-        <p>At work I shipped a ChatGPT Enterprise agent that answers from approved SharePoint sites based on each person’s role, and it went out to the whole company. Before launch I audited 300+ sites, got the approved list signed off by leadership, and closed an access gap, and tested it with real users. This demo shows how it works, with a fictional company and fictional documents.</p>
+        <p>At work I shipped a ChatGPT Enterprise agent that answers from approved SharePoint sites based on each person’s role, and it went out to the whole company. Before launch I audited 300+ sites, got the approved list signed off by leadership, closed an access gap, and tested it with real users. This demo shows how it works, with a fictional company and fictional documents.</p>
       </header>
       <DemoNote>Ask a question, then switch who's signed in and watch the answer change. Change access in Access settings and watch the leak tests react. Nothing is saved.</DemoNote>
       <div className="demoframe">
