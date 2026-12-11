@@ -8,7 +8,7 @@ export const metadata = {
   description: 'AI builder who finds where AI can help, builds the solution, and helps teams use it. I shipped a role-aware AI agent company-wide, built a bid-screening agent, and run my own AI tools every day. Try the live demos.',
   openGraph: {
     title: 'Jenny, AI builder',
-    description: 'Finding AI opportunities, building the solutions, and helping teams use them. Shipped AI agents, live demos, and the story from labeling AI data to building with it.',
+    description: 'Finding AI opportunities, building the solutions, and helping teams use them. Shipped AI agents, live demos, and the side projects I build for fun.',
     url: 'https://jnnytrng.vercel.app',
     siteName: 'JNNYTRNG',
     images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Jenny loves turning ideas into AI tools' }],
